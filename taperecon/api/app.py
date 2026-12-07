@@ -19,14 +19,10 @@ from typing import Any, Literal
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
-from langgraph.checkpoint.sqlite import SqliteSaver
-from langgraph.types import Command
 from pydantic import BaseModel
 
-from taperecon.agents.graph import Pipeline, new_run
 from taperecon.audit.log import JsonlAuditLog, verify_chain
 from taperecon.deals import DEALS
-from taperecon.rules.registry import load_gold
 
 ROOT = Path(__file__).resolve().parents[2]
 BUNDLE = ROOT / "demo" / "bundle"
@@ -41,11 +37,17 @@ app = FastAPI(
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
+@cache
+def _read_json(path: Path) -> Any:
+    return json.loads(path.read_text())
+
+
 def _bundle(deal: str, name: str) -> Any:
+    """Bundle files are immutable at runtime, so each is parsed once and served from memory."""
     p = BUNDLE / deal / name
     if deal not in DEALS or not p.exists():
         raise HTTPException(404, f"no {name} for deal {deal}")
-    return json.loads(p.read_text())
+    return _read_json(p)
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -89,6 +91,8 @@ def rules(deal: str) -> dict[str, Any]:
     if not gold_path.exists():
         raise HTTPException(404, "no rule set")
     meta = json.loads(gold_path.read_text())
+    from taperecon.rules.registry import load_gold
+
     gold = load_gold(gold_path)
     approved_path = ROOT / "data" / "rules" / deal / "approved.json"
     approved = json.loads(approved_path.read_text()) if approved_path.exists() else None
@@ -133,7 +137,13 @@ def leaderboard() -> dict[str, Any]:
 
 
 @cache
-def _pipeline() -> tuple[Pipeline, Any]:
+def _pipeline() -> tuple[Any, Any]:
+    """Built on first use: the LangGraph/pandas stack is only imported when a run is started,
+    so the app starts in well under a second and read pages never pay for it."""
+    from langgraph.checkpoint.sqlite import SqliteSaver
+
+    from taperecon.agents.graph import Pipeline
+
     RUNS.mkdir(parents=True, exist_ok=True)
     pipe = Pipeline(JsonlAuditLog(RUNS / "audit"), None)
     conn = sqlite3.connect(RUNS / "api_checkpoints.sqlite", check_same_thread=False)
@@ -171,6 +181,8 @@ def _summarize(run_id: str, out: dict[str, Any]) -> dict[str, Any]:
 
 @app.post("/api/runs")
 def start_run(req: RunRequest) -> dict[str, Any]:
+    from taperecon.agents.graph import new_run
+
     _, graph = _pipeline()
     run_id, state = new_run(req.deal, req.period, use_sample=True)
     out = graph.invoke(state, {"configurable": {"thread_id": run_id}})
@@ -183,6 +195,8 @@ def review(run_id: str, req: ReviewRequest) -> dict[str, Any]:
     cfg = {"configurable": {"thread_id": run_id}}
     if not graph.get_state(cfg).next:
         raise HTTPException(409, "run is not waiting for review")
+    from langgraph.types import Command
+
     out = graph.invoke(Command(resume=req.model_dump()), cfg)
     return _summarize(run_id, out)
 

@@ -144,6 +144,10 @@ def _dec(s: pd.Series) -> pd.Series:
     return s.map(lambda v: ZERO if v is None or v is pd.NA else Decimal(v))
 
 
+def _isna(v: Any) -> bool:
+    return v is None or v is pd.NA or (isinstance(v, float) and v != v)
+
+
 def _has_zb_code(df: pd.DataFrame) -> pd.Series:
     return df[ZB_CODE].map(lambda v: v is not None and v is not pd.NA and len(v) > 0).astype(bool)
 
@@ -381,14 +385,18 @@ def roll_forward_breaks(
 
 
 def transition_checks(prev: pd.DataFrame, curr: pd.DataFrame, tol: Decimal = CENT) -> TransitionDQ:
-    p_ids, c_ids = set(prev["assetNumber"]), set(curr["assetNumber"])
-    p_idx = prev.set_index("assetNumber")
-    c_idx = curr.set_index("assetNumber")
+    # Plain dicts keyed by assetNumber: O(1) lookups instead of per-loan pandas indexing.
+    p_ids_l = [str(a) for a in prev["assetNumber"]]
+    c_ids_l = [str(a) for a in curr["assetNumber"]]
+    p_ids, c_ids = set(p_ids_l), set(c_ids_l)
+    p_end_d = dict(zip(p_ids_l, _dec(prev[END]), strict=True))
+    c_end_d = dict(zip(c_ids_l, _dec(curr[END]), strict=True))
+    p_code_d = dict(zip(p_ids_l, _has_zb_code(prev), strict=True))
+    c_code_d = dict(zip(c_ids_l, _has_zb_code(curr), strict=True))
     findings: list[Finding] = []
 
     gone = sorted(p_ids - c_ids)
-    p_active = _dec(p_idx[END]) > ZERO
-    gone_active = [a for a in gone if bool(p_active.get(a, False))]
+    gone_active = [a for a in gone if p_end_d[a] > ZERO]
     findings.append(
         Finding(
             check="disappeared",
@@ -422,12 +430,12 @@ def transition_checks(prev: pd.DataFrame, curr: pd.DataFrame, tol: Decimal = CEN
         )
     )
 
-    prev_end: dict[str, Decimal | None] = {
-        str(k): (None if v is None or v is pd.NA else Decimal(v)) for k, v in p_idx[END].items()
-    }
-    curr_begin: dict[str, Decimal | None] = {
-        str(k): (None if v is None or v is pd.NA else Decimal(v)) for k, v in c_idx[BEGIN].items()
-    }
+    prev_end: dict[str, Decimal | None] = dict(
+        zip(p_ids_l, [None if _isna(v) else Decimal(v) for v in prev[END]], strict=True)
+    )
+    curr_begin: dict[str, Decimal | None] = dict(
+        zip(c_ids_l, [None if _isna(v) else Decimal(v) for v in curr[BEGIN]], strict=True)
+    )
     breaks = roll_forward_breaks(prev_end, curr_begin, tol)
     findings.append(
         Finding(
@@ -441,8 +449,8 @@ def transition_checks(prev: pd.DataFrame, curr: pd.DataFrame, tol: Decimal = CEN
     )
 
     both = sorted(p_ids & c_ids)
-    p_zero = _dec(p_idx.loc[both, END]) <= ZERO
-    c_active = _dec(c_idx.loc[both, END]) > ZERO
+    p_zero = {a: p_end_d[a] <= ZERO for a in both}
+    c_active = {a: c_end_d[a] > ZERO for a in both}
     revived = [a for a in both if p_zero[a] and c_active[a]]
     findings.append(
         Finding(
@@ -455,11 +463,7 @@ def transition_checks(prev: pd.DataFrame, curr: pd.DataFrame, tol: Decimal = CEN
         )
     )
 
-    p_code = _has_zb_code(p_idx.loc[both].reset_index())
-    p_code.index = both
-    c_code = _has_zb_code(c_idx.loc[both].reset_index())
-    c_code.index = both
-    late = [a for a in both if p_zero[a] and not p_code[a] and c_code[a]]
+    late = [a for a in both if p_zero[a] and not p_code_d[a] and c_code_d[a]]
     findings.append(
         Finding(
             check="zb_code_reported_next_month",
@@ -469,7 +473,7 @@ def transition_checks(prev: pd.DataFrame, curr: pd.DataFrame, tol: Decimal = CEN
             examples=late[:MAX_EXAMPLES],
         )
     )
-    newly_zero = [a for a in both if not p_zero[a] and not bool(c_active[a])]
+    newly_zero = [a for a in both if not p_zero[a] and not c_active[a]]
     findings.append(
         Finding(
             check="newly_zero_balance",

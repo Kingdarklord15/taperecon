@@ -11,10 +11,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import statistics
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -32,6 +35,27 @@ from taperecon.synth.messify import messify
 ROOT = Path(__file__).resolve().parents[1]
 
 
+_CTX: tuple[Any, ...] | None = None
+
+
+def _init(ctx: tuple[Any, ...]) -> None:
+    global _CTX
+    _CTX = ctx
+
+
+def _one_seed(seed: int) -> dict[str, dict[str, float]]:
+    assert _CTX is not None
+    source, profiles, configs, rows = _CTX
+    m = messify(source, seed=seed, n_rows=rows)
+    out = {}
+    for name, (mode, gate) in configs.items():
+        pred = baseline_map(m.df, profiles, mode)
+        if gate:
+            pred = [validate_mapping(x, m.df, profiles) for x in pred]
+        out[name] = mapping_accuracy(pred, m.truth)
+    return out
+
+
 def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--deal", default="carmax-2025-2")
@@ -41,6 +65,7 @@ def main() -> int:
     p.add_argument("--provider", default="anthropic")
     p.add_argument("--model", default="")
     p.add_argument("--sample", action="store_true", help="use the committed sample (CI-sized)")
+    p.add_argument("--workers", type=int, default=0, help="parallel processes (default: CPU count)")
     a = p.parse_args()
     lo, hi = (int(x) for x in a.seeds.split("-"))
     seeds = list(range(lo, hi + 1))
@@ -65,13 +90,19 @@ def main() -> int:
 
         client = make_client(a.provider, a.model)
         results[f"llm: {a.model}"] = []
-    for seed in seeds:
+    global _CTX
+    _CTX = (source, profiles, configs, a.rows)
+    workers = max(1, min(a.workers or os.cpu_count() or 1, len(seeds)))
+    if workers > 1:
+        with ProcessPoolExecutor(max_workers=workers, initializer=_init, initargs=(_CTX,)) as ex:
+            per_seed = list(ex.map(_one_seed, seeds))  # order preserved -> deterministic
+    else:
+        per_seed = [_one_seed(sd) for sd in seeds]
+    for res in per_seed:
+        for name, acc in res.items():
+            results[name].append(acc)
+    for seed in seeds if client is not None else []:
         m = messify(source, seed=seed, n_rows=a.rows)
-        for name, (mode, gate) in configs.items():
-            pred = baseline_map(m.df, profiles, mode)  # type: ignore[arg-type]
-            if gate:
-                pred = [validate_mapping(x, m.df, profiles) for x in pred]
-            results[name].append(mapping_accuracy(pred, m.truth))
         if client is not None:
             pred, _ = llm_map(client, m.df, profiles)
             results[f"llm: {a.model}"].append(

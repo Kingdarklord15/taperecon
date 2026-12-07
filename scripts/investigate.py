@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -41,7 +42,7 @@ def main() -> int:
         for r in json.loads((s.processed_dir / deal.slug / "recon.json").read_text())["rows"]
     ]
     rs, version = load_ruleset(ROOT / "data" / "rules", deal.slug)
-    run_id = f"investigate-{deal.slug}-{a.agent}"
+    run_id = f"investigate-{deal.slug}-{a.agent}-{time.strftime('%Y%m%dT%H%M%S')}"
     audit = JsonlAuditLog(ROOT / "data" / "runs" / "audit")
     if a.agent == "llm":
         from taperecon.llm.client import make_client

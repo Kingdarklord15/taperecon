@@ -13,22 +13,70 @@ Outputs:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import sys
 import time
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import pandas as pd
+
 from taperecon.config import Settings
 from taperecon.deals import get_deal
 from taperecon.ingest.dq import render_markdown, report_to_json, run_dq, validate_schema
-from taperecon.ingest.store import find_tapes, load_postgres, write_parquet
+from taperecon.ingest.store import find_tapes, load_postgres, read_parquet, write_parquet
 from taperecon.ingest.xml_cracker import crack_tape
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+CODE_FILES = [
+    ROOT / "taperecon" / "ingest" / "xml_cracker.py",
+    ROOT / "taperecon" / "schema" / "autoloan_fields.json",
+    ROOT / "taperecon" / "schema" / "loan.py",
+]
+
+
+def _fingerprint(path: Path) -> str:
+    """Identity of a cracked output: source file size + mtime, and the cracker/schema code."""
+    st = path.stat()
+    h = hashlib.sha256(f"{path.name}:{st.st_size}:{st.st_mtime_ns}".encode())
+    for f in CODE_FILES:
+        h.update(f.read_bytes())
+    return h.hexdigest()
+
+
+def _crack_one(job: tuple[Path, str, Path, bool]) -> tuple[int, int, dict[str, int], bool, float]:
+    """Crack + validate + write one tape (runs in a worker process). Skips the work when a
+    parquet with a matching fingerprint already exists. Returns (rows, issues, unknown, cached, secs)."""
+    src_path, source, out, force = job
+    meta = out.with_suffix(".meta.json")
+    fp = _fingerprint(src_path)
+    if not force and out.exists() and meta.exists():
+        m = json.loads(meta.read_text())
+        if m.get("fingerprint") == fp:
+            return m["rows"], m["issues"], m["unknown"], True, 0.0
+    t0 = time.time()
+    res = crack_tape(src_path, source)
+    validate_schema(res.to_pandas())  # raises with every violation listed
+    write_parquet(res.table, out)
+    meta.write_text(
+        json.dumps(
+            {
+                "fingerprint": fp,
+                "rows": res.n_rows,
+                "issues": len(res.issues),
+                "unknown": dict(res.unknown_elements),
+            }
+        )
+    )
+    return res.n_rows, len(res.issues), dict(res.unknown_elements), False, time.time() - t0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -36,6 +84,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--deal", required=True)
     p.add_argument("--sample", action="store_true")
     p.add_argument("--no-db", action="store_true")
+    p.add_argument("--force", action="store_true", help="re-crack even if cached output is current")
+    p.add_argument("--workers", type=int, default=0, help="parallel processes (default: CPU count)")
     args = p.parse_args(argv)
 
     s = Settings()
@@ -47,24 +97,29 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("no tapes found; run fetch_edgar.py (or use --sample)")
     out_root = s.processed_dir / (deal.slug + ("-sample" if args.sample else ""))
 
+    work = [
+        (t.path, t.source, out_root / "tape" / f"{t.period.isoformat()}.parquet", args.force)
+        for t in tapes
+    ]
+    workers = max(1, min(args.workers or os.cpu_count() or 1, len(work)))
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        done = list(ex.map(_crack_one, work))
+
     frames = {}
     issues: dict[date, int] = {}
     unknown: Counter[str] = Counter()
-    for t in tapes:
-        t0 = time.time()
-        res = crack_tape(t.path, t.source)
-        df = res.to_pandas()
-        validate_schema(df)  # raises with every violation listed
-        write_parquet(res.table, out_root / "tape" / f"{t.period.isoformat()}.parquet")
-        if not args.no_db:
-            load_postgres(res.table, s.database_url, deal.slug + ("-sample" if args.sample else ""))
-        frames[t.period] = df
-        issues[t.period] = len(res.issues)
-        unknown.update(res.unknown_elements)
-        print(
-            f"{t.period}: {res.n_rows:,} rows, {len(res.issues)} parse issues, schema OK "
-            f"({time.time() - t0:.1f}s)"
+    db_key = deal.slug + ("-sample" if args.sample else "")
+    for t, (n_rows, n_issues, unk, cached, secs) in zip(tapes, done, strict=True):
+        table = read_parquet(out_root / "tape" / f"{t.period.isoformat()}.parquet")
+        if not args.no_db and (not cached or args.force):
+            load_postgres(table, s.database_url, db_key)
+        frames[t.period] = table.to_pandas(types_mapper=pd.ArrowDtype)
+        issues[t.period] = n_issues
+        unknown.update(unk)
+        how = (
+            "cached (unchanged source + code)" if cached else f"cracked + schema OK in {secs:.1f}s"
         )
+        print(f"{t.period}: {n_rows:,} rows, {n_issues} parse issues, {how}")
 
     report = run_dq(deal.name, frames, issues, unknown)
     note = (

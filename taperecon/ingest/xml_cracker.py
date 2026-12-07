@@ -21,6 +21,7 @@ from typing import Any
 
 import pandas as pd
 import pyarrow as pa
+import pyarrow.compute as pc
 from lxml import etree
 
 from taperecon.schema.loan import FieldSpec, Kind, arrow_schema, load_fields
@@ -113,13 +114,20 @@ class CrackResult:
 def iter_raw_assets(path: Path) -> Iterator[dict[str, list[str]]]:
     """Yield each ``<assets>`` record as {local element name: [text, ...]} (lists because
     some elements repeat)."""
+    names: dict[str, str] = {}  # tag -> local name cache (avoids 4M removeprefix calls)
     for _, el in etree.iterparse(str(path), events=("end",), tag=ASSET_TAG, huge_tree=True):
         rec: dict[str, list[str]] = {}
         for child in el:
-            if not isinstance(child.tag, str):
+            tag = child.tag
+            if not isinstance(tag, str):
                 continue  # comments / processing instructions
-            name = child.tag.removeprefix(_NS_PREFIX)
-            rec.setdefault(name, []).append(child.text or "")
+            name = names.get(tag)
+            if name is None:
+                name = names[tag] = tag.removeprefix(_NS_PREFIX)
+            if name in rec:
+                rec[name].append(child.text or "")
+            else:
+                rec[name] = [child.text or ""]
         yield rec
         el.clear()
         while el.getprevious() is not None:
@@ -128,60 +136,148 @@ def iter_raw_assets(path: Path) -> Iterator[dict[str, list[str]]]:
             del parent[0]
 
 
-def _convert(
-    rec: dict[str, list[str]], row: int, specs: tuple[FieldSpec, ...], res: CrackResult
-) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    asset = (rec.get("assetNumber") or [""])[0]
-    for spec in specs:
-        raws = rec.get(spec.name)
-        if not raws:
-            out[spec.name] = None
+def _convert_python(
+    raw: list[str | None], spec: FieldSpec, rows: list[int], assets: list[str], res: CrackResult
+) -> list[Any]:
+    """Reference conversion, one value at a time with ``parse_value``; records every failure."""
+    out: list[Any] = []
+    for v, row, asset in zip(raw, rows, assets, strict=True):
+        if v is None:
+            out.append(None)
             continue
-        if spec.multi:
-            out[spec.name] = [r.strip() for r in raws]
-            continue
-        if len(raws) > 1:
-            res.issues.append(ParseIssue(row, asset, spec.name, "|".join(raws), "repeated"))
         try:
-            out[spec.name] = parse_value(raws[0], spec.kind)
+            out.append(parse_value(v, spec.kind))
         except ValueError as e:
-            out[spec.name] = None
-            res.issues.append(ParseIssue(row, asset, spec.name, raws[0], str(e)))
-    for name in rec.keys() - {s.name for s in specs}:
-        res.unknown_elements[name] += 1
+            out.append(None)
+            res.issues.append(ParseIssue(row, asset, spec.name, v, str(e)))
     return out
 
 
-def crack_tape(path: Path, source_file: str | None = None, chunk_size: int = 10_000) -> CrackResult:
+def _convert_column(
+    raw: list[str | None], spec: FieldSpec, rows: list[int], assets: list[str], res: CrackResult
+) -> pa.Array:
+    """Vectorized conversion with Arrow compute kernels (C++). If the column contains anything
+    the fast path can't parse exactly, fall back to ``_convert_python`` for that column, so
+    invalid values still become nulls *and* ParseIssues (identical semantics, tested)."""
+    target = spec.arrow_type
+    arr = pc.utf8_trim_whitespace(pa.array(raw, pa.string()))
+    try:
+        if spec.kind in ("code", "string"):
+            return arr
+        if spec.kind == "decimal":
+            return pc.cast(arr, target)
+        if spec.kind == "integer":
+            if not pc.all(
+                pc.match_substring_regex(arr, r"^[+-]?\d+$")
+            ).as_py() and arr.null_count < len(arr):
+                raise ValueError("non-integer text")
+            return pc.cast(arr, target)
+        if spec.kind == "bool":
+            ok = pc.is_in(arr, value_set=pa.array(["true", "false"]))
+            if not pc.all(pc.or_kleene(ok, pc.is_null(arr))).as_py():
+                raise ValueError("non-boolean text")
+            return pc.equal(arr, "true")
+        if spec.kind == "date":  # MM-DD-YYYY, 1-2 digit month/day
+            if not pc.all(
+                pc.match_substring_regex(arr, r"^\d{1,2}-\d{1,2}-\d{4}$")
+            ).as_py() and arr.null_count < len(arr):
+                raise ValueError("not MM-DD-YYYY")
+            parts = pc.split_pattern(arr, "-")
+            iso = pc.binary_join_element_wise(
+                pc.list_element(parts, 2),
+                pc.utf8_lpad(pc.list_element(parts, 0), 2, "0"),
+                pc.utf8_lpad(pc.list_element(parts, 1), 2, "0"),
+                "-",
+            )
+            return pc.cast(pc.cast(iso, pa.timestamp("s")), pa.date32())
+        if spec.kind == "month":  # MM/YYYY -> first of month
+            if not pc.all(
+                pc.match_substring_regex(arr, r"^\d{2}/\d{4}$")
+            ).as_py() and arr.null_count < len(arr):
+                raise ValueError("not MM/YYYY")
+            parts = pc.split_pattern(arr, "/")
+            iso = pc.binary_join_element_wise(
+                pc.list_element(parts, 1), pc.list_element(parts, 0), "01", "-"
+            )
+            return pc.cast(pc.cast(iso, pa.timestamp("s")), pa.date32())
+    except (pa.ArrowInvalid, pa.ArrowNotImplementedError, ValueError):
+        pass
+    return pa.array(_convert_python(raw, spec, rows, assets, res), target)
+
+
+def crack_tape(path: Path, source_file: str | None = None, chunk_size: int = 20_000) -> CrackResult:
     """Parse one EX-102 file into a typed Arrow table with provenance columns.
 
+    Records are streamed with ``iterparse``; every ``chunk_size`` records the raw text is
+    converted column by column with Arrow kernels (see ``_convert_column``).
+
     ``period`` is each record's ``reportingPeriodEndingDate``. A file whose records disagree
-    on the period is still loaded; ``periods_seen`` lets the DQ report flag it.
+    on the period is still loaded; ``periods_seen`` lets the DQ report flag it. Records with
+    no period are skipped and reported.
     """
     specs = load_fields()
     schema = arrow_schema()
+    known = {s.name for s in specs}
     src = source_file or str(path)
     res = CrackResult(table=schema.empty_table(), source_file=src)
     batches: list[pa.RecordBatch] = []
-    buf: list[dict[str, Any]] = []
+    cols: dict[str, list[Any]] = {s.name: [] for s in specs}
+    rows: list[int] = []
 
     def flush() -> None:
-        if buf:
-            batches.append(pa.RecordBatch.from_pylist(buf, schema=schema))
-            buf.clear()
+        if not rows:
+            return
+        assets = [a or "" for a in cols["assetNumber"]]
+        arrays: dict[str, pa.Array] = {}
+        for spec in specs:
+            raw = cols[spec.name]
+            arrays[spec.name] = (
+                pa.array(raw, spec.arrow_type)
+                if spec.multi
+                else _convert_column(raw, spec, rows, assets, res)
+            )
+        period = arrays["reportingPeriodEndingDate"]
+        keep = pc.is_valid(period)
+        for i in pc.indices_nonzero(pc.invert(keep)).to_pylist():
+            res.issues.append(ParseIssue(rows[i], assets[i], "period", "", "no period end"))
+        data = [period, pa.array([src] * len(rows), pa.string()), pa.array(rows, pa.int64())] + [
+            arrays[s.name] for s in specs
+        ]
+        batch = pa.RecordBatch.from_arrays(data, schema=schema).filter(keep)
+        if batch.num_rows:
+            for vc in pc.value_counts(batch.column("period")).to_pylist():
+                res.periods_seen[vc["values"]] += vc["counts"]
+            batches.append(batch)
+        for v in cols.values():
+            v.clear()
+        rows.clear()
 
     for row, rec in enumerate(iter_raw_assets(path)):
-        conv = _convert(rec, row, specs, res)
-        period = conv.get("reportingPeriodEndingDate")
-        if period is None:
-            res.issues.append(
-                ParseIssue(row, conv.get("assetNumber") or "", "period", "", "no period end")
-            )
-            continue
-        res.periods_seen[period] += 1
-        buf.append({"period": period, "source_file": src, "source_row": row, **conv})
-        if len(buf) >= chunk_size:
+        rows.append(row)
+        for spec in specs:
+            raws = rec.get(spec.name)
+            if not raws:
+                cols[spec.name].append(None)
+            elif spec.multi:
+                cols[spec.name].append([r.strip() for r in raws])
+            else:
+                if len(raws) > 1:
+                    res.issues.append(
+                        ParseIssue(
+                            row,
+                            raws[0]
+                            if spec.name == "assetNumber"
+                            else (rec.get("assetNumber") or [""])[0],
+                            spec.name,
+                            "|".join(raws),
+                            "repeated",
+                        )
+                    )
+                cols[spec.name].append(raws[0])
+        if len(rec) > len(known) or not rec.keys() <= known:
+            for name in rec.keys() - known:
+                res.unknown_elements[name] += 1
+        if len(rows) >= chunk_size:
             flush()
     flush()
     res.table = pa.Table.from_batches(batches, schema=schema) if batches else schema.empty_table()

@@ -122,3 +122,37 @@ def test_chunking_does_not_change_result(tmp_path: Path) -> None:
     a = crack_tape(SAMPLE / "2026-09" / "cart20252.xml", "s", chunk_size=7)
     b = crack_tape(SAMPLE / "2026-09" / "cart20252.xml", "s", chunk_size=10_000)
     assert a.table.equals(b.table)
+
+
+def test_vectorized_conversion_matches_value_by_value_reference() -> None:
+    """The Arrow fast path must give exactly what parse_value gives, field by field."""
+    import pyarrow as pa
+
+    from taperecon.ingest.xml_cracker import CrackResult, _convert_python, iter_raw_assets
+
+    path = SAMPLE / "2025-03" / "cart20252u.xml"
+    fast = crack_tape(path, "s").table
+    recs = list(iter_raw_assets(path))
+    res = CrackResult(table=fast, source_file="s")
+    for spec in load_fields():
+        if spec.multi:
+            continue
+        raw = [(r.get(spec.name) or [None])[0] for r in recs]
+        ref = pa.array(
+            _convert_python(raw, spec, list(range(len(raw))), [""] * len(raw), res), spec.arrow_type
+        )
+        assert fast.column(spec.name).combine_chunks().equals(ref), spec.name
+    assert res.issues == []
+
+
+def test_fallback_handles_single_digit_dates_and_bad_ints(tmp_path: Path) -> None:
+    rec = (
+        "<assetTypeNumber>X</assetTypeNumber><assetNumber>A1</assetNumber>"
+        "<reportingPeriodEndingDate>2-6-2026</reportingPeriodEndingDate>"
+        "<originalLoanTerm>7.5</originalLoanTerm><originationDate>11/2024</originationDate>"
+    )
+    res = crack_tape(_write_tape(tmp_path, [rec]))
+    df = res.to_pandas()
+    assert df.loc[0, "period"] == date(2026, 2, 6)
+    assert df.loc[0, "originationDate"] == date(2024, 11, 1)
+    assert [i.field for i in res.issues] == ["originalLoanTerm"]

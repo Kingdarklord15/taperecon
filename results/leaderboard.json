@@ -9,7 +9,7 @@
   "precision": 0.9761904761904762,
   "recall": 0.9,
   "hallucinated_ids": 0.0,
-  "seconds": 4.0
+  "seconds": 5.0
  },
  {
   "task": "error_detection",
@@ -21,7 +21,7 @@
   "precision": 1.0,
   "recall": 0.6666666666666666,
   "hallucinated_ids": 0.0,
-  "seconds": 5.0
+  "seconds": 3.5
  },
  {
   "task": "column_mapping",
@@ -31,7 +31,7 @@
   "reward_sd": 0.06567891823534963,
   "score": 0.9140470085470086,
   "accuracy": 0.9140470085470086,
-  "seconds": 4.2
+  "seconds": 5.3
  },
  {
   "task": "column_mapping",
@@ -41,7 +41,7 @@
   "reward_sd": 0.08622632469719883,
   "score": 0.46115099715099717,
   "accuracy": 0.46115099715099717,
-  "seconds": 4.2
+  "seconds": 5.0
  },
  {
   "task": "column_mapping",
@@ -51,7 +51,7 @@
   "reward_sd": 0.0958957343839482,
   "score": 0.7909672364672364,
   "accuracy": 0.7909672364672364,
-  "seconds": 4.3
+  "seconds": 4.4
  },
  {
   "task": "rule_extraction",
@@ -73,7 +73,7 @@
   "score": 0.7000000000000001,
   "precision": 0.875,
   "recall": 0.5833333333333334,
-  "seconds": 1.6
+  "seconds": 1.2
  },
  {
   "task": "rule_extraction",
@@ -84,7 +84,7 @@
   "score": 0.631578947368421,
   "precision": 0.8571428571428571,
   "recall": 0.5,
-  "seconds": 1.1
+  "seconds": 1.2
  },
  {
   "task": "reconciliation_root_cause",
@@ -95,7 +95,7 @@
   "score": 1.0,
   "jaccard": 1.0,
   "hallucinated_ids": 0.0,
-  "seconds": 4.2
+  "seconds": 3.3
  },
  {
   "task": "reconciliation_root_cause",
@@ -106,6 +106,6 @@
   "score": 0.0,
   "jaccard": 0.0,
   "hallucinated_ids": 0.0,
-  "seconds": 4.6
+  "seconds": 4.2
  }
 ]

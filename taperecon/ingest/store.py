@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import json
 from dataclasses import dataclass
 from datetime import date
@@ -151,8 +152,28 @@ def loan_tape_columns() -> list[tuple[str, str]]:
     return cols
 
 
+def _pg_csv(table: pa.Table, deal_slug: str) -> bytes:
+    """Table -> CSV bytes for COPY, written by Arrow's C++ CSV writer. List columns become
+    Postgres array literals ({1,4}); codes are digits, so no quoting is needed inside them."""
+    import pyarrow.compute as pc
+    import pyarrow.csv as pacsv
+
+    cols = {"deal": pa.array([deal_slug] * table.num_rows, pa.string())}
+    for name in table.column_names:
+        col = table.column(name)
+        if pa.types.is_list(col.type):
+            joined = pc.binary_join(col, ",")
+            col = pc.binary_join_element_wise(pa.scalar("{"), joined, pa.scalar("}"), "")
+        cols[name] = col
+    buf = io.BytesIO()
+    pacsv.write_csv(
+        pa.table(cols), buf, pacsv.WriteOptions(include_header=False, quoting_style="needed")
+    )
+    return buf.getvalue()
+
+
 def load_postgres(table: pa.Table, database_url: str, deal_slug: str) -> int:
-    """Replace this deal+period's rows in ``loan_tape`` with ``table`` using COPY.
+    """Replace this deal+period's rows in ``loan_tape`` with ``table`` using COPY (CSV).
 
     Idempotent per (deal, period): re-loading a period deletes its old rows first, inside the
     same transaction.
@@ -162,17 +183,16 @@ def load_postgres(table: pa.Table, database_url: str, deal_slug: str) -> int:
     url = database_url.replace("postgresql+psycopg://", "postgresql://")
     names = ["deal", *table.column_names]
     periods = sorted({p.as_py() for p in table.column("period").unique()})
-    rows = table.to_pylist()
+    data = _pg_csv(table, deal_slug)
     with psycopg.connect(url) as conn, conn.cursor() as cur:
         cur.execute(
             "DELETE FROM loan_tape WHERE deal = %s AND period = ANY(%s)", (deal_slug, periods)
         )
         cols = ", ".join(f'"{n}"' for n in names)
-        with cur.copy(f"COPY loan_tape ({cols}) FROM STDIN") as copy:
-            for r in rows:
-                copy.write_row([deal_slug, *(_pg_value(r[n]) for n in table.column_names)])
+        with cur.copy(f"COPY loan_tape ({cols}) FROM STDIN WITH (FORMAT csv)") as copy:
+            copy.write(data)
         conn.commit()
-    return len(rows)
+    return int(table.num_rows)
 
 
 def _pg_value(v: Any) -> Any:
