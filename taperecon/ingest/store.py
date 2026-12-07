@@ -65,7 +65,12 @@ class DealDocument:
 
 
 def find_documents(
-    data_dir: Path, deal_slug: str, cik: str, use_sample: bool, doc_prefix: str
+    data_dir: Path,
+    deal_slug: str,
+    cik: str,
+    use_sample: bool,
+    doc_prefix: str,
+    exclude: tuple[str, ...] = (),
 ) -> list[DealDocument]:
     """Documents of a type (prefix match on the EDGAR exhibit type, e.g. 'EX-99', '424B') for a
     deal, oldest period first. Prospectus-type documents have period ``date.min``."""
@@ -84,8 +89,10 @@ def find_documents(
     else:
         for line in (data_dir / "raw" / "manifest.jsonl").read_text().splitlines():
             e = json.loads(line)
-            if e["path"].startswith(cik + "/") and str(e.get("doc_type") or "").startswith(
-                doc_prefix
+            if (
+                e["path"].startswith(cik + "/")
+                and str(e.get("doc_type") or "").startswith(doc_prefix)
+                and e["path"].split("/")[1] not in exclude
             ):
                 period = date.fromisoformat(e["report_date"]) if e.get("report_date") else date.min
                 out.append(

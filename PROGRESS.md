@@ -98,3 +98,24 @@
   - **Verify the gold rule set** (`docs/TODO_FOR_KESHAV.md` §4).
   - LLM extraction needs an API key.
   - Exercises: `rrf_fuse` and `evaluate_condition`.
+
+## M5 — LangGraph orchestration + Break Investigator + human review + audit log ✅ (2026-12-07)
+- **Done:**
+  - LangGraph pipeline with conditional edges and an `interrupt` for review (SQLite checkpointer, so `run` and `resume` can be separate processes).
+  - Review actions: approve, override (comment required), send-back. Invalid input is re-asked.
+  - Append-only, hash-chained audit log (Postgres with a trigger that blocks UPDATE/DELETE, plus a JSONL backend).
+  - Read-only investigation tools with a call budget.
+  - Playbook investigator, and an LLM investigator (FakeLLM-tested).
+  - Excel and PDF reconciliation pack.
+- **One command:**
+  - `scripts/run_pipeline.py run --deal carmax-2025-2 --period 2026-10-31` pauses for review.
+  - `... resume --thread <id> --action override --comment ...` exports the pack.
+  - The demo run produced 30 audit events with an intact chain. Committed copies are in `docs/reports/packs/`.
+- **Real investigation results** (`docs/reports/investigations_carmax-2025-2.md`, 20 breaking metrics):
+  - WA original term: EXPLAINED (payments convention, all 3 months).
+  - Charge-offs: PARTLY explained (≥97.7%, reinstatement netting).
+  - Tested but not verified: pool balance, WAM, interest.
+  - No hypothesis available: 15 metrics.
+- **Tests:** 123 passed, including an end-to-end pause/reject/resume/export test on the sample.
+- **Decisions:** ADR 0008.
+- **For you:** run `--investigator llm` once you have a key. Exercise: none new (M5 is integration; review `run_check`).
