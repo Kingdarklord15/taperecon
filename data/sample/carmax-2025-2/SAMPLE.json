@@ -1,0 +1,107 @@
+{
+  "cik": "0002063979",
+  "loans_in_latest_full_tape": 79102,
+  "periods": {
+    "2026-08": {
+      "files": {
+        "10-D": {
+          "file": "a2025-210xd091526.htm",
+          "sha256": "e136b86c6b1edbadee06600a8407ebff4661cbe30de7ea98024e715915eeb4c3",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-210xd091526.htm"
+        },
+        "ABS-EE": {
+          "file": "a2025-2absxee091526.htm",
+          "sha256": "77a0f63ee7f39542e76fe7cb0530de9e6b027c51e04432191bf92cdc6db285fa",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000045/a2025-2absxee091526.htm"
+        },
+        "EX-102": {
+          "file": "cart20252.xml",
+          "sha256": "61c380e6a4588a09fb9740f5ea5c0734349eaaa6ff1d59f6a78d78a09b0677fe",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000045/cart20252.xml"
+        },
+        "EX-103": {
+          "file": "exhibit103november2021.xml",
+          "sha256": "f627c94c8f12c3399f37f929f19d783a9a71a405432d3b8937821e2d497dc787",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000045/exhibit103november2021.xml"
+        },
+        "EX-99.1": {
+          "file": "a2025-2ex991091526.htm",
+          "sha256": "d124418bf715f655d50805838dcd472899a36adc645d95ecf4bf92a2001565a8",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm"
+        }
+      },
+      "loans": 203
+    },
+    "2026-09": {
+      "files": {
+        "10-D": {
+          "file": "a2025-210xd101526.htm",
+          "sha256": "6f2adaa8f263eca0964669878740e35fe6cfcd82eba9415eda690baf42bf9b25",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-210xd101526.htm"
+        },
+        "ABS-EE": {
+          "file": "a2025-2absxee101526.htm",
+          "sha256": "17ed33a55132a78d4fb7fc8c03774fc96adcb61cba7763c44cb4afb870e2aca7",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000050/a2025-2absxee101526.htm"
+        },
+        "EX-102": {
+          "file": "cart20252.xml",
+          "sha256": "a1d428bef690df88bc053e4ff6d6bff2e6476d1902946e7749ad2532a2789797",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000050/cart20252.xml"
+        },
+        "EX-103": {
+          "file": "exhibit103november2021.xml",
+          "sha256": "f627c94c8f12c3399f37f929f19d783a9a71a405432d3b8937821e2d497dc787",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000050/exhibit103november2021.xml"
+        },
+        "EX-99.1": {
+          "file": "a2025-2ex991101526.htm",
+          "sha256": "b317432ea4cb171900657c8ff59b7106db04d9e970f09af2df2cf7bd0318efaa",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm"
+        }
+      },
+      "loans": 203
+    },
+    "2026-10": {
+      "files": {
+        "10-D": {
+          "file": "a2025-210xd111626.htm",
+          "sha256": "ae4a1ef0862bebeb2e20648d0a656aa165614fc079df09d91667470d62ea2ef6",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-210xd111626.htm"
+        },
+        "ABS-EE": {
+          "file": "a2025-2absxee111626.htm",
+          "sha256": "f58ffbcde14774a0564b6a4f8ae0fa1677549e404a2cf509e55d09a6bd42156d",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000054/a2025-2absxee111626.htm"
+        },
+        "EX-102": {
+          "file": "cart20252.xml",
+          "sha256": "0d972ba7cbbf1cebf3e119946ba0c5d77446652e9af3a569d9c227a4c9e0022d",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000054/cart20252.xml"
+        },
+        "EX-103": {
+          "file": "exhibit103november2021.xml",
+          "sha256": "f627c94c8f12c3399f37f929f19d783a9a71a405432d3b8937821e2d497dc787",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000054/exhibit103november2021.xml"
+        },
+        "EX-99.1": {
+          "file": "a2025-2ex991111626.htm",
+          "sha256": "d84f8224dcb57cba8b8f17dfbcdd3f50bb0ccb2c84498a5b4fe3d6a165480c91",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm"
+        }
+      },
+      "loans": 203
+    },
+    "prospectus": {
+      "files": {
+        "424B5": {
+          "file": "d30805d424b5.htm",
+          "sha256": "0c819035fd1eaee1a865b268bed3acdaac0e16d2b4070cd2d972f0bc057f7756",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1259380/000119312525099841/d30805d424b5.htm"
+        }
+      }
+    }
+  },
+  "rate_bp": 25,
+  "selection": "sha256(assetNumber) mod 10000 < rate_bp"
+}

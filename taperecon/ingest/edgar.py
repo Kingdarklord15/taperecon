@@ -100,9 +100,9 @@ def select_filings(
 ) -> list[FilingRef]:
     """Select filings of the given form types from EDGAR's column-oriented submissions data.
 
-    TODO(keshav): exercise — see docs/notes/M0.md. A reference implementation is in place
-    so the pipeline runs; delete the body and re-implement it against
-    tests/unit/test_edgar.py::TestSelectFilings without looking.
+    TODO(keshav): exercise (docs/notes/M0.md). Delete the body, re-implement until
+    tests/unit/test_edgar.py::TestSelectFilings passes, then compare with
+    docs/solutions/M0_select_filings.py.
 
     ``columns`` is the ``filings.recent`` block of ``CIK##########.json`` (or one of the
     older paginated ``files`` pages, which have the same shape): a dict of parallel lists
@@ -238,8 +238,9 @@ def wanted_documents(form: str, docs: Sequence[IndexDocument]) -> list[IndexDocu
 class RateLimiter:
     """Enforce a minimum spacing between consecutive calls.
 
-    TODO(keshav): exercise — see docs/notes/M0.md. Reference implementation in place;
-    re-implement against tests/unit/test_edgar.py::TestRateLimiter.
+    TODO(keshav): exercise (docs/notes/M0.md). Delete the body of ``wait``, re-implement
+    until tests/unit/test_edgar.py::TestRateLimiter passes, then compare with
+    docs/solutions/M0_rate_limiter.py.
 
     ``wait()`` blocks (via the injected ``sleep``) until at least ``1 / max_rps`` seconds
     have passed since the previous ``wait()`` returned. The first call never sleeps.
@@ -430,23 +431,28 @@ def fetch_filing(
     paths = []
     for d in docs:
         dest = cache.path_for(filing.cik, filing.accession, d.filename)
+        paths.append(dest)
         if cache.is_cached(dest):
             log(f"  cached  {filing.form:7s} {d.doc_type:8s} {d.filename}")
-        else:
-            size = f"{d.size / 1e6:.1f} MB" if d.size else "?"
-            log(f"  fetch   {filing.form:7s} {d.doc_type:8s} {d.filename} ({size})")
-            sha, n = client.download_to(d.url, dest)
-            if d.size is not None and n != d.size:
-                raise RuntimeError(f"{d.url}: index says {d.size} bytes, got {n}")
-            cache.record(
-                dest,
-                d.url,
-                sha,
-                n,
-                form=filing.form,
-                doc_type=d.doc_type,
-                report_date=filing.report_date.isoformat() if filing.report_date else None,
-                filing_date=filing.filing_date.isoformat(),
-            )
-        paths.append(dest)
+            continue
+        size = f"{d.size / 1e6:.1f} MB" if d.size else "?"
+        log(f"  fetch   {filing.form:7s} {d.doc_type:8s} {d.filename} ({size})")
+        sha, n = client.download_to(d.url, dest)
+        if n == 0:
+            raise RuntimeError(f"{d.url}: empty response")
+        if d.size is not None and n != d.size:
+            # Observed on real filings: the index Size column can differ from the served
+            # bytes by ~100 bytes for HTML documents. Record both sizes; don't fail.
+            log(f"  WARNING size mismatch: index {d.size} vs downloaded {n} bytes")
+        cache.record(
+            dest,
+            d.url,
+            sha,
+            n,
+            index_size=d.size,
+            form=filing.form,
+            doc_type=d.doc_type,
+            report_date=filing.report_date.isoformat() if filing.report_date else None,
+            filing_date=filing.filing_date.isoformat(),
+        )
     return paths

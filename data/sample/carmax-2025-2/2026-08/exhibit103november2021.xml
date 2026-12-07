@@ -1,0 +1,208 @@
+<comments>
+<commentData>
+	<commentNumber>Item Number</commentNumber>
+	<commentColumn>Item Name</commentColumn>
+	<commentDescription>Comment</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(a)(1)</commentNumber>
+	<commentColumn>Asset Number Type</commentColumn>
+	<commentDescription>Throughout the Asset Data File and in this Asset Related Document, "CBS" refers to CarMax Business Services, LLC, the Sponsor and Servicer of this securitization transaction.  CBS, as Servicer, maintains the Asset Number (Item 3(a)(2)) for each Receivable.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(c)(1)</commentNumber>
+	<commentColumn>Originator</commentColumn>
+	<commentDescription>Each Receivable was underwritten by CBS, the sponsor of the transaction. The Receivables are originated by affiliates of CBS, each a wholly-owned subsidiary of CarMax, Inc.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(c)(3)</commentNumber>
+	<commentColumn>Original Loan Amount</commentColumn>
+	<commentDescription>This item represents the amount financed on the Receivable, including the purchase price for the related Financed Vehicle (less any cash down payment or trade-in credit), any accessories purchased by the obligor, any amounts paid under extended service plans or guaranteed asset protection (GAP) waiver agreements, and any taxes and fees assessed in connection with the purchase of the Financed Vehicle.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(c)(4)</commentNumber>
+	<commentColumn>Original Loan Term</commentColumn>
+	<commentDescription>This item represents the number of calendar months between the month of the Origination Date (Item 3(c)(2)) and the month of the original maturity date.  In the prospectus, original term is calculated as the number of scheduled monthly payments for the Receivable.  The Original Loan Term as disclosed in the Asset Data File may be up to two months more than the number of scheduled monthly payments under the Receivable due to the timing of the Origination Date and the Original First Payment Date (Item 3(c)(10)) within the respective months.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(c)(9)</commentNumber>
+	<commentColumn>Original Interest-only Term</commentColumn>
+	<commentDescription>This item is omitted as inapplicable to the pool of Receivables as no receivables originated by CBS feature an interest-only period.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(c)(11)</commentNumber>
+	<commentColumn>Underwriting Indicator</commentColumn>
+	<commentDescription>As described in the prospectus, all Receivables originated by CBS under its Primary Underwriting Program are originated using a single level of underwriting criteria.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(c)(12)</commentNumber>
+	<commentColumn>Grace Period</commentColumn>
+	<commentDescription>This item represents the number of calendar months between the month of the Origination Date (Item 3(c)(2)) and the month of the Original First Payment Date (Item 3(c)(10)).</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(d)(1)</commentNumber>
+	<commentColumn>Vehicle Manufacturer</commentColumn>
+	<commentDescription>This item represents the vehicle make of the Financed Vehicle, as maintained in the records of CBS or its affiliate.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(d)(2)</commentNumber>
+	<commentColumn>Vehicle Model</commentColumn>
+	<commentDescription>This item represents the vehicle model of the Financed Vehicle, as maintained in the records of CBS or its affiliate.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(d)(5)</commentNumber>
+	<commentColumn>Vehicle Type</commentColumn>
+	<commentDescription>This item represents CBS' determination and may be considered a different vehicle type by the vehicle manufacturer and others. A response of "98" for this item means the vehicle type is not a car, truck, SUV or motorcycle (for example, minivans or other vans).</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(d)(6)</commentNumber>
+	<commentColumn>Vehicle Value</commentColumn>
+	<commentDescription>This item represents the sales price of the Financed Vehicle, excluding taxes, fees, and any amounts paid for extended service plan, guaranteed asset protection (GAP) waiver agreements.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(d)(7)</commentNumber>
+	<commentColumn>Source of Vehicle Value</commentColumn>
+	<commentDescription>For each Receivable, a response of "98" for this item means that the source of Vehicle Value (Item 3(d)(6)) is the sales price of the Financed Vehicle, as noted above.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(e)(1)</commentNumber>
+	<commentColumn>Obligor Credit Score Type</commentColumn>
+	<commentDescription>A response of "Bureau" for this item means a credit score type obtained by CBS from a national consumer reporting company, which may include FICO(R) Auto Enhanced v8 scores. FICO(R) is a federally registered servicemark of Fair Isaac Corporation.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(e)(2)</commentNumber>
+	<commentColumn>Obligor Credit Score</commentColumn>
+	<commentDescription>For Receivables with a co-obligor present (signified by a response of true for Co-Obligor Indicator, Item 3(e)(5)) and whose obligor and co-obligor had a credit score at origination, this item represents the average of the credit scores. For Receivables with a co-obligor and whose obligor did not have a credit score at origination, this item represents the co-obligor's credit score. "NONE" represents Receivables whose obligor (and, if present, co-obligor) did not have a credit score at origination.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(e)(3)</commentNumber>
+	<commentColumn>Obligor Income Verification Level</commentColumn>
+	<commentDescription>A response of "2" for this item means that the related obligor was not asked for additional verification of the income information reported on the credit application. A response of "3" for this item means that the related obligor was asked to provide additional verification of the income reported on the credit application.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(e)(4)</commentNumber>
+	<commentColumn>Obligor Employment Verification</commentColumn>
+	<commentDescription>A response of "2" for this item means that the related obligor was not asked for additional verification of the employment information reported on the credit application, or that additional verification of such employment information was requested but that no direct, independent verification with a third party was conducted.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(e)(6)</commentNumber>
+	<commentColumn>Payment-to-Income Ratio</commentColumn>
+	<commentDescription>This item represents the ratio of the monthly payment at origination, as indicated on the retail installment contract, to the applicable monthly income information reported by the obligor on the credit application that CarMax includes for purposes of such ratio in accordance with its customary underwriting practices.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(e)(7)</commentNumber>
+	<commentColumn>Geographic Location of Obligor</commentColumn>
+	<commentDescription>This item represents the state of the obligor's current address as maintained by CBS, as Servicer.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(f)(1)</commentNumber>
+	<commentColumn>Asset Added Indicator</commentColumn>
+	<commentDescription>This item will be omitted unless the Receivable was added to the pool after the closing date of the transaction.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(f)(2)</commentNumber>
+	<commentColumn>Remaining Term to Maturity</commentColumn>
+	<commentDescription>This item represents the number of calendar months between the month of the Reporting Period End Date (Item 3(b)(2)) and the month of the Loan Maturity Date (Item 3(c)(5)). This item will be omitted for Receivables that have prepaid, matured, charged off, or are otherwise no longer outstanding.
+</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(f)(3)</commentNumber>
+	<commentColumn>Modification Indicator - Reporting Period</commentColumn>
+	<commentDescription>This item will be reported as true if a modification was made during the reporting period to a material term of the Receivable.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(f)(6)</commentNumber>
+	<commentColumn>Next Reporting Period Payment Amount Due</commentColumn>
+	<commentDescription>This item represents the total amount of interest and principal due in the next reporting period. This amount does include past due amounts, but does not include any additional fees that may be owed on the Receivable.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(f)(10)</commentNumber>
+	<commentColumn>Servicing Fee - Flat-fee</commentColumn>
+	<commentDescription>This item is omitted as the servicing fee for this transaction is based solely on a percentage of the outstanding principal balance.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(f)(11)</commentNumber>
+	<commentColumn>Other Loan-level Servicing Fee(s) Retained by Servicer</commentColumn>
+	<commentDescription>This item is omitted as inapplicable to this transaction.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(f)(13)</commentNumber>
+	<commentColumn>Scheduled Interest Amount</commentColumn>
+	<commentDescription>This item represents the calculated monthly interest amount due based on the Receivable's initial amortization schedule, which assumes that the obligor pays all amounts due on each due date.  This item is not affected by actual payment activity of the obligor or by any other servicing activity.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(f)(14)</commentNumber>
+	<commentColumn>Scheduled Principal Amount</commentColumn>
+	<commentDescription>This item represents the calculated monthly principal amount due based on the Receivable's initial amortization schedule, which assumes that the obligor pays all amounts due on each due date.  This item is not affected by actual payment activity of the obligor or by any other servicing activity.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(f)(15)</commentNumber>
+	<commentColumn>Other Principal Adjustment</commentColumn>
+	<commentDescription>This item is calculated as the change in principal balance during the reporting period (Reporting Period Beginning Loan Balance (Item 3(f)(5)) minus Reporting Period Ending Actual Balance (Item 3(f)(16)), minus Actual Principal Collected (Item 3(f)(20)), minus Charged-off Principal Amount (Item 3(i)(1)). Following the conversion of CarMax Auto Finance servicing systems in October 2021, this item only includes net increases to the principal balance of the Receivable during the reporting period, which is represented as a negative number. These increases are primarily either returned principal payments including, for example, amounts related to returns of check payments for non-sufficient funds, or, principal that has been re-instated for Receivables that had previously been charged off. Any net activity that reduces the principal balance of the Receivable is reported in Actual Principal Collected.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(f)(17)</commentNumber>
+	<commentColumn>Reporting Period Scheduled Payment Amount</commentColumn>
+	<commentDescription>This item is calculated as the sum of Scheduled Interest Amount (Item 3(f)(13)) and Scheduled Principal Amount (Item 3(f)(14)).</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(f)(18)</commentNumber>
+	<commentColumn>Total Actual Amount Paid</commentColumn>
+	<commentDescription>This item represents amounts paid by the obligor or from any other source actually paid to the Servicer while the receivable is not charged off during the reporting period, less any reversals of payments (including, for example, returns of check payments for non-sufficient funds).  If reversals of payments posted during the reporting period exceed amounts paid during the period, this item is reported as zero.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(f)(19)</commentNumber>
+	<commentColumn>Actual Interest Collected</commentColumn>
+	<commentDescription>This item represents amounts received as interest by the Servicer during the reporting period, less any reversals of interest amounts (including, for example, amounts related to returns of check payments for non-sufficient funds).  If reversals of interest amounts posted during the reporting period exceed amounts received as interest during the period, this item is reported as zero.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(f)(20)</commentNumber>
+	<commentColumn>Actual Principal Collected</commentColumn>
+	<commentDescription>This item represents amounts received as principal by the Servicer during the reporting period, less certain reversals of principal amounts. If reversals of principal amounts posted during the reporting period exceed amounts received as principal during the period, this item is reported as zero. Following the conversion of CarMax Auto Finance servicing systems in October 2021, this item also includes certain non-cash reductions to the principal balance, including, for example, reductions in principal due to bankruptcy proceedings.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(f)(21)</commentNumber>
+	<commentColumn>Actual Other Amounts Collected</commentColumn>
+	<commentDescription>This item represents amounts received by the Servicer during the period that are not interest or principal payments, less any reversals of such amounts (including, for example, returns of check payments for non-sufficient funds).  If reversals of other amounts posted during the reporting period exceed such other amounts received during the period, this item is reported as zero.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(f)(22)</commentNumber>
+	<commentColumn>Servicer Advanced Amount</commentColumn>
+	<commentDescription>This item will be omitted if no servicer advances were made during the reporting period.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(f)(23)</commentNumber>
+	<commentColumn>Interest Paid Through Date</commentColumn>
+	<commentDescription>This item represents the effective date of the obligor's last payment. If no payment has been made by the obligor, this item will be omitted or will be reported as the Origination Date (Item 3(c)(2)).</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(g)(1)</commentNumber>
+	<commentColumn>Primary Loan Servicer</commentColumn>
+	<commentDescription>A response of "CBS" for this item indicates that CarMax Business Services, LLC, services the Receivable.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(g)(2)</commentNumber>
+	<commentColumn>Most Recent Servicing Transfer Received Date</commentColumn>
+	<commentDescription>This item will be omitted if no servicing transfer has applied to the Receivable.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(i)(1)</commentNumber>
+	<commentColumn>Charged Off Principal Amount</commentColumn>
+	<commentDescription>This item represents the amount of uncollected principal charged off during the reporting period.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(i)(2)</commentNumber>
+	<commentColumn>Recovered Amount</commentColumn>
+	<commentDescription>This item represents amounts received after a loan was previously charged off. If reversals of amounts received after charge off posted during the reporting period exceed such amounts received during the period, this item is reported as zero.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(k)</commentNumber>
+	<commentColumn>Repossessed Indicator</commentColumn>
+	<commentDescription>A response of true for this item means that the related Financed Vehicle has been repossessed and the account has not been reinstated.</commentDescription>
+</commentData>
+<commentData>
+	<commentNumber>Item 3(k)(1)</commentNumber>
+	<commentColumn>Repossessed Proceeds Amount</commentColumn>
+	<commentDescription>This item represents the amount collected upon disposition of the repossessed Finance Vehicle, less fees and expenses.</commentDescription>
+</commentData>
+</comments>
