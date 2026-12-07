@@ -180,3 +180,16 @@
   - Record the Loom (`docs/demo_script.md`).
   - Verify the gold rules (§4).
   - Add an LLM key and run the LLM rows (§3).
+
+## Commit index (all CI green on GitHub Actions)
+| Milestone | Commit |
+|---|---|
+| M0 | `b098a85`, `f852ee6`, `218513e` |
+| M1 | `204b963` |
+| M2 | `a43edd5` |
+| M3 | `086df55` |
+| M4 | `df3b6bc` |
+| M5 | `421ce63` |
+| M6 | `ad33254` |
+| M7 | `2e2c279` |
+| M8 | `2eef72b` |
