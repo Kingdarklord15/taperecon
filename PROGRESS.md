@@ -119,3 +119,24 @@
 - **Tests:** 123 passed, including an end-to-end pause/reject/resume/export test on the sample.
 - **Decisions:** ADR 0008.
 - **For you:** run `--investigator llm` once you have a key. Exercise: none new (M5 is integration; review `run_check`).
+
+## M6 — Messy tape + Column Mapping Agent ✅ (2026-12-07)
+- **Done:**
+  - `synth/messify.py`: seeded messy servicer CSVs with ground truth. Includes 4 header styles (one of them opaque `Col_N` names), mixed dates, `$`-formatted strings, three percent formats, split dates, junk columns and value maps.
+  - `ingest/column_mapper.py`:
+    - fingerprints plus value profiles learned from a clean tape;
+    - name + fingerprint scoring with Hungarian assignment;
+    - a code validation gate that sends anything doubtful to human review;
+    - an LLM mapper behind the same validator (FakeLLM-tested).
+- **Result** (`results/column_mapping.md`, 30 held-out seeds × 500 loans):
+
+  | Mapper | Accuracy |
+  |---|---|
+  | Name only | 50.5% |
+  | Fingerprint only | 76.1% |
+  | Name + fingerprint | **92.9%** (worst seed 83.3%) |
+
+  - The validation gate sends 16.1% of columns to review, which lifts auto-accepted accuracy to 95.1%.
+  - Development seeds (0–9) scored 96.0%. The held-out split is what gets reported.
+- **Tests:** 137 passed.
+- **For you:** run `scripts/eval_mapping.py --mapper llm` with a key. Exercises: `parse_currency` and `name_similarity`.

@@ -1467,6 +1467,7 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "rank-bm25" },
     { name = "scikit-learn" },
+    { name = "scipy" },
     { name = "sqlalchemy" },
 ]
 
@@ -1498,6 +1499,7 @@ requires-dist = [
     { name = "pydantic-settings", specifier = ">=2.3" },
     { name = "rank-bm25", specifier = ">=0.2.2" },
     { name = "scikit-learn", specifier = ">=1.9.1" },
+    { name = "scipy", specifier = ">=1.18.1" },
     { name = "sqlalchemy", specifier = ">=2.1.10" },
 ]
 
