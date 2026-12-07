@@ -63,6 +63,13 @@ uv run python scripts/run_pipeline.py run --deal carmax-2025-2 --period 2026-10-
 uv run python scripts/run_eval.py
 ```
 
+## Speed
+`uv run python scripts/run_all.py` runs the whole project on the committed sample in **~3 s**;
+`--full` runs everything on the real data (4 × 79k-loan tapes, all reports, all three evals) in
+**~83 s** on a 2-core machine. Tapes are converted column-wise with Arrow (6 s per 240 MB file),
+cracked in parallel, and skipped entirely when unchanged; evals run in parallel. Timings come
+from `run_all.py`'s own summary.
+
 ## Architecture
 See [`docs/architecture.md`](docs/architecture.md) (Mermaid diagram), and the ADRs in [`docs/decisions/`](docs/decisions/).
 
