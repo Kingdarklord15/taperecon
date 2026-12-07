@@ -166,3 +166,22 @@ the first five as inapplicable or omitted when nothing applies.
 - `originalLoanTerm` may be up to two months more than the number of scheduled payments used in the prospectus.
 - `repossessedIndicator` true means repossessed **and not reinstated**.
 - `currentDelinquencyStatus` is days past due "as determined by the governing transaction agreement" (Item 3(f)(25)); it is null for paid-off records.
+
+### F8. Two cutoff-date pools were filed; only one was sold to the trust
+For the 03/2025 cutoff, the depositor filed **two** ABS-EEs (accessions 0001259380-25-000015 "small
+pool", 65,118 loans, $1,158,690,862.93; and 0001259380-25-000017 "large pool", 79,102 loans,
+$1,410,579,421.74). The prospectus says its statistics describe "two pools of Receivables as of the
+Cutoff Date, one of which will be sold to the issuing entity". The **large pool is the trust's**:
+its balance equals certificate line 7 (Initial Pool Balance) to the cent and it contains every loan
+in the later tapes. The small pool is excluded via `Deal.excluded_accessions`.
+
+Cutoff metrics vs the prospectus "Composition of the Receivables as of the Cutoff Date" table:
+pool balance and count exact; WAC 9.298% (printed 9.30%); WA FICO 758.36 (758.4); California 17.68%
+(17.68%). WA original term 66.91 vs 66.45 and WA remaining term 59.15 vs 58.78 - the same term
+convention gap as in M3 (EX-103: tape terms count calendar months).
+
+### F9. Remaining term at cutoff: calendar months vs remaining payments
+50 cutoff loans have `remainingTermToMaturityNumber` of 0-2 (all maturing 03/2025-05/2025), although the
+prospectus' eligibility criterion requires at least 3 remaining monthly payments and states the range
+"3 to 71". Consistent with F7/EX-103 (tape counts calendar months from the reporting month to the
+maturity month), so these are flagged by the rule engine but are most likely not ineligible loans.

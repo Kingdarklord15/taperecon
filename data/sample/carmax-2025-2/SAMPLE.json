@@ -2,6 +2,26 @@
   "cik": "0002063979",
   "loans_in_latest_full_tape": 79102,
   "periods": {
+    "2025-03": {
+      "files": {
+        "ABS-EE": {
+          "file": "abs-ee2025x2largepool040925.htm",
+          "sha256": "104f1b155f357aaac039ed41d1d60d277d2791345726c04740b9614902e10c2e",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1259380/000125938025000017/abs-ee2025x2largepool040925.htm"
+        },
+        "EX-102": {
+          "file": "cart20252u.xml",
+          "sha256": "17234d1a5f2931a625b39500593bfe2830ba685a25e8b79592e9bd171e07ee0c",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1259380/000125938025000017/cart20252u.xml"
+        },
+        "EX-103": {
+          "file": "exhibit103november2021.xml",
+          "sha256": "f627c94c8f12c3399f37f929f19d783a9a71a405432d3b8937821e2d497dc787",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1259380/000125938025000017/exhibit103november2021.xml"
+        }
+      },
+      "loans": 203
+    },
     "2026-08": {
       "files": {
         "10-D": {

@@ -25,6 +25,7 @@ from lxml import etree
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from taperecon.config import Settings
+from taperecon.deals import DEALS
 from taperecon.ingest.edgar import RawCache
 
 NS = "http://www.sec.gov/edgar/document/absee/autoloan/assetdata"
@@ -78,7 +79,12 @@ def main() -> int:
     s = Settings()
     cache = RawCache(s.raw_dir)
     cik = args.cik.zfill(10)
-    entries = [e for e in cache.entries() if e["path"].startswith(cik + "/")]
+    exclude = next((d.excluded_accessions for d in DEALS.values() if d.cik == cik), ())
+    entries = [
+        e
+        for e in cache.entries()
+        if e["path"].startswith(cik + "/") and e["path"].split("/")[1] not in exclude
+    ]
     tapes = sorted(
         (e for e in entries if e.get("doc_type") == "EX-102"), key=lambda e: e["report_date"]
     )

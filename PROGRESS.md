@@ -76,3 +76,25 @@
 - **For you:**
   - Add an API key to run the LLM labeler (`docs/TODO_FOR_KESHAV.md` §3).
   - Exercise: `reporting_precision`.
+
+## M4 — Rule extraction + rule engine ✅ (2026-12-07)
+- **Done:**
+  - Rule DSL with quote and page verification.
+  - Prospectus chunker with page anchors.
+  - Hybrid retrieval (BM25 + LSA + RRF).
+  - Generic baseline extractor, plus an LLM extractor (FakeLLM-tested, including a hallucinated-quote retry).
+  - Precision/recall evaluation against gold.
+  - Deterministic engine with per-loan reasons and trigger tests.
+  - Versioned rule sets with approval.
+  - The cutoff tape (03/2025) was fetched, and the trust's pool identified (data dictionary F8).
+- **Results:**
+  - Retrieval gold-quote recall at k = 8: hybrid 15/16, dense 15/16, BM25 13/16.
+  - Baseline extraction: P 0.86 / R 0.50.
+  - The Delinquency Trigger isn't met (0.80–0.86% vs 6.54%), consistent with the certificate in all 3 months.
+  - Eligibility at cutoff: 8 of 10 rules pass 100%. E05 flags 50 loans (a term-convention artifact, F9). E11 flags 2 repossessed loans (unverified).
+- **Tests:** 117 passed.
+- **Decisions:** ADR 0007 (retrieval).
+- **For you:**
+  - **Verify the gold rule set** (`docs/TODO_FOR_KESHAV.md` §4).
+  - LLM extraction needs an API key.
+  - Exercises: `rrf_fuse` and `evaluate_condition`.

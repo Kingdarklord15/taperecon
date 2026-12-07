@@ -21,7 +21,9 @@ class TapeFile:
     source: str  # human-traceable source: SEC URL (raw) or sample-relative path
 
 
-def find_tapes(data_dir: Path, deal_slug: str, cik: str, use_sample: bool) -> list[TapeFile]:
+def find_tapes(
+    data_dir: Path, deal_slug: str, cik: str, use_sample: bool, exclude: tuple[str, ...] = ()
+) -> list[TapeFile]:
     """EX-102 files for a deal, oldest period first.
 
     Raw mode reads ``data/raw/manifest.jsonl`` (written by fetch_edgar.py); sample mode reads
@@ -41,7 +43,11 @@ def find_tapes(data_dir: Path, deal_slug: str, cik: str, use_sample: bool) -> li
         manifest = data_dir / "raw" / "manifest.jsonl"
         for line in manifest.read_text().splitlines():
             e = json.loads(line)
-            if e.get("doc_type") == "EX-102" and e["path"].startswith(cik + "/"):
+            if (
+                e.get("doc_type") == "EX-102"
+                and e["path"].startswith(cik + "/")
+                and e["path"].split("/")[1] not in exclude
+            ):
                 out.append(
                     TapeFile(
                         date.fromisoformat(e["report_date"]), data_dir / "raw" / e["path"], e["url"]

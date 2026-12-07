@@ -1,0 +1,299 @@
+[
+ {
+  "extractor": "baseline",
+  "mode": "bm25",
+  "k": 8,
+  "predicted": 7,
+  "gold": 12,
+  "matched": 6,
+  "precision": 0.8571428571428571,
+  "recall": 0.5,
+  "f1": 0.631578947368421,
+  "matched_ids": [
+   [
+    "B01",
+    "E01"
+   ],
+   [
+    "B02",
+    "E04"
+   ],
+   [
+    "B03",
+    "E05"
+   ],
+   [
+    "B04",
+    "E07b"
+   ],
+   [
+    "B06",
+    "T01"
+   ],
+   [
+    "B07",
+    "T02"
+   ]
+  ],
+  "false_positives": [
+   "B05"
+  ],
+  "missed": [
+   "E02",
+   "E06",
+   "E07a",
+   "E08",
+   "E10",
+   "E11"
+  ],
+  "unstructured_predicted": 0
+ },
+ {
+  "extractor": "baseline",
+  "mode": "bm25",
+  "k": 12,
+  "predicted": 8,
+  "gold": 12,
+  "matched": 7,
+  "precision": 0.875,
+  "recall": 0.5833333333333334,
+  "f1": 0.7000000000000001,
+  "matched_ids": [
+   [
+    "B01",
+    "E01"
+   ],
+   [
+    "B02",
+    "E04"
+   ],
+   [
+    "B03",
+    "E05"
+   ],
+   [
+    "B04",
+    "E07b"
+   ],
+   [
+    "B05",
+    "E10"
+   ],
+   [
+    "B07",
+    "T01"
+   ],
+   [
+    "B08",
+    "T02"
+   ]
+  ],
+  "false_positives": [
+   "B06"
+  ],
+  "missed": [
+   "E02",
+   "E06",
+   "E07a",
+   "E08",
+   "E11"
+  ],
+  "unstructured_predicted": 0
+ },
+ {
+  "extractor": "baseline",
+  "mode": "dense",
+  "k": 8,
+  "predicted": 7,
+  "gold": 12,
+  "matched": 6,
+  "precision": 0.8571428571428571,
+  "recall": 0.5,
+  "f1": 0.631578947368421,
+  "matched_ids": [
+   [
+    "B01",
+    "E01"
+   ],
+   [
+    "B02",
+    "E04"
+   ],
+   [
+    "B03",
+    "E05"
+   ],
+   [
+    "B04",
+    "E07b"
+   ],
+   [
+    "B05",
+    "E10"
+   ],
+   [
+    "B07",
+    "T02"
+   ]
+  ],
+  "false_positives": [
+   "B06"
+  ],
+  "missed": [
+   "E02",
+   "E06",
+   "E07a",
+   "E08",
+   "E11",
+   "T01"
+  ],
+  "unstructured_predicted": 0
+ },
+ {
+  "extractor": "baseline",
+  "mode": "dense",
+  "k": 12,
+  "predicted": 7,
+  "gold": 12,
+  "matched": 6,
+  "precision": 0.8571428571428571,
+  "recall": 0.5,
+  "f1": 0.631578947368421,
+  "matched_ids": [
+   [
+    "B01",
+    "E01"
+   ],
+   [
+    "B02",
+    "E04"
+   ],
+   [
+    "B03",
+    "E05"
+   ],
+   [
+    "B04",
+    "E07b"
+   ],
+   [
+    "B05",
+    "E10"
+   ],
+   [
+    "B07",
+    "T02"
+   ]
+  ],
+  "false_positives": [
+   "B06"
+  ],
+  "missed": [
+   "E02",
+   "E06",
+   "E07a",
+   "E08",
+   "E11",
+   "T01"
+  ],
+  "unstructured_predicted": 0
+ },
+ {
+  "extractor": "baseline",
+  "mode": "hybrid",
+  "k": 8,
+  "predicted": 7,
+  "gold": 12,
+  "matched": 6,
+  "precision": 0.8571428571428571,
+  "recall": 0.5,
+  "f1": 0.631578947368421,
+  "matched_ids": [
+   [
+    "B01",
+    "E01"
+   ],
+   [
+    "B02",
+    "E04"
+   ],
+   [
+    "B03",
+    "E05"
+   ],
+   [
+    "B04",
+    "E07b"
+   ],
+   [
+    "B05",
+    "E10"
+   ],
+   [
+    "B07",
+    "T02"
+   ]
+  ],
+  "false_positives": [
+   "B06"
+  ],
+  "missed": [
+   "E02",
+   "E06",
+   "E07a",
+   "E08",
+   "E11",
+   "T01"
+  ],
+  "unstructured_predicted": 0
+ },
+ {
+  "extractor": "baseline",
+  "mode": "hybrid",
+  "k": 12,
+  "predicted": 7,
+  "gold": 12,
+  "matched": 6,
+  "precision": 0.8571428571428571,
+  "recall": 0.5,
+  "f1": 0.631578947368421,
+  "matched_ids": [
+   [
+    "B01",
+    "E01"
+   ],
+   [
+    "B02",
+    "E04"
+   ],
+   [
+    "B03",
+    "E05"
+   ],
+   [
+    "B04",
+    "E07b"
+   ],
+   [
+    "B05",
+    "E10"
+   ],
+   [
+    "B07",
+    "T02"
+   ]
+  ],
+  "false_positives": [
+   "B06"
+  ],
+  "missed": [
+   "E02",
+   "E06",
+   "E07a",
+   "E08",
+   "E11",
+   "T01"
+  ],
+  "unstructured_predicted": 0
+ }
+]

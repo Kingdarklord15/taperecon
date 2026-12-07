@@ -30,12 +30,13 @@ total principal restored $68,809.58. Question for M3/M5: how does the servicer's
 treat these - as negative charge-offs, as recoveries, or not at all? A candidate break-investigator
 case study.
 
-## OQ-4 - A charged-off loan appears in the September tape
+## OQ-4 - A charged-off loan appears in the September tape (partly answered in M4)
 `KGjvUXE2wYkCjderDl02zg==` is in the September and October tapes but not August's. It is a zero-balance
 record (charged off 05/2025, `zeroBalanceCode` 4), originated 11/2020, with
 `repossessedProceedsAmount` $2,200.00 in September. Why was it absent in August? Possibly records
 are only reported when there is activity, but every other zero-balance loan is reported every month.
-Unknown.
+**M4 update:** the loan *is* in the 03/2025 cutoff tape of the pool sold to the trust (F8), so it belongs
+to the pool and was missing from the August file only. Why August omitted it is still unknown.
 
 ## OQ-5 - Is `repossessedProceedsAmount` per period or cumulative?
 Summed over all records it is $4.70M / $5.13M / $5.57M for Aug / Sep / Oct 2026 - larger than the

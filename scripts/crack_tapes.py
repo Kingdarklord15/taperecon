@@ -40,7 +40,9 @@ def main(argv: list[str] | None = None) -> int:
 
     s = Settings()
     deal = get_deal(args.deal)
-    tapes = find_tapes(s.data_dir, deal.slug, deal.cik, use_sample=args.sample)
+    tapes = find_tapes(
+        s.data_dir, deal.slug, deal.cik, use_sample=args.sample, exclude=deal.excluded_accessions
+    )
     if not tapes:
         raise SystemExit("no tapes found; run fetch_edgar.py (or use --sample)")
     out_root = s.processed_dir / (deal.slug + ("-sample" if args.sample else ""))

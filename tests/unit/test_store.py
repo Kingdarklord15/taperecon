@@ -17,7 +17,12 @@ ROOT = Path(__file__).parents[2]
 
 def test_find_sample_tapes() -> None:
     tapes = find_tapes(ROOT / "data", "carmax-2025-2", "0002063979", use_sample=True)
-    assert [t.period for t in tapes] == [date(2026, 8, 31), date(2026, 9, 30), date(2026, 10, 31)]
+    assert [t.period for t in tapes] == [
+        date(2025, 3, 31),
+        date(2026, 8, 31),
+        date(2026, 9, 30),
+        date(2026, 10, 31),
+    ]
     assert all(t.source.startswith("https://www.sec.gov/Archives/") for t in tapes)
 
 

@@ -495,7 +495,11 @@ def run_dq(
     return DQReport(
         deal=deal,
         periods=[period_checks(tapes[p]) for p in periods],
-        transitions=[transition_checks(tapes[a], tapes[b]) for a, b in itertools.pairwise(periods)],
+        transitions=[
+            transition_checks(tapes[a], tapes[b])
+            for a, b in itertools.pairwise(periods)
+            if (b.year * 12 + b.month) - (a.year * 12 + a.month) == 1  # consecutive months only
+        ],
         parse_issues={p.isoformat(): n for p, n in (parse_issues or {}).items()},
         unknown_elements=dict(unknown_elements or {}),
     )

@@ -1,0 +1,269 @@
+{
+ "version": "561870537d92",
+ "source": "gold",
+ "created_at": "2026-12-07T09:38:59+00:00",
+ "meta": {
+  "file": "docs/gold/rules_carmax-2025-2.json"
+ },
+ "ruleset": {
+  "rules": [
+   {
+    "rule_id": "E01",
+    "kind": "eligibility",
+    "description": "FICO score at origination >= 650",
+    "field": "obligorCreditScore",
+    "operator": ">=",
+    "threshold": 650.0,
+    "basis": "per_loan",
+    "as_of": "cutoff",
+    "citation": {
+     "file": "d30805d424b5.htm",
+     "page": 55,
+     "section": "Criteria Applicable to Selection of Receivables",
+     "quote": "with a FICO\u00ae score at origination greater than or equal to 650"
+    },
+    "confidence": 1.0
+   },
+   {
+    "rule_id": "E02",
+    "kind": "eligibility",
+    "description": "Secured by a new or used motor vehicle",
+    "field": "vehicleNewUsedCode",
+    "operator": "in",
+    "threshold": [
+     "1",
+     "2"
+    ],
+    "basis": "per_loan",
+    "as_of": "cutoff",
+    "citation": {
+     "file": "d30805d424b5.htm",
+     "page": 55,
+     "section": "Criteria Applicable to Selection of Receivables",
+     "quote": "is secured by a new or used motor vehicle"
+    },
+    "confidence": 1.0
+   },
+   {
+    "rule_id": "E04",
+    "kind": "eligibility",
+    "description": "Remaining principal balance >= $500 at cutoff",
+    "field": "reportingPeriodActualEndBalanceAmount",
+    "operator": ">=",
+    "threshold": 500.0,
+    "basis": "per_loan",
+    "as_of": "cutoff",
+    "citation": {
+     "file": "d30805d424b5.htm",
+     "page": 56,
+     "section": "Criteria Applicable to Selection of Receivables",
+     "quote": "had a remaining Principal Balance of not less than $500 as of the Cutoff Date"
+    },
+    "confidence": 1.0
+   },
+   {
+    "rule_id": "E05",
+    "kind": "eligibility",
+    "description": "Remaining term to maturity >= 3 monthly payments",
+    "field": "remainingTermToMaturityNumber",
+    "operator": ">=",
+    "threshold": 3.0,
+    "basis": "per_loan",
+    "as_of": "cutoff",
+    "citation": {
+     "file": "d30805d424b5.htm",
+     "page": 56,
+     "section": "Criteria Applicable to Selection of Receivables",
+     "quote": "had a remaining term to maturity of not less than 3 monthly payments"
+    },
+    "confidence": 1.0
+   },
+   {
+    "rule_id": "E06",
+    "kind": "eligibility",
+    "description": "Simple interest receivable",
+    "field": "interestCalculationTypeCode",
+    "operator": "==",
+    "threshold": "1",
+    "basis": "per_loan",
+    "as_of": "cutoff",
+    "citation": {
+     "file": "d30805d424b5.htm",
+     "page": 56,
+     "section": "Criteria Applicable to Selection of Receivables",
+     "quote": "is a Simple Interest Receivable"
+    },
+    "confidence": 1.0
+   },
+   {
+    "rule_id": "E07a",
+    "kind": "eligibility",
+    "description": "Fixed contract rate",
+    "field": "originalInterestRateTypeCode",
+    "operator": "==",
+    "threshold": "1",
+    "basis": "per_loan",
+    "as_of": "cutoff",
+    "citation": {
+     "file": "d30805d424b5.htm",
+     "page": 56,
+     "section": "Criteria Applicable to Selection of Receivables",
+     "quote": "has a fixed Contract Rate of not more than 25.00%"
+    },
+    "confidence": 1.0
+   },
+   {
+    "rule_id": "E07b",
+    "kind": "eligibility",
+    "description": "Contract rate <= 25.00%",
+    "field": "originalInterestRatePercentage",
+    "operator": "<=",
+    "threshold": 0.25,
+    "basis": "per_loan",
+    "as_of": "cutoff",
+    "citation": {
+     "file": "d30805d424b5.htm",
+     "page": 56,
+     "section": "Criteria Applicable to Selection of Receivables",
+     "quote": "has a fixed Contract Rate of not more than 25.00%"
+    },
+    "confidence": 1.0
+   },
+   {
+    "rule_id": "E08",
+    "kind": "eligibility",
+    "description": "Level scheduled monthly payments",
+    "field": "paymentTypeCode",
+    "operator": "==",
+    "threshold": "2",
+    "basis": "per_loan",
+    "as_of": "cutoff",
+    "citation": {
+     "file": "d30805d424b5.htm",
+     "page": 56,
+     "section": "Criteria Applicable to Selection of Receivables",
+     "quote": "provides for level scheduled monthly payments that fully amortize the amount financed over its original term to maturity"
+    },
+    "confidence": 1.0
+   },
+   {
+    "rule_id": "E10",
+    "kind": "eligibility",
+    "description": "No scheduled payment more than 30 days past due at cutoff",
+    "field": "currentDelinquencyStatus",
+    "operator": "<=",
+    "threshold": 30.0,
+    "basis": "per_loan",
+    "as_of": "cutoff",
+    "citation": {
+     "file": "d30805d424b5.htm",
+     "page": 56,
+     "section": "Criteria Applicable to Selection of Receivables",
+     "quote": "did not have a scheduled payment that was more than 30 days past due"
+    },
+    "confidence": 1.0
+   },
+   {
+    "rule_id": "E11",
+    "kind": "eligibility",
+    "description": "Financed vehicle not repossessed at cutoff",
+    "field": "repossessedIndicator",
+    "operator": "==",
+    "threshold": "false",
+    "basis": "per_loan",
+    "as_of": "cutoff",
+    "citation": {
+     "file": "d30805d424b5.htm",
+     "page": 56,
+     "section": "Criteria Applicable to Selection of Receivables",
+     "quote": "is not secured by a Financed Vehicle that has been repossessed"
+    },
+    "confidence": 1.0
+   },
+   {
+    "rule_id": "T01",
+    "kind": "trigger",
+    "description": "Delinquency Trigger (asset representations review): 61+ day delinquent balance / pool balance >= 6.54%",
+    "field": "dpd_61_plus_balance_pct_of_pool",
+    "operator": ">=",
+    "threshold": 0.0654,
+    "basis": "pool_ratio",
+    "as_of": "every_period",
+    "citation": {
+     "file": "d30805d424b5.htm",
+     "page": 140,
+     "section": "GLOSSARY OF TERMS",
+     "quote": "\u201cDelinquency Trigger\u201d means 6.54%"
+    },
+    "confidence": 1.0
+   },
+   {
+    "rule_id": "T02",
+    "kind": "trigger",
+    "description": "Optional purchase (clean-up call) available when pool balance <= 10% of cutoff pool balance",
+    "field": "pool_balance_pct_of_cutoff",
+    "operator": "<=",
+    "threshold": 0.1,
+    "basis": "pool_ratio",
+    "as_of": "every_period",
+    "citation": {
+     "file": "d30805d424b5.htm",
+     "page": 10,
+     "section": "Optional Purchase",
+     "quote": "the pool balance is 10% or less of the pool balance as of the cutoff date"
+    },
+    "confidence": 1.0
+   }
+  ],
+  "unstructured": [
+   {
+    "rule_id": "E03",
+    "kind": "eligibility",
+    "description": "Originated in the United States",
+    "reason_not_structured": "The tape's obligorGeographicLocation is the obligor's *current* state (EX-103 Item 3(e)(7)), not where the contract was originated.",
+    "citation": {
+     "file": "d30805d424b5.htm",
+     "page": 55,
+     "section": "Criteria Applicable to Selection of Receivables",
+     "quote": "was originated in the United States"
+    }
+   },
+   {
+    "rule_id": "E09",
+    "kind": "eligibility",
+    "description": "Obligor has made at least one payment as of the cutoff date",
+    "reason_not_structured": "No Schedule AL field records payment count; interestPaidThroughDate is only a proxy (EX-103: may equal the origination date if no payment was made).",
+    "citation": {
+     "file": "d30805d424b5.htm",
+     "page": 56,
+     "section": "Criteria Applicable to Selection of Receivables",
+     "quote": "relates to an obligor who has made at least one payment as of the Cutoff Date"
+    }
+   },
+   {
+    "rule_id": "E12",
+    "kind": "eligibility",
+    "description": "Obligor not subject of a bankruptcy proceeding at cutoff",
+    "reason_not_structured": "No bankruptcy field in Schedule AL.",
+    "citation": {
+     "file": "d30805d424b5.htm",
+     "page": 56,
+     "section": "Criteria Applicable to Selection of Receivables",
+     "quote": "does not relate to an obligor that was the subject of a bankruptcy proceeding as of the Cutoff Date"
+    }
+   },
+   {
+    "rule_id": "E13",
+    "kind": "eligibility",
+    "description": "Single original or authoritative copy of the contract",
+    "reason_not_structured": "A legal/documentary condition with no tape field.",
+    "citation": {
+     "file": "d30805d424b5.htm",
+     "page": 56,
+     "section": "Criteria Applicable to Selection of Receivables",
+     "quote": "is evidenced by only one original or a single authoritative copy"
+    }
+   }
+  ]
+ }
+}

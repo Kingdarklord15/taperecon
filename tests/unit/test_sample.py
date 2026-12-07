@@ -19,15 +19,18 @@ def asset_numbers(path: Path) -> list[str]:
 def test_sample_metadata() -> None:
     meta = json.loads((SAMPLE / "SAMPLE.json").read_text())
     assert meta["cik"] == "0002063979"
-    assert set(meta["periods"]) == {"2026-08", "2026-09", "2026-10", "prospectus"}
+    assert set(meta["periods"]) == {"2025-03", "2026-08", "2026-09", "2026-10", "prospectus"}
     for p in ("2026-08", "2026-09", "2026-10"):
         assert {"EX-102", "EX-103", "EX-99.1", "10-D", "ABS-EE"} <= set(meta["periods"][p]["files"])
+    # cutoff month: the pool actually sold to the trust (no 10-D exists for it)
+    assert meta["periods"]["2025-03"]["files"]["EX-102"]["file"] == "cart20252u.xml"
 
 
 def test_same_loans_every_month_and_no_duplicates() -> None:
     months = [
         asset_numbers(SAMPLE / m / "cart20252.xml") for m in ("2026-08", "2026-09", "2026-10")
     ]
+    months.append(asset_numbers(SAMPLE / "2025-03" / "cart20252u.xml"))
     assert all(150 <= len(m) <= 300 for m in months)
     assert all(len(set(m)) == len(m) for m in months)
-    assert set(months[0]) == set(months[1]) == set(months[2])
+    assert set(months[0]) == set(months[1]) == set(months[2]) == set(months[3])

@@ -29,3 +29,12 @@ Then, e.g. (responses are cached in `data/llm_cache/`, so each call is paid once
 uv run python scripts/reconcile.py --deal carmax-2025-2 --labeler llm --provider anthropic --model <model-id>
 ```
 Pick model ids from your provider's current model list - none are hard-coded.
+
+## 4. Verify the rule gold set (M4)
+`docs/gold/rules_carmax-2025-2.json` was drafted by Claude. Every quote is machine-checked to exist on
+the cited page, but you must check each field/operator/threshold against the prospectus (pages 55-56,
+140, 10), then set `"verified_by": "Keshav"` and re-approve:
+```bash
+uv run python scripts/rules.py approve-gold --deal carmax-2025-2 --reviewer Keshav
+uv run python scripts/rules.py eval --deal carmax-2025-2
+```
