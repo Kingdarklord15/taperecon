@@ -10,6 +10,12 @@ dependencies = [
     "pydantic>=2.7",
     "pydantic-settings>=2.3",
     "lxml>=5.2",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+    "pandera>=0.36.0",
+    "sqlalchemy>=2.1.10",
+    "psycopg[binary]>=3.3.9",
+    "alembic>=1.20.1",
 ]
 
 [dependency-groups]
@@ -20,6 +26,7 @@ dev = [
     "mypy>=1.10",
     "lxml-stubs>=0.5",
     "pre-commit>=3.7",
+    "pandas-stubs>=3.1.2.261202",
 ]
 
 [build-system]
@@ -35,6 +42,8 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+# Line length is enforced by `ruff format`; long string literals (report rows) are allowed.
+ignore = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -46,7 +55,12 @@ testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 markers = [
     "network: test hits the live SEC EDGAR (deselected in CI)",
+    "db: needs a migrated Postgres at DATABASE_URL",
 ]
 
 [tool.coverage.run]
 source = ["taperecon"]
+
+[[tool.mypy.overrides]]
+module = ["pyarrow", "pyarrow.*"]
+ignore_missing_imports = true

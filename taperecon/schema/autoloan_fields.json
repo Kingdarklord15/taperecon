@@ -1,0 +1,956 @@
+{
+ "source": "SEC EDGAR ABS XML Technical Specification v3.1 (absxml-31.zip, 2023-09-18)",
+ "fields": [
+  {
+   "name": "assetTypeNumber",
+   "item": "Item 3(a)(1)",
+   "description": "Identify the source of the asset number used to specifically identify each asset in the pool.",
+   "xsd_type": "ns2:STRING_100_TYPE",
+   "kind": "string",
+   "required": true,
+   "multi": false,
+   "facets": {
+    "maxLength": "100"
+   }
+  },
+  {
+   "name": "assetNumber",
+   "item": "Item 3(a)(2)",
+   "description": "Provide the unique ID number of the asset.",
+   "xsd_type": "ns1:STRING_25_TYPE",
+   "kind": "string",
+   "required": true,
+   "multi": false,
+   "facets": {
+    "maxLength": "25"
+   }
+  },
+  {
+   "name": "reportingPeriodBeginningDate",
+   "item": "Item 3(b)(1)",
+   "description": "Specify the beginning date of the reporting period.",
+   "xsd_type": "ns1:DATE_TYPE",
+   "kind": "date",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "pattern": "\\d{1,2}-\\d{1,2}-\\d{4}"
+   }
+  },
+  {
+   "name": "reportingPeriodEndingDate",
+   "item": "Item 3(b)(2)",
+   "description": "Specify the ending date of the reporting period.",
+   "xsd_type": "ns1:DATE_TYPE",
+   "kind": "date",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "pattern": "\\d{1,2}-\\d{1,2}-\\d{4}"
+   }
+  },
+  {
+   "name": "originatorName",
+   "item": "Item 3(c)(1)",
+   "description": "Identify the name of the entity that originated the loan.",
+   "xsd_type": "ns1:STRING_50_TYPE",
+   "kind": "string",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "maxLength": "50"
+   }
+  },
+  {
+   "name": "originationDate",
+   "item": "Item 3(c)(2)",
+   "description": "Provide the date the loan was originated.",
+   "xsd_type": "ns1:DATE_MM_YYYY_TYPE",
+   "kind": "month",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "pattern": "\\d{2,2}/\\d{4,4}"
+   }
+  },
+  {
+   "name": "originalLoanAmount",
+   "item": "Item 3(c)(3)",
+   "description": "Indicate the amount of the loan at the time the loan was originated.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "originalLoanTerm",
+   "item": "Item 3(c)(4)",
+   "description": "Indicate the term of the loan in months at the time the loan was originated.",
+   "xsd_type": "ns1:INTEGER_TYPE_8_A",
+   "kind": "integer",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-99999999",
+    "maxInclusive": "99999999",
+    "pattern": "[\\+\\-]?\\d{0,8}"
+   }
+  },
+  {
+   "name": "loanMaturityDate",
+   "item": "Item 3(c)(5)",
+   "description": "Indicate the month and year in which the final payment on the loan is scheduled to be made.",
+   "xsd_type": "ns1:DATE_MM_YYYY_TYPE",
+   "kind": "month",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "pattern": "\\d{2,2}/\\d{4,4}"
+   }
+  },
+  {
+   "name": "originalInterestRatePercentage",
+   "item": "Item 3(c)(6)",
+   "description": "Provide the rate of interest at the time the loan was originated.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "interestCalculationTypeCode",
+   "item": "Item 3(c)(7)",
+   "description": "Indicate whether the interest rate calculation method is simple or other.",
+   "xsd_type": "INTR_CALC_TYP_CODE_TYPE",
+   "kind": "code",
+   "required": false,
+   "multi": false,
+   "codes": {
+    "1": "Simple",
+    "98": "Other"
+   }
+  },
+  {
+   "name": "originalInterestRateTypeCode",
+   "item": "Item 3(c)(8)",
+   "description": "Indicate whether the interest rate on the loan is fixed, adjustable or other.",
+   "xsd_type": "ORIG_INTR_RT_TYP_CODE_TYPE",
+   "kind": "code",
+   "required": false,
+   "multi": false,
+   "codes": {
+    "1": "Fixed",
+    "2": "Adjustable",
+    "98": "Other"
+   }
+  },
+  {
+   "name": "originalInterestOnlyTermNumber",
+   "item": "Item 3(c)(9)",
+   "description": "Indicate the number of months from origination in which the obligor is permitted to pay only interest on the loan beginning from when the loan was originated.",
+   "xsd_type": "ns1:INTEGER_TYPE_8_A",
+   "kind": "integer",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-99999999",
+    "maxInclusive": "99999999",
+    "pattern": "[\\+\\-]?\\d{0,8}"
+   }
+  },
+  {
+   "name": "originalFirstPaymentDate",
+   "item": "Item 3(c)(10)",
+   "description": "Provide the date of the first scheduled payment that was due after the loan was originated.",
+   "xsd_type": "ns1:DATE_MM_YYYY_TYPE",
+   "kind": "month",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "pattern": "\\d{2,2}/\\d{4,4}"
+   }
+  },
+  {
+   "name": "underwritingIndicator",
+   "item": "Item 3(c)(11)",
+   "description": "Indicate whether the loan met the criteria for the first level of solicitation, credit-granting or underwriting criteria used to originate the loan.",
+   "xsd_type": "ns1:TRUE_FALSE_TYPE",
+   "kind": "bool",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "pattern": "true"
+   }
+  },
+  {
+   "name": "gracePeriodNumber",
+   "item": "Item 3(c)(12)",
+   "description": "Indicate the number of months during which time interest accrues but no payments are due from the obligor.",
+   "xsd_type": "ns1:INTEGER_TYPE_8_A",
+   "kind": "integer",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-99999999",
+    "maxInclusive": "99999999",
+    "pattern": "[\\+\\-]?\\d{0,8}"
+   }
+  },
+  {
+   "name": "paymentTypeCode",
+   "item": "Item 3(c)(13)",
+   "description": "Specify the code indicating how often payments are required or if a balloon payment is due.",
+   "xsd_type": "PYMNT_TYP_CODE_TYPE",
+   "kind": "code",
+   "required": false,
+   "multi": false,
+   "codes": {
+    "1": "Bi-Weekly",
+    "2": "Monthly",
+    "3": "Quarterly",
+    "4": "Balloon",
+    "98": "Other"
+   }
+  },
+  {
+   "name": "subvented",
+   "item": "Item 3(c)(14)",
+   "description": "Indicate yes or no as to whether a form of subsidy is received on the loan, such as cash incentives or favorable financing for the buyer.",
+   "xsd_type": "SUBVNT_CODE_TYPE",
+   "kind": "code",
+   "required": false,
+   "multi": true,
+   "codes": {
+    "0": "No",
+    "1": "Yes - Rate Subvention",
+    "2": "Yes - Cash Rebate",
+    "98": "Yes - Other"
+   }
+  },
+  {
+   "name": "vehicleManufacturerName",
+   "item": "Item 3(d)(1)",
+   "description": "Provide the name of the manufacturer of the vehicle.",
+   "xsd_type": "ns1:STRING_30_TYPE",
+   "kind": "string",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "maxLength": "30"
+   }
+  },
+  {
+   "name": "vehicleModelName",
+   "item": "Item 3(d)(2)",
+   "description": "Provide the name of the model of the vehicle.",
+   "xsd_type": "ns1:STRING_30_TYPE",
+   "kind": "string",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "maxLength": "30"
+   }
+  },
+  {
+   "name": "vehicleNewUsedCode",
+   "item": "Item 3(d)(3)",
+   "description": "Indicate whether the vehicle financed is new or used at the time of origination.",
+   "xsd_type": "VHCL_NEW_USED_CODE_TYPE",
+   "kind": "code",
+   "required": false,
+   "multi": false,
+   "codes": {
+    "1": "New",
+    "2": "Used"
+   }
+  },
+  {
+   "name": "vehicleModelYear",
+   "item": "Item 3(d)(4)",
+   "description": "Indicate the model year of the vehicle.",
+   "xsd_type": "ns2:STRING_4_TYPE",
+   "kind": "string",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "maxLength": "4"
+   }
+  },
+  {
+   "name": "vehicleTypeCode",
+   "item": "Item 3(d)(5)",
+   "description": "Indicate the code describing the vehicle type.",
+   "xsd_type": "VHCL_TYP_CODE_TYPE",
+   "kind": "code",
+   "required": false,
+   "multi": false,
+   "codes": {
+    "1": "Car",
+    "2": "Truck",
+    "3": "SUV",
+    "4": "Motorcycle",
+    "98": "Other",
+    "99": "Unknown"
+   }
+  },
+  {
+   "name": "vehicleValueAmount",
+   "item": "Item 3(d)(6)",
+   "description": "Indicate the value of the vehicle at the time of origination.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "vehicleValueSourceCode",
+   "item": "Item 3(d)(7)",
+   "description": "Specify the code that describes the source of the vehicle value.",
+   "xsd_type": "VHCL_VAL_SRC_CODE_TYPE",
+   "kind": "code",
+   "required": false,
+   "multi": false,
+   "codes": {
+    "1": "Invoice Price",
+    "2": "MSRP",
+    "3": "Kelly Blue Book",
+    "98": "Other"
+   }
+  },
+  {
+   "name": "obligorCreditScoreType",
+   "item": "Item 3(e)(1)",
+   "description": "Specify the type of the standardized credit score used to evaluate the obligor during the loan origination process.",
+   "xsd_type": "ns2:STRING_35_TYPE",
+   "kind": "string",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "maxLength": "35"
+   }
+  },
+  {
+   "name": "obligorCreditScore",
+   "item": "Item 3(e)(2)",
+   "description": "Provide the standardized credit score of the obligor used to evaluate the obligor during the loan origination process.",
+   "xsd_type": "ns2:STRING_20_TYPE",
+   "kind": "string",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "maxLength": "20"
+   }
+  },
+  {
+   "name": "obligorIncomeVerificationLevelCode",
+   "item": "Item 3(e)(3)",
+   "description": "Indicate the code describing the extent to which the obligor's income was verified during the loan origination process.",
+   "xsd_type": "OBLGR_INCM_VRFCTN_LVL_CODE_TYPE",
+   "kind": "code",
+   "required": false,
+   "multi": false,
+   "codes": {
+    "1": "Not stated, not verified",
+    "2": "Stated, not verified",
+    "3": "Stated, verified but not to level 4 or level 5.",
+    "4": "Stated, \"level 4\" verifiedLevel 4 income verification = Previous year W-2 or tax returns, and year-to-date pay stubs, if salaried. If self-employed, then obligor provided 2 years of tax returns.",
+    "5": "Stated, \"level 5\" verifiedLevel 5 income verification = 24 months income verification (W-2s, pay stubs, bank statements and/or tax returns). If self-employed, then obligor provided 2 years tax returns plus a CPA certification of the tax returns."
+   }
+  },
+  {
+   "name": "obligorEmploymentVerificationCode",
+   "item": "Item 3(e)(4)",
+   "description": "Indicate the code describing the extent to which the obligor's employment was verified during the loan origination process.",
+   "xsd_type": "OBLGR_EMPLOY_VRFCTN_CODE_TYPE",
+   "kind": "code",
+   "required": false,
+   "multi": false,
+   "codes": {
+    "1": "Not stated, not verified",
+    "2": "Stated, not verified",
+    "3": "Stated, level 3 verified Level 3 verified = Direct independent verification with a third party of the obligors current employment."
+   }
+  },
+  {
+   "name": "coObligorIndicator",
+   "item": "Item 3(e)(5)",
+   "description": "Indicate whether the loan has a co-obligor.",
+   "xsd_type": "ns1:TRUE_FALSE_TYPE",
+   "kind": "bool",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "pattern": "true"
+   }
+  },
+  {
+   "name": "paymentToIncomePercentage",
+   "item": "Item 3(e)(6)",
+   "description": "Provide the scheduled monthly payment amount as a percentage of the total monthly income of the obligor and any other obligor at the origination date. Provide the methodology for determining monthly income in the prospectus.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "obligorGeographicLocation",
+   "item": "Item 3(e)(7)",
+   "description": "Specify the location of the obligor by providing the current U.S. state or territory.",
+   "xsd_type": "ns2:STRING_100_TYPE",
+   "kind": "string",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "maxLength": "100"
+   }
+  },
+  {
+   "name": "assetAddedIndicator",
+   "item": "Item 3(f)(1)",
+   "description": "Indicate yes or no whether the asset was added during the reporting period. Instruction: A response to this data point is only required when assets are added to the asset pool after the final prospectus under Securities Act Rule 424 (Section 230.424 of this chapter) is filed",
+   "xsd_type": "ns1:TRUE_FALSE_TYPE",
+   "kind": "bool",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "pattern": "true"
+   }
+  },
+  {
+   "name": "remainingTermToMaturityNumber",
+   "item": "Item 3(f)(2)",
+   "description": "Indicate the number of months from the end of the reporting period to the loan maturity date.",
+   "xsd_type": "ns1:INTEGER_TYPE_8_A",
+   "kind": "integer",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-99999999",
+    "maxInclusive": "99999999",
+    "pattern": "[\\+\\-]?\\d{0,8}"
+   }
+  },
+  {
+   "name": "reportingPeriodModificationIndicator",
+   "item": "Item 3(f)(3)",
+   "description": "Indicates yes or no whether the loan was modified from its original terms during the reporting period.",
+   "xsd_type": "ns1:TRUE_FALSE_TYPE",
+   "kind": "bool",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "pattern": "true"
+   }
+  },
+  {
+   "name": "servicingAdvanceMethodCode",
+   "item": "Item 3(f)(4)",
+   "description": "Specify the code that indicates a servicer's responsibility for advancing principal or interest on delinquent loans.",
+   "xsd_type": "SRVC_ADV_METH_CODE_TYPE",
+   "kind": "code",
+   "required": false,
+   "multi": false,
+   "codes": {
+    "1": "No advancing",
+    "2": "Interest only",
+    "3": "Principal only",
+    "4": "Principal and Interest",
+    "99": "Unavailable"
+   }
+  },
+  {
+   "name": "reportingPeriodBeginningLoanBalanceAmount",
+   "item": "Item 3(f)(5)",
+   "description": "Indicate the outstanding principal balance of the loan as of the beginning of the reporting period.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "nextReportingPeriodPaymentAmountDue",
+   "item": "Item 3(f)(6)",
+   "description": "Indicate the total payment due to be collected in the next reporting period.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "reportingPeriodInterestRatePercentage",
+   "item": "Item 3(f)(7)",
+   "description": "Indicate the interest rate for this loan in effect during the reporting period.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "nextInterestRatePercentage",
+   "item": "Item 3(f)(8)",
+   "description": "For loans that have not been paid-off, indicate the interest rate that is in effect for the next reporting period.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "servicingFeePercentage",
+   "item": "Item 3(f)(9)",
+   "description": "If the servicing fee is based on a percentage, provide the percentage used to calculate the aggregate servicing fee.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "servicingFlatFeeAmount",
+   "item": "Item 3(f)(10)",
+   "description": "If the servicing fee is based on a flat-fee amount, indicate the monthly servicing fee paid to all servicers.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "otherServicerFeeRetainedByServicer",
+   "item": "Item 3(f)(11)",
+   "description": "Provide the amount of all other fees earned by loan administrators that reduce the amount of funds remitted to the issuing entity (including subservicing, master servicing, trustee fees, etc.).",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "otherAssessedUncollectedServicerFeeAmount",
+   "item": "Item 3(f)(12)",
+   "description": "Provide the cumulative amount of late charges and other fees that have been assessed by the servicer, but not paid by the obligor.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "scheduledInterestAmount",
+   "item": "Item 3(f)(13)",
+   "description": "Indicate the interest payment amount that was scheduled to be collected during the reporting period.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "scheduledPrincipalAmount",
+   "item": "Item 3(f)(14)",
+   "description": "Indicate the principal payment amount that was scheduled to be collected during the reporting period.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "otherPrincipalAdjustmentAmount",
+   "item": "Item 3(f)(15)",
+   "description": "Indicate any other amounts that caused the principal balance of the loan to be decreased or increased during the reporting period.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "reportingPeriodActualEndBalanceAmount",
+   "item": "Item 3(f)(16)",
+   "description": "Indicate the actual balance of the loan as of the end of the reporting period.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "reportingPeriodScheduledPaymentAmount",
+   "item": "Item 3(f)(17)",
+   "description": "Indicate the total payment amount that was scheduled to be collected during the reporting period (including all fees).",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "totalActualAmountPaid",
+   "item": "Item 3(f)(18)",
+   "description": "Indicate the total payment paid to the servicer during the reporting period.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "actualInterestCollectedAmount",
+   "item": "Item 3(f)(19)",
+   "description": "Indicate the gross amount of interest collected during the reporting period, whether or not from the obligor.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "actualPrincipalCollectedAmount",
+   "item": "Item 3(f)(20)",
+   "description": "Indicate the amount of principal collected during the reporting period, whether or not from the obligor.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "actualOtherCollectedAmount",
+   "item": "Item 3(f)(21)",
+   "description": "Indicate the total of any amounts, other than principal and interest, collected during the reporting period, whether or not from the borrower.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "servicerAdvancedAmount",
+   "item": "Item 3(f)(22)",
+   "description": "If amounts were advanced by the servicer during the reporting period, specify the amount.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "interestPaidThroughDate",
+   "item": "Item 3(f)(23)",
+   "description": "Provide the date through which interest is paid with the payment received during the reporting period, which is the effective date from which interest will be calculated for the application of the next payment.",
+   "xsd_type": "ns1:DATE_TYPE",
+   "kind": "date",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "pattern": "\\d{1,2}-\\d{1,2}-\\d{4}"
+   }
+  },
+  {
+   "name": "zeroBalanceEffectiveDate",
+   "item": "Item 3(f)(24)(i)",
+   "description": "Provide the date on which the loan balance was reduced to zero.",
+   "xsd_type": "ns1:DATE_MM_YYYY_TYPE",
+   "kind": "month",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "pattern": "\\d{2,2}/\\d{4,4}"
+   }
+  },
+  {
+   "name": "zeroBalanceCode",
+   "item": "Item 3(f)(24)(ii)",
+   "description": "Provide the code that indicates the reason the loan's balance was reduced to zero.",
+   "xsd_type": "ZERO_BAL_CODE_TYPE",
+   "kind": "code",
+   "required": false,
+   "multi": true,
+   "codes": {
+    "1": "Prepaid or Matured",
+    "2": "Third-party Sale",
+    "3": "Repurchased or Replaced",
+    "4": "Charged-off",
+    "5": "Servicing Transfer",
+    "99": "Unavailable"
+   }
+  },
+  {
+   "name": "currentDelinquencyStatus",
+   "item": "Item 3(f)(25)",
+   "description": "Indicate the number of days the obligor is delinquent past the obligor's payment due date, as determined by the governing transaction agreement.",
+   "xsd_type": "ns1:INTEGER_TYPE_8_A",
+   "kind": "integer",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-99999999",
+    "maxInclusive": "99999999",
+    "pattern": "[\\+\\-]?\\d{0,8}"
+   }
+  },
+  {
+   "name": "primaryLoanServicerName",
+   "item": "Item 3(g)(1)",
+   "description": "Provide the name of the entity that services or will have the right to service the loan.",
+   "xsd_type": "ns2:STRING_100_TYPE",
+   "kind": "string",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "maxLength": "100"
+   }
+  },
+  {
+   "name": "mostRecentServicingTransferReceivedDate",
+   "item": "Item 3(g)(2)",
+   "description": "If a loan's servicing has been transferred, provide the effective date of the most recent servicing transfer.",
+   "xsd_type": "ns1:DATE_MM_YYYY_TYPE",
+   "kind": "month",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "pattern": "\\d{2,2}/\\d{4,4}"
+   }
+  },
+  {
+   "name": "assetSubjectDemandIndicator",
+   "item": "Item 3(h)",
+   "description": "Indicate yes or no whether during the reporting period the loan was the subject of a demand to repurchase or replace for breach of representations and warranties, including investor demands upon a trustee.",
+   "xsd_type": "ns1:TRUE_FALSE_TYPE",
+   "kind": "bool",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "pattern": "true"
+   }
+  },
+  {
+   "name": "assetSubjectDemandStatusCode",
+   "item": "Item 3(h)(1)",
+   "description": "Indicate the code that describes the status of the repurchase or replacement demand as of the end of the reporting period.",
+   "xsd_type": "REPRCH_ASSET_SUBJ_DMAND_CODE_TYPE",
+   "kind": "code",
+   "required": false,
+   "multi": false,
+   "codes": {
+    "0": "Asset Pending Repurchase or Replacement",
+    "1": "Asset Was Repurchased or Replaced",
+    "2": "Demand in Dispute",
+    "3": "Demand Withdrawn",
+    "4": "Demand Rejected",
+    "98": "Other"
+   }
+  },
+  {
+   "name": "repurchaseAmount",
+   "item": "Item 3(h)(2)",
+   "description": "Provide the amount paid to repurchase the loan.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "demandResolutionDate",
+   "item": "Item 3(h)(3)",
+   "description": "Indicate the date the loan repurchase or replacement demand was resolved.",
+   "xsd_type": "ns1:DATE_TYPE",
+   "kind": "date",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "pattern": "\\d{1,2}-\\d{1,2}-\\d{4}"
+   }
+  },
+  {
+   "name": "repurchaserName",
+   "item": "Item 3(h)(4)",
+   "description": "Specify the name of the repurchaser.",
+   "xsd_type": "ns1:STRING_30_TYPE",
+   "kind": "string",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "maxLength": "30"
+   }
+  },
+  {
+   "name": "repurchaseReplacementReasonCode",
+   "item": "Item 3(h)(5)",
+   "description": "Indicate the code that describes the reason for the repurchase or replacement.",
+   "xsd_type": "REPRCH_RPLCMNT_REASN_CODE_TYPE",
+   "kind": "code",
+   "required": false,
+   "multi": true,
+   "codes": {
+    "1": "Fraud",
+    "2": "Early Payment Default",
+    "3": "Other Recourse Obligation",
+    "4": "Reps/Warrants Breach",
+    "5": "Servicer Breach",
+    "98": "Other",
+    "99": "Unknown"
+   }
+  },
+  {
+   "name": "chargedoffPrincipalAmount",
+   "item": "Item 3(i)(1)",
+   "description": "Specify the amount of uncollected principal charged-off.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "recoveredAmount",
+   "item": "Item 3(i)(2)",
+   "description": "If the loan was previously charged-off, specify any amounts received after charge-off.",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  },
+  {
+   "name": "modificationTypeCode",
+   "item": "Item 3(j)(1)",
+   "description": "Indicate the code that describes the reason the loan was modified during the reporting period.",
+   "xsd_type": "MOD_TYPE_CODE_TYPE",
+   "kind": "code",
+   "required": false,
+   "multi": true,
+   "codes": {
+    "1": "APR",
+    "2": "Principal",
+    "3": "Term",
+    "4": "Extension",
+    "98": "Other"
+   }
+  },
+  {
+   "name": "paymentExtendedNumber",
+   "item": "Item 3(j)(2)",
+   "description": "Provide the number of months the loan was extended during the reporting period.",
+   "xsd_type": "ns1:INTEGER_TYPE_8_A",
+   "kind": "integer",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-99999999",
+    "maxInclusive": "99999999",
+    "pattern": "[\\+\\-]?\\d{0,8}"
+   }
+  },
+  {
+   "name": "repossessedIndicator",
+   "item": "Item 3(k)",
+   "description": "Indicate yes or no whether the vehicle has been repossessed. If the vehicle has been repossessed, provide the information required in Item 3(k)(1).",
+   "xsd_type": "ns1:TRUE_FALSE_TYPE",
+   "kind": "bool",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "pattern": "true"
+   }
+  },
+  {
+   "name": "repossessedProceedsAmount",
+   "item": "Item 3(k)(1)",
+   "description": "Provide the total amount of proceeds received on disposition (net of repossession fees and expenses).",
+   "xsd_type": "ns1:DECIMAL_TYPE20_8",
+   "kind": "decimal",
+   "required": false,
+   "multi": false,
+   "facets": {
+    "minInclusive": "-999999999999.99999999",
+    "maxInclusive": "999999999999.99999999"
+   }
+  }
+ ]
+}

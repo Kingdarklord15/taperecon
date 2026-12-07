@@ -21,4 +21,18 @@ and loan-level `paymentStatus`/days-delinquent distributions in each EX-102.
 The CarMax 2025-2 tape is ~241 MB at a 49% pool factor and shrinks <1 MB/month. Hypothesis to
 test in M1: loans stay in the file after payoff/charge-off with a zero balance and a
 zero-balance/termination code. Affects the "loans that disappear between months" check.
-Status: see `docs/data_dictionary.md` once M1 is done.
+**Status: answered in M1** - yes. See `docs/data_dictionary.md` F1: all cutoff loans are reported
+every month; 35,089 of 79,102 October records are zero-balance.
+
+## OQ-3 - Reinstated charge-offs and the servicer's loss figures
+Four loans charged off before August were reinstated in September (`docs/data_dictionary.md` F3),
+total principal restored $68,809.58. Question for M3/M5: how does the servicer's certificate
+treat these - as negative charge-offs, as recoveries, or not at all? A candidate break-investigator
+case study.
+
+## OQ-4 - A charged-off loan appears in the September tape
+`KGjvUXE2wYkCjderDl02zg==` is in the September and October tapes but not August's. It is a zero-balance
+record (charged off 05/2025, `zeroBalanceCode` 4), originated 11/2020, with
+`repossessedProceedsAmount` $2,200.00 in September. Why was it absent in August? Possibly records
+are only reported when there is activity, but every other zero-balance loan is reported every month.
+Unknown.

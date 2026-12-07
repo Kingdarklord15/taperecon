@@ -1,0 +1,128 @@
+"""Locate tapes for a deal, and persist cracked tapes to Parquet and Postgres."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+from taperecon.schema.loan import arrow_schema, load_fields
+
+
+@dataclass(frozen=True)
+class TapeFile:
+    period: date  # reporting period end, from the filing metadata
+    path: Path
+    source: str  # human-traceable source: SEC URL (raw) or sample-relative path
+
+
+def find_tapes(data_dir: Path, deal_slug: str, cik: str, use_sample: bool) -> list[TapeFile]:
+    """EX-102 files for a deal, oldest period first.
+
+    Raw mode reads ``data/raw/manifest.jsonl`` (written by fetch_edgar.py); sample mode reads
+    ``data/sample/<deal>/SAMPLE.json`` (written by build_sample.py).
+    """
+    out: list[TapeFile] = []
+    if use_sample:
+        root = data_dir / "sample" / deal_slug
+        meta = json.loads((root / "SAMPLE.json").read_text())
+        for period, info in meta["periods"].items():
+            f = info.get("files", {}).get("EX-102")
+            if f:
+                p = root / period / f["file"]
+                period_end = _period_end_from_xml(p)
+                out.append(TapeFile(period_end, p, f["source_url"] + " (sampled)"))
+    else:
+        manifest = data_dir / "raw" / "manifest.jsonl"
+        for line in manifest.read_text().splitlines():
+            e = json.loads(line)
+            if e.get("doc_type") == "EX-102" and e["path"].startswith(cik + "/"):
+                out.append(
+                    TapeFile(
+                        date.fromisoformat(e["report_date"]), data_dir / "raw" / e["path"], e["url"]
+                    )
+                )
+    return sorted(out, key=lambda t: t.period)
+
+
+def _period_end_from_xml(path: Path) -> date:
+    import re
+
+    head = path.read_bytes()[:4000].decode("ascii", "replace")
+    m = re.search(r"<reportingPeriodEndingDate>(\d{1,2})-(\d{1,2})-(\d{4})<", head)
+    if not m:
+        raise ValueError(f"{path}: cannot find reportingPeriodEndingDate")
+    return date(int(m.group(3)), int(m.group(1)), int(m.group(2)))
+
+
+def parquet_path(processed_dir: Path, deal_slug: str, period: date) -> Path:
+    return processed_dir / deal_slug / "tape" / f"{period.isoformat()}.parquet"
+
+
+def write_parquet(table: pa.Table, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pq.write_table(table, path, compression="zstd")
+
+
+def read_parquet(path: Path) -> pa.Table:
+    return pq.read_table(path, schema=arrow_schema())
+
+
+# ------------------------------------------------------------------------------------------
+# Postgres
+# ------------------------------------------------------------------------------------------
+
+_PG_TYPES = {
+    "decimal": "NUMERIC(20, 8)",
+    "integer": "BIGINT",
+    "date": "DATE",
+    "month": "DATE",
+    "bool": "BOOLEAN",
+    "code": "TEXT",
+    "string": "TEXT",
+}
+
+
+def loan_tape_columns() -> list[tuple[str, str]]:
+    """(column name, Postgres type) for the ``loan_tape`` table, in schema order."""
+    cols = [
+        ("period", "DATE NOT NULL"),
+        ("source_file", "TEXT NOT NULL"),
+        ("source_row", "BIGINT NOT NULL"),
+    ]
+    for f in load_fields():
+        cols.append((f.name, "TEXT[]" if f.multi else _PG_TYPES[f.kind]))
+    return cols
+
+
+def load_postgres(table: pa.Table, database_url: str, deal_slug: str) -> int:
+    """Replace this deal+period's rows in ``loan_tape`` with ``table`` using COPY.
+
+    Idempotent per (deal, period): re-loading a period deletes its old rows first, inside the
+    same transaction.
+    """
+    import psycopg
+
+    url = database_url.replace("postgresql+psycopg://", "postgresql://")
+    names = ["deal", *table.column_names]
+    periods = sorted({p.as_py() for p in table.column("period").unique()})
+    rows = table.to_pylist()
+    with psycopg.connect(url) as conn, conn.cursor() as cur:
+        cur.execute(
+            "DELETE FROM loan_tape WHERE deal = %s AND period = ANY(%s)", (deal_slug, periods)
+        )
+        cols = ", ".join(f'"{n}"' for n in names)
+        with cur.copy(f"COPY loan_tape ({cols}) FROM STDIN") as copy:
+            for r in rows:
+                copy.write_row([deal_slug, *(_pg_value(r[n]) for n in table.column_names)])
+        conn.commit()
+    return len(rows)
+
+
+def _pg_value(v: Any) -> Any:
+    return v

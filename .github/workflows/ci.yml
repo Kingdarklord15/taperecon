@@ -7,6 +7,19 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: taperecon
+          POSTGRES_PASSWORD: taperecon
+          POSTGRES_DB: taperecon
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U taperecon" --health-interval 5s
+          --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://taperecon:taperecon@localhost:5432/taperecon
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v3
@@ -22,5 +35,7 @@ jobs:
           uv run ruff format --check .
       - name: Type check
         run: uv run mypy
-      - name: Test (offline only)
+      - name: Migrate
+        run: uv run alembic upgrade head
+      - name: Test (offline; no live EDGAR)
         run: uv run pytest -m "not network" --cov --cov-report=term-missing
