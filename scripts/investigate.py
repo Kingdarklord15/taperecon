@@ -60,9 +60,11 @@ def main() -> int:
         "|---|---|---|---|---|",
     ]
     detail: list[str] = []
+    invs_json = []
     for metric, br in group_breaks(rows).items():
         tools = InvestigationTools(tapes, rows, {}, rs, audit, run_id, max_calls=12)
         inv = agent.investigate(metric, br, tools)
+        invs_json.append(inv.model_dump(mode="json"))
         md.append(
             f"| `{metric}` | {len(br)} | {inv.conclusion} | {len(inv.hypotheses)} | {inv.tool_calls} |"
         )
@@ -89,6 +91,9 @@ def main() -> int:
         "",
         *detail,
     ]
+    (s.processed_dir / deal.slug / "investigations.json").write_text(
+        json.dumps(invs_json, indent=1)
+    )
     out = ROOT / "docs" / "reports" / f"investigations_{deal.slug}.md"
     out.write_text("\n".join(md) + "\n")
     print("\n".join(md[:30]))

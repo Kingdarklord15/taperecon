@@ -1,4 +1,3 @@
-# M0: database only. The api and frontend services are added in M8.
 services:
   db:
     image: postgres:16
@@ -15,6 +14,16 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://taperecon:taperecon@db:5432/taperecon
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   pgdata:

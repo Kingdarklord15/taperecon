@@ -1,0 +1,1161 @@
+{
+ "deal": "CarMax Auto Owner Trust 2025-2",
+ "periods": {
+  "2025-03-31": [
+   {
+    "metric": "pool_balance_begin",
+    "value": "1441363885.10000000",
+    "unit": "USD",
+    "formula": "\u03a3 reportingPeriodBeginningLoanBalanceAmount over all records (credit balances included).",
+    "group": "balance"
+   },
+   {
+    "metric": "pool_balance_end",
+    "value": "1410579421.74000000",
+    "unit": "USD",
+    "formula": "\u03a3 reportingPeriodActualEndBalanceAmount over all records (credit balances included).",
+    "group": "balance"
+   },
+   {
+    "metric": "pool_balance_end_positive",
+    "value": "1410579421.74000000",
+    "unit": "USD",
+    "formula": "\u03a3 max(end balance, 0): ending pool balance excluding credit balances.",
+    "group": "balance"
+   },
+   {
+    "metric": "loan_count_active_begin",
+    "value": "79099",
+    "unit": "count",
+    "formula": "Number of records with beginning balance > 0.",
+    "group": "balance"
+   },
+   {
+    "metric": "loan_count_active_end",
+    "value": "79102",
+    "unit": "count",
+    "formula": "Number of records with end balance > 0.",
+    "group": "balance"
+   },
+   {
+    "metric": "principal_collected",
+    "value": "30864223.57000000",
+    "unit": "USD",
+    "formula": "\u03a3 actualPrincipalCollectedAmount (EX-103: net of reversals; includes some non-cash reductions).",
+    "group": "collections"
+   },
+   {
+    "metric": "scheduled_principal",
+    "value": "24182455.71000000",
+    "unit": "USD",
+    "formula": "\u03a3 scheduledPrincipalAmount over loans active at start (EX-103: from the *initial* amortization schedule, unaffected by actual payments).",
+    "group": "collections"
+   },
+   {
+    "metric": "unscheduled_principal",
+    "value": "8881960.11000000",
+    "unit": "USD",
+    "formula": "\u03a3 max(principal collected \u2212 scheduled principal, 0) over loans active at start.",
+    "group": "collections"
+   },
+   {
+    "metric": "interest_collected",
+    "value": "10772511.42000000",
+    "unit": "USD",
+    "formula": "\u03a3 actualInterestCollectedAmount.",
+    "group": "collections"
+   },
+   {
+    "metric": "other_collected",
+    "value": "56562.04000000",
+    "unit": "USD",
+    "formula": "\u03a3 actualOtherCollectedAmount (fees etc.).",
+    "group": "collections"
+   },
+   {
+    "metric": "other_principal_adjustments",
+    "value": "-79760.21000000",
+    "unit": "USD",
+    "formula": "\u03a3 otherPrincipalAdjustmentAmount (CarMax: only net increases, reported negative).",
+    "group": "collections"
+   },
+   {
+    "metric": "charged_off_principal",
+    "value": "0",
+    "unit": "USD",
+    "formula": "(count of loans with chargedoffPrincipalAmount > 0, \u03a3 chargedoffPrincipalAmount).",
+    "group": "losses"
+   },
+   {
+    "metric": "charged_off_count",
+    "value": "0",
+    "unit": "count",
+    "formula": "(count of loans with chargedoffPrincipalAmount > 0, \u03a3 chargedoffPrincipalAmount).",
+    "group": "losses"
+   },
+   {
+    "metric": "recoveries",
+    "value": "-3918.78000000",
+    "unit": "USD",
+    "formula": "(count of loans with recoveredAmount > 0, \u03a3 recoveredAmount): amounts received after a loan was previously charged off (Item 3(i)(2)).",
+    "group": "losses"
+   },
+   {
+    "metric": "recoveries_count",
+    "value": "0",
+    "unit": "count",
+    "formula": "(count of loans with recoveredAmount > 0, \u03a3 recoveredAmount): amounts received after a loan was previously charged off (Item 3(i)(2)).",
+    "group": "losses"
+   },
+   {
+    "metric": "repossession_proceeds",
+    "value": "0",
+    "unit": "USD",
+    "formula": "\u03a3 repossessedProceedsAmount (net of repossession fees, Item 3(k)(1)).",
+    "group": "losses"
+   },
+   {
+    "metric": "net_losses",
+    "value": "3918.78000000",
+    "unit": "USD",
+    "formula": "charged-off principal \u2212 recoveries (both as defined above).",
+    "group": "losses"
+   },
+   {
+    "metric": "net_loss_ratio_begin",
+    "value": "0.0000027188",
+    "unit": "ratio",
+    "formula": "charged-off principal \u2212 recoveries (both as defined above).",
+    "group": "losses"
+   },
+   {
+    "metric": "dpd_31_60_count",
+    "value": "0",
+    "unit": "count",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_31_60_balance",
+    "value": "0",
+    "unit": "USD",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_61_90_count",
+    "value": "0",
+    "unit": "count",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_61_90_balance",
+    "value": "0",
+    "unit": "USD",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_91_120_count",
+    "value": "0",
+    "unit": "count",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_91_120_balance",
+    "value": "0",
+    "unit": "USD",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_121_plus_count",
+    "value": "0",
+    "unit": "count",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_121_plus_balance",
+    "value": "0",
+    "unit": "USD",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_total_count",
+    "value": "0",
+    "unit": "count",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_total_balance",
+    "value": "0",
+    "unit": "USD",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_total_pct_of_pool_end",
+    "value": "0E-10",
+    "unit": "ratio",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "wac",
+    "value": "0.0929829965",
+    "unit": "ratio",
+    "formula": "Weighted average coupon = \u03a3(rate_i \u00d7 w_i) / \u03a3 w_i, rate = reportingPeriodInterestRatePercentage, w = ``weight`` balance column (default end balance), over loans with w > 0.",
+    "group": "weighted_averages"
+   },
+   {
+    "metric": "wa_original_term",
+    "value": "66.9126637351",
+    "unit": "months",
+    "formula": "\u03a3(originalLoanTerm_i \u00d7 w_i) / \u03a3 w_i over loans with w > 0 (months).",
+    "group": "weighted_averages"
+   },
+   {
+    "metric": "wa_remaining_term",
+    "value": "59.1536706517",
+    "unit": "months",
+    "formula": "WAM: \u03a3(remainingTermToMaturityNumber_i \u00d7 w_i) / \u03a3 w_i over loans with w > 0 and a reported remaining term (months).",
+    "group": "weighted_averages"
+   },
+   {
+    "metric": "wa_credit_score",
+    "value": "758.3596367389",
+    "unit": "score",
+    "formula": "\u03a3(score_i \u00d7 end_i) / \u03a3 end_i over active loans with a numeric obligorCreditScore (\"NONE\" and other non-numeric values excluded).",
+    "group": "weighted_averages"
+   },
+   {
+    "metric": "extended_count",
+    "value": "204",
+    "unit": "count",
+    "formula": "(count, \u03a3 beginning balance) of loans with paymentExtendedNumber > 0 this period.",
+    "group": "servicing"
+   },
+   {
+    "metric": "extended_balance",
+    "value": "3281544.55000000",
+    "unit": "USD",
+    "formula": "(count, \u03a3 beginning balance) of loans with paymentExtendedNumber > 0 this period.",
+    "group": "servicing"
+   },
+   {
+    "metric": "largest_loan_share",
+    "value": "0.0000671363",
+    "unit": "ratio",
+    "formula": "Largest single loan's end balance / active end balance. (The tape has no obligor ID, so obligor concentration can only be measured per loan.)",
+    "group": "concentration"
+   },
+   {
+    "metric": "state_top1_share",
+    "value": "0.1767797962",
+    "unit": "ratio",
+    "formula": "Top-N values of ``field`` by end balance among active loans: (value, loan count, balance, share of active end balance). Ties broken by value.",
+    "group": "concentration:CA"
+   },
+   {
+    "metric": "state_top2_share",
+    "value": "0.0991488313",
+    "unit": "ratio",
+    "formula": "Top-N values of ``field`` by end balance among active loans: (value, loan count, balance, share of active end balance). Ties broken by value.",
+    "group": "concentration:TX"
+   },
+   {
+    "metric": "state_top3_share",
+    "value": "0.0754134280",
+    "unit": "ratio",
+    "formula": "Top-N values of ``field`` by end balance among active loans: (value, loan count, balance, share of active end balance). Ties broken by value.",
+    "group": "concentration:FL"
+   },
+   {
+    "metric": "state_top4_share",
+    "value": "0.0600779373",
+    "unit": "ratio",
+    "formula": "Top-N values of ``field`` by end balance among active loans: (value, loan count, balance, share of active end balance). Ties broken by value.",
+    "group": "concentration:GA"
+   },
+   {
+    "metric": "state_top5_share",
+    "value": "0.0554780011",
+    "unit": "ratio",
+    "formula": "Top-N values of ``field`` by end balance among active loans: (value, loan count, balance, share of active end balance). Ties broken by value.",
+    "group": "concentration:VA"
+   }
+  ],
+  "2026-08-31": [
+   {
+    "metric": "pool_balance_begin",
+    "value": "775781010.12000000",
+    "unit": "USD",
+    "formula": "\u03a3 reportingPeriodBeginningLoanBalanceAmount over all records (credit balances included).",
+    "group": "balance"
+   },
+   {
+    "metric": "pool_balance_end",
+    "value": "744970118.95000000",
+    "unit": "USD",
+    "formula": "\u03a3 reportingPeriodActualEndBalanceAmount over all records (credit balances included).",
+    "group": "balance"
+   },
+   {
+    "metric": "pool_balance_end_positive",
+    "value": "744970252.15000000",
+    "unit": "USD",
+    "formula": "\u03a3 max(end balance, 0): ending pool balance excluding credit balances.",
+    "group": "balance"
+   },
+   {
+    "metric": "loan_count_active_begin",
+    "value": "49190",
+    "unit": "count",
+    "formula": "Number of records with beginning balance > 0.",
+    "group": "balance"
+   },
+   {
+    "metric": "loan_count_active_end",
+    "value": "47562",
+    "unit": "count",
+    "formula": "Number of records with end balance > 0.",
+    "group": "balance"
+   },
+   {
+    "metric": "principal_collected",
+    "value": "29509614.88000000",
+    "unit": "USD",
+    "formula": "\u03a3 actualPrincipalCollectedAmount (EX-103: net of reversals; includes some non-cash reductions).",
+    "group": "collections"
+   },
+   {
+    "metric": "scheduled_principal",
+    "value": "15758639.55000000",
+    "unit": "USD",
+    "formula": "\u03a3 scheduledPrincipalAmount over loans active at start (EX-103: from the *initial* amortization schedule, unaffected by actual payments).",
+    "group": "collections"
+   },
+   {
+    "metric": "unscheduled_principal",
+    "value": "15371784.14000000",
+    "unit": "USD",
+    "formula": "\u03a3 max(principal collected \u2212 scheduled principal, 0) over loans active at start.",
+    "group": "collections"
+   },
+   {
+    "metric": "interest_collected",
+    "value": "6124232.81000000",
+    "unit": "USD",
+    "formula": "\u03a3 actualInterestCollectedAmount.",
+    "group": "collections"
+   },
+   {
+    "metric": "other_collected",
+    "value": "70255.50000000",
+    "unit": "USD",
+    "formula": "\u03a3 actualOtherCollectedAmount (fees etc.).",
+    "group": "collections"
+   },
+   {
+    "metric": "other_principal_adjustments",
+    "value": "-358250.25000000",
+    "unit": "USD",
+    "formula": "\u03a3 otherPrincipalAdjustmentAmount (CarMax: only net increases, reported negative).",
+    "group": "collections"
+   },
+   {
+    "metric": "charged_off_principal",
+    "value": "1659526.54000000",
+    "unit": "USD",
+    "formula": "(count of loans with chargedoffPrincipalAmount > 0, \u03a3 chargedoffPrincipalAmount).",
+    "group": "losses"
+   },
+   {
+    "metric": "charged_off_count",
+    "value": "89",
+    "unit": "count",
+    "formula": "(count of loans with chargedoffPrincipalAmount > 0, \u03a3 chargedoffPrincipalAmount).",
+    "group": "losses"
+   },
+   {
+    "metric": "recoveries",
+    "value": "350666.99000000",
+    "unit": "USD",
+    "formula": "(count of loans with recoveredAmount > 0, \u03a3 recoveredAmount): amounts received after a loan was previously charged off (Item 3(i)(2)).",
+    "group": "losses"
+   },
+   {
+    "metric": "recoveries_count",
+    "value": "79",
+    "unit": "count",
+    "formula": "(count of loans with recoveredAmount > 0, \u03a3 recoveredAmount): amounts received after a loan was previously charged off (Item 3(i)(2)).",
+    "group": "losses"
+   },
+   {
+    "metric": "repossession_proceeds",
+    "value": "4697374.78000000",
+    "unit": "USD",
+    "formula": "\u03a3 repossessedProceedsAmount (net of repossession fees, Item 3(k)(1)).",
+    "group": "losses"
+   },
+   {
+    "metric": "net_losses",
+    "value": "1308859.55000000",
+    "unit": "USD",
+    "formula": "charged-off principal \u2212 recoveries (both as defined above).",
+    "group": "losses"
+   },
+   {
+    "metric": "net_loss_ratio_begin",
+    "value": "0.0016871508",
+    "unit": "ratio",
+    "formula": "charged-off principal \u2212 recoveries (both as defined above).",
+    "group": "losses"
+   },
+   {
+    "metric": "dpd_31_60_count",
+    "value": "551",
+    "unit": "count",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_31_60_balance",
+    "value": "9487696.52000000",
+    "unit": "USD",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_61_90_count",
+    "value": "281",
+    "unit": "count",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_61_90_balance",
+    "value": "4897018.80000000",
+    "unit": "USD",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_91_120_count",
+    "value": "89",
+    "unit": "count",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_91_120_balance",
+    "value": "1515908.85000000",
+    "unit": "USD",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_121_plus_count",
+    "value": "0",
+    "unit": "count",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_121_plus_balance",
+    "value": "0",
+    "unit": "USD",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_total_count",
+    "value": "921",
+    "unit": "count",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_total_balance",
+    "value": "15900624.17000000",
+    "unit": "USD",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_total_pct_of_pool_end",
+    "value": "0.0213439758",
+    "unit": "ratio",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "wac",
+    "value": "0.0950732223",
+    "unit": "ratio",
+    "formula": "Weighted average coupon = \u03a3(rate_i \u00d7 w_i) / \u03a3 w_i, rate = reportingPeriodInterestRatePercentage, w = ``weight`` balance column (default end balance), over loans with w > 0.",
+    "group": "weighted_averages"
+   },
+   {
+    "metric": "wa_original_term",
+    "value": "67.4051288216",
+    "unit": "months",
+    "formula": "\u03a3(originalLoanTerm_i \u00d7 w_i) / \u03a3 w_i over loans with w > 0 (months).",
+    "group": "weighted_averages"
+   },
+   {
+    "metric": "wa_remaining_term",
+    "value": "45.7156616383",
+    "unit": "months",
+    "formula": "WAM: \u03a3(remainingTermToMaturityNumber_i \u00d7 w_i) / \u03a3 w_i over loans with w > 0 and a reported remaining term (months).",
+    "group": "weighted_averages"
+   },
+   {
+    "metric": "wa_credit_score",
+    "value": "758.0723171993",
+    "unit": "score",
+    "formula": "\u03a3(score_i \u00d7 end_i) / \u03a3 end_i over active loans with a numeric obligorCreditScore (\"NONE\" and other non-numeric values excluded).",
+    "group": "weighted_averages"
+   },
+   {
+    "metric": "extended_count",
+    "value": "211",
+    "unit": "count",
+    "formula": "(count, \u03a3 beginning balance) of loans with paymentExtendedNumber > 0 this period.",
+    "group": "servicing"
+   },
+   {
+    "metric": "extended_balance",
+    "value": "4044772.22000000",
+    "unit": "USD",
+    "formula": "(count, \u03a3 beginning balance) of loans with paymentExtendedNumber > 0 this period.",
+    "group": "servicing"
+   },
+   {
+    "metric": "largest_loan_share",
+    "value": "0.0000954679",
+    "unit": "ratio",
+    "formula": "Largest single loan's end balance / active end balance. (The tape has no obligor ID, so obligor concentration can only be measured per loan.)",
+    "group": "concentration"
+   },
+   {
+    "metric": "state_top1_share",
+    "value": "0.1738192205",
+    "unit": "ratio",
+    "formula": "Top-N values of ``field`` by end balance among active loans: (value, loan count, balance, share of active end balance). Ties broken by value.",
+    "group": "concentration:CA"
+   },
+   {
+    "metric": "state_top2_share",
+    "value": "0.0985625477",
+    "unit": "ratio",
+    "formula": "Top-N values of ``field`` by end balance among active loans: (value, loan count, balance, share of active end balance). Ties broken by value.",
+    "group": "concentration:TX"
+   },
+   {
+    "metric": "state_top3_share",
+    "value": "0.0745523512",
+    "unit": "ratio",
+    "formula": "Top-N values of ``field`` by end balance among active loans: (value, loan count, balance, share of active end balance). Ties broken by value.",
+    "group": "concentration:FL"
+   },
+   {
+    "metric": "state_top4_share",
+    "value": "0.0610855451",
+    "unit": "ratio",
+    "formula": "Top-N values of ``field`` by end balance among active loans: (value, loan count, balance, share of active end balance). Ties broken by value.",
+    "group": "concentration:GA"
+   },
+   {
+    "metric": "state_top5_share",
+    "value": "0.0551779142",
+    "unit": "ratio",
+    "formula": "Top-N values of ``field`` by end balance among active loans: (value, loan count, balance, share of active end balance). Ties broken by value.",
+    "group": "concentration:VA"
+   }
+  ],
+  "2026-09-30": [
+   {
+    "metric": "pool_balance_begin",
+    "value": "744970118.95000000",
+    "unit": "USD",
+    "formula": "\u03a3 reportingPeriodBeginningLoanBalanceAmount over all records (credit balances included).",
+    "group": "balance"
+   },
+   {
+    "metric": "pool_balance_end",
+    "value": "715581029.23000000",
+    "unit": "USD",
+    "formula": "\u03a3 reportingPeriodActualEndBalanceAmount over all records (credit balances included).",
+    "group": "balance"
+   },
+   {
+    "metric": "pool_balance_end_positive",
+    "value": "715581395.11000000",
+    "unit": "USD",
+    "formula": "\u03a3 max(end balance, 0): ending pool balance excluding credit balances.",
+    "group": "balance"
+   },
+   {
+    "metric": "loan_count_active_begin",
+    "value": "47562",
+    "unit": "count",
+    "formula": "Number of records with beginning balance > 0.",
+    "group": "balance"
+   },
+   {
+    "metric": "loan_count_active_end",
+    "value": "45703",
+    "unit": "count",
+    "formula": "Number of records with end balance > 0.",
+    "group": "balance"
+   },
+   {
+    "metric": "principal_collected",
+    "value": "28314247.99000000",
+    "unit": "USD",
+    "formula": "\u03a3 actualPrincipalCollectedAmount (EX-103: net of reversals; includes some non-cash reductions).",
+    "group": "collections"
+   },
+   {
+    "metric": "scheduled_principal",
+    "value": "15193935.38000000",
+    "unit": "USD",
+    "formula": "\u03a3 scheduledPrincipalAmount over loans active at start (EX-103: from the *initial* amortization schedule, unaffected by actual payments).",
+    "group": "collections"
+   },
+   {
+    "metric": "unscheduled_principal",
+    "value": "14704284.34000000",
+    "unit": "USD",
+    "formula": "\u03a3 max(principal collected \u2212 scheduled principal, 0) over loans active at start.",
+    "group": "collections"
+   },
+   {
+    "metric": "interest_collected",
+    "value": "5832162.03000000",
+    "unit": "USD",
+    "formula": "\u03a3 actualInterestCollectedAmount.",
+    "group": "collections"
+   },
+   {
+    "metric": "other_collected",
+    "value": "78743.83000000",
+    "unit": "USD",
+    "formula": "\u03a3 actualOtherCollectedAmount (fees etc.).",
+    "group": "collections"
+   },
+   {
+    "metric": "other_principal_adjustments",
+    "value": "-598347.30000000",
+    "unit": "USD",
+    "formula": "\u03a3 otherPrincipalAdjustmentAmount (CarMax: only net increases, reported negative).",
+    "group": "collections"
+   },
+   {
+    "metric": "charged_off_principal",
+    "value": "1673189.03000000",
+    "unit": "USD",
+    "formula": "(count of loans with chargedoffPrincipalAmount > 0, \u03a3 chargedoffPrincipalAmount).",
+    "group": "losses"
+   },
+   {
+    "metric": "charged_off_count",
+    "value": "88",
+    "unit": "count",
+    "formula": "(count of loans with chargedoffPrincipalAmount > 0, \u03a3 chargedoffPrincipalAmount).",
+    "group": "losses"
+   },
+   {
+    "metric": "recoveries",
+    "value": "496096.07000000",
+    "unit": "USD",
+    "formula": "(count of loans with recoveredAmount > 0, \u03a3 recoveredAmount): amounts received after a loan was previously charged off (Item 3(i)(2)).",
+    "group": "losses"
+   },
+   {
+    "metric": "recoveries_count",
+    "value": "85",
+    "unit": "count",
+    "formula": "(count of loans with recoveredAmount > 0, \u03a3 recoveredAmount): amounts received after a loan was previously charged off (Item 3(i)(2)).",
+    "group": "losses"
+   },
+   {
+    "metric": "repossession_proceeds",
+    "value": "5127585.05000000",
+    "unit": "USD",
+    "formula": "\u03a3 repossessedProceedsAmount (net of repossession fees, Item 3(k)(1)).",
+    "group": "losses"
+   },
+   {
+    "metric": "net_losses",
+    "value": "1177092.96000000",
+    "unit": "USD",
+    "formula": "charged-off principal \u2212 recoveries (both as defined above).",
+    "group": "losses"
+   },
+   {
+    "metric": "net_loss_ratio_begin",
+    "value": "0.0015800539",
+    "unit": "ratio",
+    "formula": "charged-off principal \u2212 recoveries (both as defined above).",
+    "group": "losses"
+   },
+   {
+    "metric": "dpd_31_60_count",
+    "value": "564",
+    "unit": "count",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_31_60_balance",
+    "value": "9700868.31000000",
+    "unit": "USD",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_61_90_count",
+    "value": "260",
+    "unit": "count",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_61_90_balance",
+    "value": "4657969.87000000",
+    "unit": "USD",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_91_120_count",
+    "value": "89",
+    "unit": "count",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_91_120_balance",
+    "value": "1400143.43000000",
+    "unit": "USD",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_121_plus_count",
+    "value": "0",
+    "unit": "count",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_121_plus_balance",
+    "value": "0",
+    "unit": "USD",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_total_count",
+    "value": "913",
+    "unit": "count",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_total_balance",
+    "value": "15758981.61000000",
+    "unit": "USD",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_total_pct_of_pool_end",
+    "value": "0.0220226375",
+    "unit": "ratio",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "wac",
+    "value": "0.0951669267",
+    "unit": "ratio",
+    "formula": "Weighted average coupon = \u03a3(rate_i \u00d7 w_i) / \u03a3 w_i, rate = reportingPeriodInterestRatePercentage, w = ``weight`` balance column (default end balance), over loans with w > 0.",
+    "group": "weighted_averages"
+   },
+   {
+    "metric": "wa_original_term",
+    "value": "67.4359531336",
+    "unit": "months",
+    "formula": "\u03a3(originalLoanTerm_i \u00d7 w_i) / \u03a3 w_i over loans with w > 0 (months).",
+    "group": "weighted_averages"
+   },
+   {
+    "metric": "wa_remaining_term",
+    "value": "44.8470729141",
+    "unit": "months",
+    "formula": "WAM: \u03a3(remainingTermToMaturityNumber_i \u00d7 w_i) / \u03a3 w_i over loans with w > 0 and a reported remaining term (months).",
+    "group": "weighted_averages"
+   },
+   {
+    "metric": "wa_credit_score",
+    "value": "758.0286098401",
+    "unit": "score",
+    "formula": "\u03a3(score_i \u00d7 end_i) / \u03a3 end_i over active loans with a numeric obligorCreditScore (\"NONE\" and other non-numeric values excluded).",
+    "group": "weighted_averages"
+   },
+   {
+    "metric": "extended_count",
+    "value": "231",
+    "unit": "count",
+    "formula": "(count, \u03a3 beginning balance) of loans with paymentExtendedNumber > 0 this period.",
+    "group": "servicing"
+   },
+   {
+    "metric": "extended_balance",
+    "value": "4235909.14000000",
+    "unit": "USD",
+    "formula": "(count, \u03a3 beginning balance) of loans with paymentExtendedNumber > 0 this period.",
+    "group": "servicing"
+   },
+   {
+    "metric": "largest_loan_share",
+    "value": "0.0000977817",
+    "unit": "ratio",
+    "formula": "Largest single loan's end balance / active end balance. (The tape has no obligor ID, so obligor concentration can only be measured per loan.)",
+    "group": "concentration"
+   },
+   {
+    "metric": "state_top1_share",
+    "value": "0.1742426387",
+    "unit": "ratio",
+    "formula": "Top-N values of ``field`` by end balance among active loans: (value, loan count, balance, share of active end balance). Ties broken by value.",
+    "group": "concentration:CA"
+   },
+   {
+    "metric": "state_top2_share",
+    "value": "0.0985796398",
+    "unit": "ratio",
+    "formula": "Top-N values of ``field`` by end balance among active loans: (value, loan count, balance, share of active end balance). Ties broken by value.",
+    "group": "concentration:TX"
+   },
+   {
+    "metric": "state_top3_share",
+    "value": "0.0745826612",
+    "unit": "ratio",
+    "formula": "Top-N values of ``field`` by end balance among active loans: (value, loan count, balance, share of active end balance). Ties broken by value.",
+    "group": "concentration:FL"
+   },
+   {
+    "metric": "state_top4_share",
+    "value": "0.0612657213",
+    "unit": "ratio",
+    "formula": "Top-N values of ``field`` by end balance among active loans: (value, loan count, balance, share of active end balance). Ties broken by value.",
+    "group": "concentration:GA"
+   },
+   {
+    "metric": "state_top5_share",
+    "value": "0.0549768800",
+    "unit": "ratio",
+    "formula": "Top-N values of ``field`` by end balance among active loans: (value, loan count, balance, share of active end balance). Ties broken by value.",
+    "group": "concentration:VA"
+   }
+  ],
+  "2026-10-31": [
+   {
+    "metric": "pool_balance_begin",
+    "value": "715581029.23000000",
+    "unit": "USD",
+    "formula": "\u03a3 reportingPeriodBeginningLoanBalanceAmount over all records (credit balances included).",
+    "group": "balance"
+   },
+   {
+    "metric": "pool_balance_end",
+    "value": "688359257.04000000",
+    "unit": "USD",
+    "formula": "\u03a3 reportingPeriodActualEndBalanceAmount over all records (credit balances included).",
+    "group": "balance"
+   },
+   {
+    "metric": "pool_balance_end_positive",
+    "value": "688359623.91000000",
+    "unit": "USD",
+    "formula": "\u03a3 max(end balance, 0): ending pool balance excluding credit balances.",
+    "group": "balance"
+   },
+   {
+    "metric": "loan_count_active_begin",
+    "value": "45703",
+    "unit": "count",
+    "formula": "Number of records with beginning balance > 0.",
+    "group": "balance"
+   },
+   {
+    "metric": "loan_count_active_end",
+    "value": "43989",
+    "unit": "count",
+    "formula": "Number of records with end balance > 0.",
+    "group": "balance"
+   },
+   {
+    "metric": "principal_collected",
+    "value": "26047715.57000000",
+    "unit": "USD",
+    "formula": "\u03a3 actualPrincipalCollectedAmount (EX-103: net of reversals; includes some non-cash reductions).",
+    "group": "collections"
+   },
+   {
+    "metric": "scheduled_principal",
+    "value": "14679296.09000000",
+    "unit": "USD",
+    "formula": "\u03a3 scheduledPrincipalAmount over loans active at start (EX-103: from the *initial* amortization schedule, unaffected by actual payments).",
+    "group": "collections"
+   },
+   {
+    "metric": "unscheduled_principal",
+    "value": "12746200.61000000",
+    "unit": "USD",
+    "formula": "\u03a3 max(principal collected \u2212 scheduled principal, 0) over loans active at start.",
+    "group": "collections"
+   },
+   {
+    "metric": "interest_collected",
+    "value": "5669626.27000000",
+    "unit": "USD",
+    "formula": "\u03a3 actualInterestCollectedAmount.",
+    "group": "collections"
+   },
+   {
+    "metric": "other_collected",
+    "value": "79716.08000000",
+    "unit": "USD",
+    "formula": "\u03a3 actualOtherCollectedAmount (fees etc.).",
+    "group": "collections"
+   },
+   {
+    "metric": "other_principal_adjustments",
+    "value": "-455519.24000000",
+    "unit": "USD",
+    "formula": "\u03a3 otherPrincipalAdjustmentAmount (CarMax: only net increases, reported negative).",
+    "group": "collections"
+   },
+   {
+    "metric": "charged_off_principal",
+    "value": "1629575.86000000",
+    "unit": "USD",
+    "formula": "(count of loans with chargedoffPrincipalAmount > 0, \u03a3 chargedoffPrincipalAmount).",
+    "group": "losses"
+   },
+   {
+    "metric": "charged_off_count",
+    "value": "98",
+    "unit": "count",
+    "formula": "(count of loans with chargedoffPrincipalAmount > 0, \u03a3 chargedoffPrincipalAmount).",
+    "group": "losses"
+   },
+   {
+    "metric": "recoveries",
+    "value": "546969.24000000",
+    "unit": "USD",
+    "formula": "(count of loans with recoveredAmount > 0, \u03a3 recoveredAmount): amounts received after a loan was previously charged off (Item 3(i)(2)).",
+    "group": "losses"
+   },
+   {
+    "metric": "recoveries_count",
+    "value": "107",
+    "unit": "count",
+    "formula": "(count of loans with recoveredAmount > 0, \u03a3 recoveredAmount): amounts received after a loan was previously charged off (Item 3(i)(2)).",
+    "group": "losses"
+   },
+   {
+    "metric": "repossession_proceeds",
+    "value": "5570909.27000000",
+    "unit": "USD",
+    "formula": "\u03a3 repossessedProceedsAmount (net of repossession fees, Item 3(k)(1)).",
+    "group": "losses"
+   },
+   {
+    "metric": "net_losses",
+    "value": "1082606.62000000",
+    "unit": "USD",
+    "formula": "charged-off principal \u2212 recoveries (both as defined above).",
+    "group": "losses"
+   },
+   {
+    "metric": "net_loss_ratio_begin",
+    "value": "0.0015129057",
+    "unit": "ratio",
+    "formula": "charged-off principal \u2212 recoveries (both as defined above).",
+    "group": "losses"
+   },
+   {
+    "metric": "dpd_31_60_count",
+    "value": "600",
+    "unit": "count",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_31_60_balance",
+    "value": "10117165.01000000",
+    "unit": "USD",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_61_90_count",
+    "value": "242",
+    "unit": "count",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_61_90_balance",
+    "value": "4204007.19000000",
+    "unit": "USD",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_91_120_count",
+    "value": "77",
+    "unit": "count",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_91_120_balance",
+    "value": "1317083.10000000",
+    "unit": "USD",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_121_plus_count",
+    "value": "0",
+    "unit": "count",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_121_plus_balance",
+    "value": "0",
+    "unit": "USD",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_total_count",
+    "value": "919",
+    "unit": "count",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_total_balance",
+    "value": "15638255.30000000",
+    "unit": "USD",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "dpd_total_pct_of_pool_end",
+    "value": "0.0227181594",
+    "unit": "ratio",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans.",
+    "group": "delinquency"
+   },
+   {
+    "metric": "wac",
+    "value": "0.0952203153",
+    "unit": "ratio",
+    "formula": "Weighted average coupon = \u03a3(rate_i \u00d7 w_i) / \u03a3 w_i, rate = reportingPeriodInterestRatePercentage, w = ``weight`` balance column (default end balance), over loans with w > 0.",
+    "group": "weighted_averages"
+   },
+   {
+    "metric": "wa_original_term",
+    "value": "67.4754953099",
+    "unit": "months",
+    "formula": "\u03a3(originalLoanTerm_i \u00d7 w_i) / \u03a3 w_i over loans with w > 0 (months).",
+    "group": "weighted_averages"
+   },
+   {
+    "metric": "wa_remaining_term",
+    "value": "43.9665078412",
+    "unit": "months",
+    "formula": "WAM: \u03a3(remainingTermToMaturityNumber_i \u00d7 w_i) / \u03a3 w_i over loans with w > 0 and a reported remaining term (months).",
+    "group": "weighted_averages"
+   },
+   {
+    "metric": "wa_credit_score",
+    "value": "758.0018437965",
+    "unit": "score",
+    "formula": "\u03a3(score_i \u00d7 end_i) / \u03a3 end_i over active loans with a numeric obligorCreditScore (\"NONE\" and other non-numeric values excluded).",
+    "group": "weighted_averages"
+   },
+   {
+    "metric": "extended_count",
+    "value": "218",
+    "unit": "count",
+    "formula": "(count, \u03a3 beginning balance) of loans with paymentExtendedNumber > 0 this period.",
+    "group": "servicing"
+   },
+   {
+    "metric": "extended_balance",
+    "value": "4164866.18000000",
+    "unit": "USD",
+    "formula": "(count, \u03a3 beginning balance) of loans with paymentExtendedNumber > 0 this period.",
+    "group": "servicing"
+   },
+   {
+    "metric": "largest_loan_share",
+    "value": "0.0001001764",
+    "unit": "ratio",
+    "formula": "Largest single loan's end balance / active end balance. (The tape has no obligor ID, so obligor concentration can only be measured per loan.)",
+    "group": "concentration"
+   },
+   {
+    "metric": "state_top1_share",
+    "value": "0.1738265343",
+    "unit": "ratio",
+    "formula": "Top-N values of ``field`` by end balance among active loans: (value, loan count, balance, share of active end balance). Ties broken by value.",
+    "group": "concentration:CA"
+   },
+   {
+    "metric": "state_top2_share",
+    "value": "0.0990325412",
+    "unit": "ratio",
+    "formula": "Top-N values of ``field`` by end balance among active loans: (value, loan count, balance, share of active end balance). Ties broken by value.",
+    "group": "concentration:TX"
+   },
+   {
+    "metric": "state_top3_share",
+    "value": "0.0748563956",
+    "unit": "ratio",
+    "formula": "Top-N values of ``field`` by end balance among active loans: (value, loan count, balance, share of active end balance). Ties broken by value.",
+    "group": "concentration:FL"
+   },
+   {
+    "metric": "state_top4_share",
+    "value": "0.0613139298",
+    "unit": "ratio",
+    "formula": "Top-N values of ``field`` by end balance among active loans: (value, loan count, balance, share of active end balance). Ties broken by value.",
+    "group": "concentration:GA"
+   },
+   {
+    "metric": "state_top5_share",
+    "value": "0.0548560672",
+    "unit": "ratio",
+    "formula": "Top-N values of ``field`` by end balance among active loans: (value, loan count, balance, share of active end balance). Ties broken by value.",
+    "group": "concentration:VA"
+   }
+  ]
+ }
+}

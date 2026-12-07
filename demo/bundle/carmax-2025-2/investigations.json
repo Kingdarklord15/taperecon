@@ -1,0 +1,456 @@
+[
+ {
+  "metric": "pool_balance_begin",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for pool_balance_begin verified (0 tested)."
+ },
+ {
+  "metric": "pool_balance_end",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [
+   {
+    "metric": "pool_balance_end",
+    "statement": "The servicer excludes credit balances from the pool balance.",
+    "check": {
+     "kind": "variant_matches_reported",
+     "variant": "pool_balance_excl_credit"
+    },
+    "verified": false,
+    "results": [
+     {
+      "period": "2026-08-31",
+      "ours_variant": "744970252.15000000",
+      "reported": "744970764.16",
+      "residual": "-512.01000000",
+      "tolerance": "0.01",
+      "explained_fraction": "0.2064",
+      "passed": false
+     },
+     {
+      "period": "2026-09-30",
+      "ours_variant": "715581395.11000000",
+      "reported": "715582019.31",
+      "residual": "-624.20000000",
+      "tolerance": "0.01",
+      "explained_fraction": "0.3695",
+      "passed": false
+     },
+     {
+      "period": "2026-10-31",
+      "ours_variant": "688359623.91000000",
+      "reported": "688360090.96",
+      "residual": "-467.05000000",
+      "tolerance": "0.01",
+      "explained_fraction": "0.4399",
+      "passed": false
+     }
+    ],
+    "proposed_by": "playbook"
+   }
+  ],
+  "tool_calls": 3,
+  "conclusion": "UNEXPLAINED: no hypothesis for pool_balance_end verified (1 tested)."
+ },
+ {
+  "metric": "wa_original_term",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [
+   {
+    "metric": "wa_original_term",
+    "statement": "The certificate counts scheduled payments (term - grace period + 1), not calendar months from origination to maturity (EX-103 Item 3(c)(4)).",
+    "check": {
+     "kind": "variant_matches_reported",
+     "variant": "wa_original_term_payments"
+    },
+    "verified": true,
+    "results": [
+     {
+      "period": "2026-08-31",
+      "ours_variant": "66.9360296613",
+      "reported": "66.94",
+      "residual": "-0.0039703387",
+      "tolerance": "0.005",
+      "explained_fraction": "0.9915",
+      "passed": true
+     },
+     {
+      "period": "2026-09-30",
+      "ours_variant": "66.9666716522",
+      "reported": "66.97",
+      "residual": "-0.0033283478",
+      "tolerance": "0.005",
+      "explained_fraction": "0.9929",
+      "passed": true
+     },
+     {
+      "period": "2026-10-31",
+      "ours_variant": "67.0063769154",
+      "reported": "67.01",
+      "residual": "-0.0036230846",
+      "tolerance": "0.005",
+      "explained_fraction": "0.9922",
+      "passed": true
+     }
+    ],
+    "proposed_by": "playbook"
+   }
+  ],
+  "tool_calls": 3,
+  "conclusion": "EXPLAINED: The certificate counts scheduled payments (term - grace period + 1), not calendar months from origination to maturity (EX-103 Item 3(c)(4))."
+ },
+ {
+  "metric": "wa_remaining_term",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [
+   {
+    "metric": "wa_remaining_term",
+    "statement": "The certificate's remaining term is half a month shorter (mid-period convention).",
+    "check": {
+     "kind": "variant_matches_reported",
+     "variant": "wa_remaining_term_minus_half"
+    },
+    "verified": false,
+    "results": [
+     {
+      "period": "2026-08-31",
+      "ours_variant": "45.2156616383",
+      "reported": "45.22",
+      "residual": "-0.0043383617",
+      "tolerance": "0.005",
+      "explained_fraction": "0.9912",
+      "passed": true
+     },
+     {
+      "period": "2026-09-30",
+      "ours_variant": "44.3470729141",
+      "reported": "44.38",
+      "residual": "-0.0329270859",
+      "tolerance": "0.005",
+      "explained_fraction": "0.9295",
+      "passed": false
+     },
+     {
+      "period": "2026-10-31",
+      "ours_variant": "43.4665078412",
+      "reported": "43.49",
+      "residual": "-0.0234921588",
+      "tolerance": "0.005",
+      "explained_fraction": "0.9507",
+      "passed": false
+     }
+    ],
+    "proposed_by": "playbook"
+   },
+   {
+    "metric": "wa_remaining_term",
+    "statement": "The certificate weights remaining term by beginning-of-period balance.",
+    "check": {
+     "kind": "variant_matches_reported",
+     "variant": "wa_remaining_term_begin_weighted"
+    },
+    "verified": false,
+    "results": [
+     {
+      "period": "2026-08-31",
+      "ours_variant": "45.6069883763",
+      "reported": "45.22",
+      "residual": "0.3869883763",
+      "tolerance": "0.005",
+      "explained_fraction": "0.2192",
+      "passed": false
+     },
+     {
+      "period": "2026-09-30",
+      "ours_variant": "44.7542683479",
+      "reported": "44.38",
+      "residual": "0.3742683479",
+      "tolerance": "0.005",
+      "explained_fraction": "0.1987",
+      "passed": false
+     },
+     {
+      "period": "2026-10-31",
+      "ours_variant": "43.8903328718",
+      "reported": "43.49",
+      "residual": "0.4003328718",
+      "tolerance": "0.005",
+      "explained_fraction": "0.1599",
+      "passed": false
+     }
+    ],
+    "proposed_by": "playbook"
+   }
+  ],
+  "tool_calls": 6,
+  "conclusion": "UNEXPLAINED: no hypothesis for wa_remaining_term verified (2 tested)."
+ },
+ {
+  "metric": "principal_collected",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for principal_collected verified (0 tested)."
+ },
+ {
+  "metric": "interest_collected",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [
+   {
+    "metric": "interest_collected",
+    "statement": "Line 17a includes other (non-interest) collections.",
+    "check": {
+     "kind": "variant_matches_reported",
+     "variant": "interest_plus_other"
+    },
+    "verified": false,
+    "results": [
+     {
+      "period": "2026-08-31",
+      "ours_variant": "6194488.31000000",
+      "reported": "6173785.69",
+      "residual": "20702.62000000",
+      "tolerance": "0.01",
+      "explained_fraction": "0.5822",
+      "passed": false
+     },
+     {
+      "period": "2026-09-30",
+      "ours_variant": "5910905.86000000",
+      "reported": "5892064.16",
+      "residual": "18841.70000000",
+      "tolerance": "0.01",
+      "explained_fraction": "0.6855",
+      "passed": false
+     },
+     {
+      "period": "2026-10-31",
+      "ours_variant": "5749342.35000000",
+      "reported": "5731805.66",
+      "residual": "17536.69000000",
+      "tolerance": "0.01",
+      "explained_fraction": "0.7180",
+      "passed": false
+     }
+    ],
+    "proposed_by": "playbook"
+   }
+  ],
+  "tool_calls": 3,
+  "conclusion": "UNEXPLAINED: no hypothesis for interest_collected verified (1 tested)."
+ },
+ {
+  "metric": "dpd_31_60_count",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_31_60_count verified (0 tested)."
+ },
+ {
+  "metric": "dpd_31_60_balance",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_31_60_balance verified (0 tested)."
+ },
+ {
+  "metric": "dpd_61_90_count",
+  "periods": [
+   "2026-08-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_61_90_count verified (0 tested)."
+ },
+ {
+  "metric": "dpd_61_90_balance",
+  "periods": [
+   "2026-08-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_61_90_balance verified (0 tested)."
+ },
+ {
+  "metric": "dpd_total_count",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_total_count verified (0 tested)."
+ },
+ {
+  "metric": "dpd_total_balance",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_total_balance verified (0 tested)."
+ },
+ {
+  "metric": "dpd_total_pct_of_pool_end",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_total_pct_of_pool_end verified (0 tested)."
+ },
+ {
+  "metric": "charged_off_count",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for charged_off_count verified (0 tested)."
+ },
+ {
+  "metric": "charged_off_principal",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [
+   {
+    "metric": "charged_off_principal",
+    "statement": "Reported defaults are net of reinstated principal (negative otherPrincipalAdjustment, EX-103 Item 3(f)(15)).",
+    "check": {
+     "kind": "variant_reduces_break",
+     "variant": "charge_offs_net_of_reinstatements"
+    },
+    "verified": true,
+    "results": [
+     {
+      "period": "2026-08-31",
+      "ours_variant": "1301276.29000000",
+      "reported": "1309417.89",
+      "residual": "-8141.60000000",
+      "tolerance": "0.01",
+      "explained_fraction": "0.9767",
+      "passed": true
+     },
+     {
+      "period": "2026-09-30",
+      "ours_variant": "1074841.73000000",
+      "reported": "1067188.67",
+      "residual": "7653.06000000",
+      "tolerance": "0.01",
+      "explained_fraction": "0.9874",
+      "passed": true
+     },
+     {
+      "period": "2026-10-31",
+      "ours_variant": "1174056.62000000",
+      "reported": "1182383.82",
+      "residual": "-8327.20000000",
+      "tolerance": "0.01",
+      "explained_fraction": "0.9814",
+      "passed": true
+     }
+    ],
+    "proposed_by": "playbook"
+   }
+  ],
+  "tool_calls": 3,
+  "conclusion": "PARTLY EXPLAINED (>= 97.7% of the difference in every period): Reported defaults are net of reinstated principal (negative otherPrincipalAdjustment, EX-103 Item 3(f)(15))."
+ },
+ {
+  "metric": "recoveries_count",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for recoveries_count verified (0 tested)."
+ },
+ {
+  "metric": "recoveries",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for recoveries verified (0 tested)."
+ },
+ {
+  "metric": "net_losses",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for net_losses verified (0 tested)."
+ },
+ {
+  "metric": "net_loss_ratio_begin",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for net_loss_ratio_begin verified (0 tested)."
+ },
+ {
+  "metric": "extended_balance",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for extended_balance verified (0 tested)."
+ }
+]

@@ -1,0 +1,30 @@
+{
+ "baseline: name only": {
+  "accuracy": 0.5046291547958215,
+  "review_rate": 0.21977255460588793,
+  "auto_accept_accuracy": 0.4376077043049381,
+  "accuracy_min": 0.3333333333333333,
+  "n_seeds": 30
+ },
+ "baseline: fingerprint only": {
+  "accuracy": 0.7610503323836657,
+  "review_rate": 0.017868945868945864,
+  "auto_accept_accuracy": 0.7608795986622073,
+  "accuracy_min": 0.64,
+  "n_seeds": 30
+ },
+ "baseline: name + fingerprint": {
+  "accuracy": 0.9287625830959164,
+  "review_rate": 0.16093969610636277,
+  "auto_accept_accuracy": 0.951012591315795,
+  "accuracy_min": 0.8333333333333334,
+  "n_seeds": 30
+ },
+ "baseline: name + fingerprint, no validation gate": {
+  "accuracy": 0.9287625830959164,
+  "review_rate": 0.0,
+  "auto_accept_accuracy": 0.9287625830959164,
+  "accuracy_min": 0.8333333333333334,
+  "n_seeds": 30
+ }
+}

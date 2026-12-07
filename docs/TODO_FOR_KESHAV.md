@@ -38,3 +38,14 @@ the cited page, but you must check each field/operator/threshold against the pro
 uv run python scripts/rules.py approve-gold --deal carmax-2025-2 --reviewer Keshav
 uv run python scripts/rules.py eval --deal carmax-2025-2
 ```
+
+## 5. Deploy the live demo (≈10 minutes, free)
+1. Sign in at https://render.com with GitHub → **New → Blueprint** → pick `Kingdarklord15/taperecon`.
+   Render reads `render.yaml` (Docker web service, free plan, health check `/api/health`).
+2. Wait for the build, open the URL, click **Run & review → Start run**.
+3. Put the URL in the README ("Live demo") and in `docs/outreach.md`.
+Alternative: any VM → `git clone … && docker compose up --build` → port 8000.
+(The free plan sleeps when idle; the first request takes ~1 minute.)
+
+## 6. Record the demo video
+Script: `docs/demo_script.md` (2 minutes).

@@ -1,0 +1,1427 @@
+{
+ "deal": "CarMax Auto Owner Trust 2025-2",
+ "rows": [
+  {
+   "period": "2026-08-31",
+   "metric": "pool_balance_begin",
+   "unit": "USD",
+   "ours": "775781010.12000000",
+   "reported": "775782240.33",
+   "diff": "-1230.21000000",
+   "diff_pct": "-0.00000159",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "minor",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 1, row 2, line 1, value 1 of 1",
+    "raw_text": "1. | Pool Balance on the close of the last day of the preceding Collection Period | $ | 775,782,240.33",
+    "formula": "\u03a3 reportingPeriodBeginningLoanBalanceAmount over all records (credit balances included)."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "pool_balance_end",
+   "unit": "USD",
+   "ours": "744970118.95000000",
+   "reported": "744970764.16",
+   "diff": "-645.21000000",
+   "diff_pct": "-8.7E-7",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "minor",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 1, row 6, line 5, value 1 of 1",
+    "raw_text": "5. | Pool Balance on the close of the last day of the related Collection Period | $ | 744,970,764.16",
+    "formula": "\u03a3 reportingPeriodActualEndBalanceAmount over all records (credit balances included)."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "loan_count_active_end",
+   "unit": "count",
+   "ours": "47562",
+   "reported": "47562",
+   "diff": "0",
+   "diff_pct": "0E-8",
+   "tolerance": "0.5",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 1, row 8, line 6, value 1 of 1",
+    "raw_text": "6. | Total number of Receivables outstanding on the close of the last day of the related Collection Period | 47,562",
+    "formula": "Number of records with end balance > 0."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "wac",
+   "unit": "ratio",
+   "ours": "0.0950732223",
+   "reported": "0.0951",
+   "diff": "-0.0000267777",
+   "diff_pct": "-0.00028157",
+   "tolerance": "0.00005",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 1, row 33, line 12, value 1 of 1",
+    "raw_text": "12. | Weighted Average Coupon | 9.51 | %",
+    "formula": "Weighted average coupon = \u03a3(rate_i \u00d7 w_i) / \u03a3 w_i, rate = reportingPeriodInterestRatePercentage, w = ``weight`` balance column (default end balance), over loans with w > 0."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "wa_original_term",
+   "unit": "months",
+   "ours": "67.4051288216",
+   "reported": "66.94",
+   "diff": "0.4651288216",
+   "diff_pct": "0.00694844",
+   "tolerance": "0.005",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 1, row 34, line 13, value 1 of 1",
+    "raw_text": "13. | Weighted Average Original Term | months | 66.94",
+    "formula": "\u03a3(originalLoanTerm_i \u00d7 w_i) / \u03a3 w_i over loans with w > 0 (months)."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "wa_remaining_term",
+   "unit": "months",
+   "ours": "45.7156616383",
+   "reported": "45.22",
+   "diff": "0.4956616383",
+   "diff_pct": "0.01096112",
+   "tolerance": "0.005",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 1, row 35, line 14, value 1 of 1",
+    "raw_text": "14. | Weighted Average Remaining Term | months | 45.22",
+    "formula": "WAM: \u03a3(remainingTermToMaturityNumber_i \u00d7 w_i) / \u03a3 w_i over loans with w > 0 and a reported remaining term (months)."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "principal_collected",
+   "unit": "USD",
+   "ours": "29509614.88000000",
+   "reported": "29502058.28",
+   "diff": "7556.60000000",
+   "diff_pct": "0.00025614",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 1, row 45, line 18a, value 1 of 1",
+    "raw_text": "a. Collections allocable to Principal | $ | 29,502,058.28",
+    "formula": "\u03a3 actualPrincipalCollectedAmount (EX-103: net of reversals; includes some non-cash reductions)."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "interest_collected",
+   "unit": "USD",
+   "ours": "6124232.81000000",
+   "reported": "6173785.69",
+   "diff": "-49552.88000000",
+   "diff_pct": "-0.00802634",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 1, row 40, line 17a, value 1 of 1",
+    "raw_text": "a. Collections allocable to Finance Charge | $ | 6,173,785.69",
+    "formula": "\u03a3 actualInterestCollectedAmount."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "dpd_31_60_count",
+   "unit": "count",
+   "ours": "551",
+   "reported": "550",
+   "diff": "1",
+   "diff_pct": "0.00181818",
+   "tolerance": "0.5",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 5, row 4, line 74a, value 1 of 2",
+    "raw_text": "a. 31 to 60 days past due | 550 | $ | 9,483,623.80",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "dpd_31_60_balance",
+   "unit": "USD",
+   "ours": "9487696.52000000",
+   "reported": "9483623.80",
+   "diff": "4072.72000000",
+   "diff_pct": "0.00042945",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 5, row 4, line 74a, value 2 of 2",
+    "raw_text": "a. 31 to 60 days past due | 550 | $ | 9,483,623.80",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "dpd_61_90_count",
+   "unit": "count",
+   "ours": "281",
+   "reported": "280",
+   "diff": "1",
+   "diff_pct": "0.00357143",
+   "tolerance": "0.5",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 5, row 5, line 74b, value 1 of 2",
+    "raw_text": "b. 61 to 90 days past due | 280 | $ | 4,876,572.13",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "dpd_61_90_balance",
+   "unit": "USD",
+   "ours": "4897018.80000000",
+   "reported": "4876572.13",
+   "diff": "20446.67000000",
+   "diff_pct": "0.00419284",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 5, row 5, line 74b, value 2 of 2",
+    "raw_text": "b. 61 to 90 days past due | 280 | $ | 4,876,572.13",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "dpd_91_120_count",
+   "unit": "count",
+   "ours": "89",
+   "reported": "89",
+   "diff": "0",
+   "diff_pct": "0E-8",
+   "tolerance": "0.5",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 5, row 6, line 74c, value 1 of 2",
+    "raw_text": "c. 91 to 120 days past due | 89 | $ | 1,515,908.85",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "dpd_91_120_balance",
+   "unit": "USD",
+   "ours": "1515908.85000000",
+   "reported": "1515908.85",
+   "diff": "0E-8",
+   "diff_pct": "0E-8",
+   "tolerance": "0.01",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 5, row 6, line 74c, value 2 of 2",
+    "raw_text": "c. 91 to 120 days past due | 89 | $ | 1,515,908.85",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "dpd_121_plus_count",
+   "unit": "count",
+   "ours": "0",
+   "reported": "0",
+   "diff": "0",
+   "diff_pct": null,
+   "tolerance": "0.5",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 5, row 7, line 74d, value 1 of 2",
+    "raw_text": "d. 121 or more days past due | 0 | $ | 0.00",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "dpd_121_plus_balance",
+   "unit": "USD",
+   "ours": "0",
+   "reported": "0.00",
+   "diff": "0.00",
+   "diff_pct": null,
+   "tolerance": "0.01",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 5, row 7, line 74d, value 2 of 2",
+    "raw_text": "d. 121 or more days past due | 0 | $ | 0.00",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "dpd_total_count",
+   "unit": "count",
+   "ours": "921",
+   "reported": "919",
+   "diff": "2",
+   "diff_pct": "0.00217628",
+   "tolerance": "0.5",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 5, row 8, line 74e, value 1 of 2",
+    "raw_text": "e. Total Past Due (sum a - d) | 919 | $ | 15,876,104.78",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "dpd_total_balance",
+   "unit": "USD",
+   "ours": "15900624.17000000",
+   "reported": "15876104.78",
+   "diff": "24519.39000000",
+   "diff_pct": "0.00154442",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 5, row 8, line 74e, value 2 of 2",
+    "raw_text": "e. Total Past Due (sum a - d) | 919 | $ | 15,876,104.78",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "dpd_total_pct_of_pool_end",
+   "unit": "ratio",
+   "ours": "0.0213439758",
+   "reported": "0.021311",
+   "diff": "0.0000329758",
+   "diff_pct": "0.00154736",
+   "tolerance": "5E-7",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 5, row 9, line 74f, value 1 of 1",
+    "raw_text": "f. Delinquent Loans as a percentage of end of period Pool Balance (Ln 74e / Ln 5) | 2.1311 | %",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "charged_off_count",
+   "unit": "count",
+   "ours": "89",
+   "reported": "74",
+   "diff": "15",
+   "diff_pct": "0.20270270",
+   "tolerance": "0.5",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 5, row 16, line 76, value 1 of 2",
+    "raw_text": "76. | Defaulted Receivables (charge-offs) | 74 | $ | 1,309,417.89",
+    "formula": "(count of loans with chargedoffPrincipalAmount > 0, \u03a3 chargedoffPrincipalAmount)."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "charged_off_principal",
+   "unit": "USD",
+   "ours": "1659526.54000000",
+   "reported": "1309417.89",
+   "diff": "350108.65000000",
+   "diff_pct": "0.26737732",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 5, row 16, line 76, value 2 of 2",
+    "raw_text": "76. | Defaulted Receivables (charge-offs) | 74 | $ | 1,309,417.89",
+    "formula": "(count of loans with chargedoffPrincipalAmount > 0, \u03a3 chargedoffPrincipalAmount)."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "recoveries_count",
+   "unit": "count",
+   "ours": "79",
+   "reported": "78",
+   "diff": "1",
+   "diff_pct": "0.01282051",
+   "tolerance": "0.5",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 5, row 17, line 77, value 1 of 2",
+    "raw_text": "77. | Recoveries | 78 | $ | 345,715.96",
+    "formula": "(count of loans with recoveredAmount > 0, \u03a3 recoveredAmount): amounts received after a loan was previously charged off (Item 3(i)(2))."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "recoveries",
+   "unit": "USD",
+   "ours": "350666.99000000",
+   "reported": "345715.96",
+   "diff": "4951.03000000",
+   "diff_pct": "0.01432109",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 5, row 17, line 77, value 2 of 2",
+    "raw_text": "77. | Recoveries | 78 | $ | 345,715.96",
+    "formula": "(count of loans with recoveredAmount > 0, \u03a3 recoveredAmount): amounts received after a loan was previously charged off (Item 3(i)(2))."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "net_losses",
+   "unit": "USD",
+   "ours": "1308859.55000000",
+   "reported": "963701.93",
+   "diff": "345157.62000000",
+   "diff_pct": "0.35815807",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 5, row 18, line 78, value 1 of 1",
+    "raw_text": "78. | Net Losses (Ln 76 - Ln 77) | $ | 963,701.93",
+    "formula": "charged-off principal \u2212 recoveries (both as defined above)."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "net_loss_ratio_begin",
+   "unit": "ratio",
+   "ours": "0.0016871508",
+   "reported": "0.001242",
+   "diff": "0.0004451508",
+   "diff_pct": "0.35841449",
+   "tolerance": "5E-7",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 5, row 19, line 79, value 1 of 1",
+    "raw_text": "79. | Ratio of Net Losses to Beginning of Period Pool Balance (Ln 78 / Ln 1) | 0.1242 | %",
+    "formula": "charged-off principal \u2212 recoveries (both as defined above)."
+   }
+  },
+  {
+   "period": "2026-08-31",
+   "metric": "extended_balance",
+   "unit": "USD",
+   "ours": "4044772.22000000",
+   "reported": "3885358.62",
+   "diff": "159413.60000000",
+   "diff_pct": "0.04102931",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000047/a2025-2ex991091526.htm",
+    "location": "table 5, row 32, line 85, value 1 of 1",
+    "raw_text": "85. | Principal Balance of Receivables extended during the Collection Period | $ | 3,885,358.62",
+    "formula": "(count, \u03a3 beginning balance) of loans with paymentExtendedNumber > 0 this period."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "pool_balance_begin",
+   "unit": "USD",
+   "ours": "744970118.95000000",
+   "reported": "744970764.16",
+   "diff": "-645.21000000",
+   "diff_pct": "-8.7E-7",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "minor",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 1, row 2, line 1, value 1 of 1",
+    "raw_text": "1. | Pool Balance on the close of the last day of the preceding Collection Period | $ | 744,970,764.16",
+    "formula": "\u03a3 reportingPeriodBeginningLoanBalanceAmount over all records (credit balances included)."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "pool_balance_end",
+   "unit": "USD",
+   "ours": "715581029.23000000",
+   "reported": "715582019.31",
+   "diff": "-990.08000000",
+   "diff_pct": "-0.00000138",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "minor",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 1, row 6, line 5, value 1 of 1",
+    "raw_text": "5. | Pool Balance on the close of the last day of the related Collection Period | $ | 715,582,019.31",
+    "formula": "\u03a3 reportingPeriodActualEndBalanceAmount over all records (credit balances included)."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "loan_count_active_end",
+   "unit": "count",
+   "ours": "45703",
+   "reported": "45703",
+   "diff": "0",
+   "diff_pct": "0E-8",
+   "tolerance": "0.5",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 1, row 8, line 6, value 1 of 1",
+    "raw_text": "6. | Total number of Receivables outstanding on the close of the last day of the related Collection Period | 45,703",
+    "formula": "Number of records with end balance > 0."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "wac",
+   "unit": "ratio",
+   "ours": "0.0951669267",
+   "reported": "0.0952",
+   "diff": "-0.0000330733",
+   "diff_pct": "-0.00034741",
+   "tolerance": "0.00005",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 1, row 33, line 12, value 1 of 1",
+    "raw_text": "12. | Weighted Average Coupon | 9.52 | %",
+    "formula": "Weighted average coupon = \u03a3(rate_i \u00d7 w_i) / \u03a3 w_i, rate = reportingPeriodInterestRatePercentage, w = ``weight`` balance column (default end balance), over loans with w > 0."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "wa_original_term",
+   "unit": "months",
+   "ours": "67.4359531336",
+   "reported": "66.97",
+   "diff": "0.4659531336",
+   "diff_pct": "0.00695764",
+   "tolerance": "0.005",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 1, row 34, line 13, value 1 of 1",
+    "raw_text": "13. | Weighted Average Original Term | months | 66.97",
+    "formula": "\u03a3(originalLoanTerm_i \u00d7 w_i) / \u03a3 w_i over loans with w > 0 (months)."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "wa_remaining_term",
+   "unit": "months",
+   "ours": "44.8470729141",
+   "reported": "44.38",
+   "diff": "0.4670729141",
+   "diff_pct": "0.01052440",
+   "tolerance": "0.005",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 1, row 35, line 14, value 1 of 1",
+    "raw_text": "14. | Weighted Average Remaining Term | months | 44.38",
+    "formula": "WAM: \u03a3(remainingTermToMaturityNumber_i \u00d7 w_i) / \u03a3 w_i over loans with w > 0 and a reported remaining term (months)."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "principal_collected",
+   "unit": "USD",
+   "ours": "28314247.99000000",
+   "reported": "28321556.18",
+   "diff": "-7308.19000000",
+   "diff_pct": "-0.00025804",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 1, row 45, line 18a, value 1 of 1",
+    "raw_text": "a. Collections allocable to Principal | $ | 28,321,556.18",
+    "formula": "\u03a3 actualPrincipalCollectedAmount (EX-103: net of reversals; includes some non-cash reductions)."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "interest_collected",
+   "unit": "USD",
+   "ours": "5832162.03000000",
+   "reported": "5892064.16",
+   "diff": "-59902.13000000",
+   "diff_pct": "-0.01016658",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 1, row 40, line 17a, value 1 of 1",
+    "raw_text": "a. Collections allocable to Finance Charge | $ | 5,892,064.16",
+    "formula": "\u03a3 actualInterestCollectedAmount."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "dpd_31_60_count",
+   "unit": "count",
+   "ours": "564",
+   "reported": "562",
+   "diff": "2",
+   "diff_pct": "0.00355872",
+   "tolerance": "0.5",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 5, row 4, line 74a, value 1 of 2",
+    "raw_text": "a. 31 to 60 days past due | 562 | $ | 9,650,865.63",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "dpd_31_60_balance",
+   "unit": "USD",
+   "ours": "9700868.31000000",
+   "reported": "9650865.63",
+   "diff": "50002.68000000",
+   "diff_pct": "0.00518116",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 5, row 4, line 74a, value 2 of 2",
+    "raw_text": "a. 31 to 60 days past due | 562 | $ | 9,650,865.63",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "dpd_61_90_count",
+   "unit": "count",
+   "ours": "260",
+   "reported": "260",
+   "diff": "0",
+   "diff_pct": "0E-8",
+   "tolerance": "0.5",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 5, row 5, line 74b, value 1 of 2",
+    "raw_text": "b. 61 to 90 days past due | 260 | $ | 4,657,969.87",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "dpd_61_90_balance",
+   "unit": "USD",
+   "ours": "4657969.87000000",
+   "reported": "4657969.87",
+   "diff": "0E-8",
+   "diff_pct": "0E-8",
+   "tolerance": "0.01",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 5, row 5, line 74b, value 2 of 2",
+    "raw_text": "b. 61 to 90 days past due | 260 | $ | 4,657,969.87",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "dpd_91_120_count",
+   "unit": "count",
+   "ours": "89",
+   "reported": "89",
+   "diff": "0",
+   "diff_pct": "0E-8",
+   "tolerance": "0.5",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 5, row 6, line 74c, value 1 of 2",
+    "raw_text": "c. 91 to 120 days past due | 89 | $ | 1,400,143.43",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "dpd_91_120_balance",
+   "unit": "USD",
+   "ours": "1400143.43000000",
+   "reported": "1400143.43",
+   "diff": "0E-8",
+   "diff_pct": "0E-8",
+   "tolerance": "0.01",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 5, row 6, line 74c, value 2 of 2",
+    "raw_text": "c. 91 to 120 days past due | 89 | $ | 1,400,143.43",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "dpd_121_plus_count",
+   "unit": "count",
+   "ours": "0",
+   "reported": "0",
+   "diff": "0",
+   "diff_pct": null,
+   "tolerance": "0.5",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 5, row 7, line 74d, value 1 of 2",
+    "raw_text": "d. 121 or more days past due | 0 | $ | 0.00",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "dpd_121_plus_balance",
+   "unit": "USD",
+   "ours": "0",
+   "reported": "0.00",
+   "diff": "0.00",
+   "diff_pct": null,
+   "tolerance": "0.01",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 5, row 7, line 74d, value 2 of 2",
+    "raw_text": "d. 121 or more days past due | 0 | $ | 0.00",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "dpd_total_count",
+   "unit": "count",
+   "ours": "913",
+   "reported": "911",
+   "diff": "2",
+   "diff_pct": "0.00219539",
+   "tolerance": "0.5",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 5, row 8, line 74e, value 1 of 2",
+    "raw_text": "e. Total Past Due (sum a - d) | 911 | $ | 15,708,978.93",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "dpd_total_balance",
+   "unit": "USD",
+   "ours": "15758981.61000000",
+   "reported": "15708978.93",
+   "diff": "50002.68000000",
+   "diff_pct": "0.00318306",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 5, row 8, line 74e, value 2 of 2",
+    "raw_text": "e. Total Past Due (sum a - d) | 911 | $ | 15,708,978.93",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "dpd_total_pct_of_pool_end",
+   "unit": "ratio",
+   "ours": "0.0220226375",
+   "reported": "0.021953",
+   "diff": "0.0000696375",
+   "diff_pct": "0.00317212",
+   "tolerance": "5E-7",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 5, row 9, line 74f, value 1 of 1",
+    "raw_text": "f. Delinquent Loans as a percentage of end of period Pool Balance (Ln 74e / Ln 5) | 2.1953 | %",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "charged_off_count",
+   "unit": "count",
+   "ours": "88",
+   "reported": "66",
+   "diff": "22",
+   "diff_pct": "0.33333333",
+   "tolerance": "0.5",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 5, row 16, line 76, value 1 of 2",
+    "raw_text": "76. | Defaulted Receivables (charge-offs) | 66 | $ | 1,067,188.67",
+    "formula": "(count of loans with chargedoffPrincipalAmount > 0, \u03a3 chargedoffPrincipalAmount)."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "charged_off_principal",
+   "unit": "USD",
+   "ours": "1673189.03000000",
+   "reported": "1067188.67",
+   "diff": "606000.36000000",
+   "diff_pct": "0.56784745",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 5, row 16, line 76, value 2 of 2",
+    "raw_text": "76. | Defaulted Receivables (charge-offs) | 66 | $ | 1,067,188.67",
+    "formula": "(count of loans with chargedoffPrincipalAmount > 0, \u03a3 chargedoffPrincipalAmount)."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "recoveries_count",
+   "unit": "count",
+   "ours": "85",
+   "reported": "86",
+   "diff": "-1",
+   "diff_pct": "-0.01162791",
+   "tolerance": "0.5",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 5, row 17, line 77, value 1 of 2",
+    "raw_text": "77. | Recoveries | 86 | $ | 477,368.36",
+    "formula": "(count of loans with recoveredAmount > 0, \u03a3 recoveredAmount): amounts received after a loan was previously charged off (Item 3(i)(2))."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "recoveries",
+   "unit": "USD",
+   "ours": "496096.07000000",
+   "reported": "477368.36",
+   "diff": "18727.71000000",
+   "diff_pct": "0.03923115",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 5, row 17, line 77, value 2 of 2",
+    "raw_text": "77. | Recoveries | 86 | $ | 477,368.36",
+    "formula": "(count of loans with recoveredAmount > 0, \u03a3 recoveredAmount): amounts received after a loan was previously charged off (Item 3(i)(2))."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "net_losses",
+   "unit": "USD",
+   "ours": "1177092.96000000",
+   "reported": "589820.31",
+   "diff": "587272.65000000",
+   "diff_pct": "0.99568062",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 5, row 18, line 78, value 1 of 1",
+    "raw_text": "78. | Net Losses (Ln 76 - Ln 77) | $ | 589,820.31",
+    "formula": "charged-off principal \u2212 recoveries (both as defined above)."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "net_loss_ratio_begin",
+   "unit": "ratio",
+   "ours": "0.0015800539",
+   "reported": "0.000792",
+   "diff": "0.0007880539",
+   "diff_pct": "0.99501755",
+   "tolerance": "5E-7",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 5, row 19, line 79, value 1 of 1",
+    "raw_text": "79. | Ratio of Net Losses to Beginning of Period Pool Balance (Ln 78 / Ln 1) | 0.0792 | %",
+    "formula": "charged-off principal \u2212 recoveries (both as defined above)."
+   }
+  },
+  {
+   "period": "2026-09-30",
+   "metric": "extended_balance",
+   "unit": "USD",
+   "ours": "4235909.14000000",
+   "reported": "4124708.06",
+   "diff": "111201.08000000",
+   "diff_pct": "0.02695975",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000052/a2025-2ex991101526.htm",
+    "location": "table 5, row 32, line 85, value 1 of 1",
+    "raw_text": "85. | Principal Balance of Receivables extended during the Collection Period | $ | 4,124,708.06",
+    "formula": "(count, \u03a3 beginning balance) of loans with paymentExtendedNumber > 0 this period."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "pool_balance_begin",
+   "unit": "USD",
+   "ours": "715581029.23000000",
+   "reported": "715582019.31",
+   "diff": "-990.08000000",
+   "diff_pct": "-0.00000138",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "minor",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 1, row 2, line 1, value 1 of 1",
+    "raw_text": "1. | Pool Balance on the close of the last day of the preceding Collection Period | $ | 715,582,019.31",
+    "formula": "\u03a3 reportingPeriodBeginningLoanBalanceAmount over all records (credit balances included)."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "pool_balance_end",
+   "unit": "USD",
+   "ours": "688359257.04000000",
+   "reported": "688360090.96",
+   "diff": "-833.92000000",
+   "diff_pct": "-0.00000121",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "minor",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 1, row 6, line 5, value 1 of 1",
+    "raw_text": "5. | Pool Balance on the close of the last day of the related Collection Period | $ | 688,360,090.96",
+    "formula": "\u03a3 reportingPeriodActualEndBalanceAmount over all records (credit balances included)."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "loan_count_active_end",
+   "unit": "count",
+   "ours": "43989",
+   "reported": "43989",
+   "diff": "0",
+   "diff_pct": "0E-8",
+   "tolerance": "0.5",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 1, row 8, line 6, value 1 of 1",
+    "raw_text": "6. | Total number of Receivables outstanding on the close of the last day of the related Collection Period | 43,989",
+    "formula": "Number of records with end balance > 0."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "wac",
+   "unit": "ratio",
+   "ours": "0.0952203153",
+   "reported": "0.0952",
+   "diff": "0.0000203153",
+   "diff_pct": "0.00021340",
+   "tolerance": "0.00005",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 1, row 33, line 12, value 1 of 1",
+    "raw_text": "12. | Weighted Average Coupon | 9.52 | %",
+    "formula": "Weighted average coupon = \u03a3(rate_i \u00d7 w_i) / \u03a3 w_i, rate = reportingPeriodInterestRatePercentage, w = ``weight`` balance column (default end balance), over loans with w > 0."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "wa_original_term",
+   "unit": "months",
+   "ours": "67.4754953099",
+   "reported": "67.01",
+   "diff": "0.4654953099",
+   "diff_pct": "0.00694665",
+   "tolerance": "0.005",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 1, row 34, line 13, value 1 of 1",
+    "raw_text": "13. | Weighted Average Original Term | months | 67.01",
+    "formula": "\u03a3(originalLoanTerm_i \u00d7 w_i) / \u03a3 w_i over loans with w > 0 (months)."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "wa_remaining_term",
+   "unit": "months",
+   "ours": "43.9665078412",
+   "reported": "43.49",
+   "diff": "0.4765078412",
+   "diff_pct": "0.01095672",
+   "tolerance": "0.005",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 1, row 35, line 14, value 1 of 1",
+    "raw_text": "14. | Weighted Average Remaining Term | months | 43.49",
+    "formula": "WAM: \u03a3(remainingTermToMaturityNumber_i \u00d7 w_i) / \u03a3 w_i over loans with w > 0 and a reported remaining term (months)."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "principal_collected",
+   "unit": "USD",
+   "ours": "26047715.57000000",
+   "reported": "26039544.53",
+   "diff": "8171.04000000",
+   "diff_pct": "0.00031379",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 1, row 45, line 18a, value 1 of 1",
+    "raw_text": "a. Collections allocable to Principal | $ | 26,039,544.53",
+    "formula": "\u03a3 actualPrincipalCollectedAmount (EX-103: net of reversals; includes some non-cash reductions)."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "interest_collected",
+   "unit": "USD",
+   "ours": "5669626.27000000",
+   "reported": "5731805.66",
+   "diff": "-62179.39000000",
+   "diff_pct": "-0.01084813",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 1, row 40, line 17a, value 1 of 1",
+    "raw_text": "a. Collections allocable to Finance Charge | $ | 5,731,805.66",
+    "formula": "\u03a3 actualInterestCollectedAmount."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "dpd_31_60_count",
+   "unit": "count",
+   "ours": "600",
+   "reported": "599",
+   "diff": "1",
+   "diff_pct": "0.00166945",
+   "tolerance": "0.5",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 5, row 4, line 74a, value 1 of 2",
+    "raw_text": "a. 31 to 60 days past due | 599 | $ | 10,092,188.31",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "dpd_31_60_balance",
+   "unit": "USD",
+   "ours": "10117165.01000000",
+   "reported": "10092188.31",
+   "diff": "24976.70000000",
+   "diff_pct": "0.00247485",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 5, row 4, line 74a, value 2 of 2",
+    "raw_text": "a. 31 to 60 days past due | 599 | $ | 10,092,188.31",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "dpd_61_90_count",
+   "unit": "count",
+   "ours": "242",
+   "reported": "242",
+   "diff": "0",
+   "diff_pct": "0E-8",
+   "tolerance": "0.5",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 5, row 5, line 74b, value 1 of 2",
+    "raw_text": "b. 61 to 90 days past due | 242 | $ | 4,204,007.19",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "dpd_61_90_balance",
+   "unit": "USD",
+   "ours": "4204007.19000000",
+   "reported": "4204007.19",
+   "diff": "0E-8",
+   "diff_pct": "0E-8",
+   "tolerance": "0.01",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 5, row 5, line 74b, value 2 of 2",
+    "raw_text": "b. 61 to 90 days past due | 242 | $ | 4,204,007.19",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "dpd_91_120_count",
+   "unit": "count",
+   "ours": "77",
+   "reported": "77",
+   "diff": "0",
+   "diff_pct": "0E-8",
+   "tolerance": "0.5",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 5, row 6, line 74c, value 1 of 2",
+    "raw_text": "c. 91 to 120 days past due | 77 | $ | 1,317,083.10",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "dpd_91_120_balance",
+   "unit": "USD",
+   "ours": "1317083.10000000",
+   "reported": "1317083.10",
+   "diff": "0E-8",
+   "diff_pct": "0E-8",
+   "tolerance": "0.01",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 5, row 6, line 74c, value 2 of 2",
+    "raw_text": "c. 91 to 120 days past due | 77 | $ | 1,317,083.10",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "dpd_121_plus_count",
+   "unit": "count",
+   "ours": "0",
+   "reported": "0",
+   "diff": "0",
+   "diff_pct": null,
+   "tolerance": "0.5",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 5, row 7, line 74d, value 1 of 2",
+    "raw_text": "d. 121 or more days past due | 0 | $ | 0.00",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "dpd_121_plus_balance",
+   "unit": "USD",
+   "ours": "0",
+   "reported": "0.00",
+   "diff": "0.00",
+   "diff_pct": null,
+   "tolerance": "0.01",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 5, row 7, line 74d, value 2 of 2",
+    "raw_text": "d. 121 or more days past due | 0 | $ | 0.00",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "dpd_total_count",
+   "unit": "count",
+   "ours": "919",
+   "reported": "918",
+   "diff": "1",
+   "diff_pct": "0.00108932",
+   "tolerance": "0.5",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 5, row 8, line 74e, value 1 of 2",
+    "raw_text": "e. Total Past Due (sum a - d) | 918 | $ | 15,613,278.60",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "dpd_total_balance",
+   "unit": "USD",
+   "ours": "15638255.30000000",
+   "reported": "15613278.60",
+   "diff": "24976.70000000",
+   "diff_pct": "0.00159971",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 5, row 8, line 74e, value 2 of 2",
+    "raw_text": "e. Total Past Due (sum a - d) | 918 | $ | 15,613,278.60",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "dpd_total_pct_of_pool_end",
+   "unit": "ratio",
+   "ours": "0.0227181594",
+   "reported": "0.022682",
+   "diff": "0.0000361594",
+   "diff_pct": "0.00159419",
+   "tolerance": "5E-7",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 5, row 9, line 74f, value 1 of 1",
+    "raw_text": "f. Delinquent Loans as a percentage of end of period Pool Balance (Ln 74e / Ln 5) | 2.2682 | %",
+    "formula": "Delinquency buckets on currentDelinquencyStatus (days past due), end balance, active loans."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "charged_off_count",
+   "unit": "count",
+   "ours": "98",
+   "reported": "77",
+   "diff": "21",
+   "diff_pct": "0.27272727",
+   "tolerance": "0.5",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 5, row 16, line 76, value 1 of 2",
+    "raw_text": "76. | Defaulted Receivables (charge-offs) | 77 | $ | 1,182,383.82",
+    "formula": "(count of loans with chargedoffPrincipalAmount > 0, \u03a3 chargedoffPrincipalAmount)."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "charged_off_principal",
+   "unit": "USD",
+   "ours": "1629575.86000000",
+   "reported": "1182383.82",
+   "diff": "447192.04000000",
+   "diff_pct": "0.37821225",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 5, row 16, line 76, value 2 of 2",
+    "raw_text": "76. | Defaulted Receivables (charge-offs) | 77 | $ | 1,182,383.82",
+    "formula": "(count of loans with chargedoffPrincipalAmount > 0, \u03a3 chargedoffPrincipalAmount)."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "recoveries_count",
+   "unit": "count",
+   "ours": "107",
+   "reported": "107",
+   "diff": "0",
+   "diff_pct": "0E-8",
+   "tolerance": "0.5",
+   "status": "match",
+   "severity": "none",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 5, row 17, line 77, value 1 of 2",
+    "raw_text": "77. | Recoveries | 107 | $ | 554,757.04",
+    "formula": "(count of loans with recoveredAmount > 0, \u03a3 recoveredAmount): amounts received after a loan was previously charged off (Item 3(i)(2))."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "recoveries",
+   "unit": "USD",
+   "ours": "546969.24000000",
+   "reported": "554757.04",
+   "diff": "-7787.80000000",
+   "diff_pct": "-0.01403822",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 5, row 17, line 77, value 2 of 2",
+    "raw_text": "77. | Recoveries | 107 | $ | 554,757.04",
+    "formula": "(count of loans with recoveredAmount > 0, \u03a3 recoveredAmount): amounts received after a loan was previously charged off (Item 3(i)(2))."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "net_losses",
+   "unit": "USD",
+   "ours": "1082606.62000000",
+   "reported": "627626.78",
+   "diff": "454979.84000000",
+   "diff_pct": "0.72492101",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 5, row 18, line 78, value 1 of 1",
+    "raw_text": "78. | Net Losses (Ln 76 - Ln 77) | $ | 627,626.78",
+    "formula": "charged-off principal \u2212 recoveries (both as defined above)."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "net_loss_ratio_begin",
+   "unit": "ratio",
+   "ours": "0.0015129057",
+   "reported": "0.000877",
+   "diff": "0.0006359057",
+   "diff_pct": "0.72509202",
+   "tolerance": "5E-7",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 5, row 19, line 79, value 1 of 1",
+    "raw_text": "79. | Ratio of Net Losses to Beginning of Period Pool Balance (Ln 78 / Ln 1) | 0.0877 | %",
+    "formula": "charged-off principal \u2212 recoveries (both as defined above)."
+   }
+  },
+  {
+   "period": "2026-10-31",
+   "metric": "extended_balance",
+   "unit": "USD",
+   "ours": "4164866.18000000",
+   "reported": "4016207.38",
+   "diff": "148658.80000000",
+   "diff_pct": "0.03701472",
+   "tolerance": "0.01",
+   "status": "break",
+   "severity": "major",
+   "evidence": {
+    "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000056/a2025-2ex991111626.htm",
+    "location": "table 5, row 32, line 85, value 1 of 1",
+    "raw_text": "85. | Principal Balance of Receivables extended during the Collection Period | $ | 4,016,207.38",
+    "formula": "(count, \u03a3 beginning balance) of loans with paymentExtendedNumber > 0 this period."
+   }
+  }
+ ],
+ "continuity": [
+  {
+   "period": "2026-09-30",
+   "prev_period": "2026-08-31",
+   "reported_begin": "744970764.16",
+   "prev_reported_end": "744970764.16",
+   "diff": "0.00",
+   "status": "match"
+  },
+  {
+   "period": "2026-10-31",
+   "prev_period": "2026-09-30",
+   "reported_begin": "715582019.31",
+   "prev_reported_end": "715582019.31",
+   "diff": "0.00",
+   "status": "match"
+  }
+ ]
+}

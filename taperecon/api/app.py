@@ -1,0 +1,209 @@
+"""FastAPI backend.
+
+Read endpoints serve the real, script-generated results from ``demo/bundle/<deal>/``
+(full-data numbers). The ``/runs`` endpoints execute the actual LangGraph pipeline on the
+committed sample (so a deployed demo can run, pause for review and resume live), with the
+audit log in JSONL and checkpoints in SQLite under ``data/runs/``.
+
+    uv run uvicorn taperecon.api.app:app --reload
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from functools import cache
+from pathlib import Path
+from typing import Any, Literal
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.types import Command
+from pydantic import BaseModel
+
+from taperecon.agents.graph import Pipeline, new_run
+from taperecon.audit.log import JsonlAuditLog, verify_chain
+from taperecon.deals import DEALS
+from taperecon.rules.registry import load_gold
+
+ROOT = Path(__file__).resolve().parents[2]
+BUNDLE = ROOT / "demo" / "bundle"
+STATIC = Path(__file__).with_name("static")
+RUNS = ROOT / "data" / "runs"
+
+app = FastAPI(
+    title="TapeRecon",
+    version="0.1.0",
+    description="Agentic loan-tape reconciliation on public SEC Reg AB II data.",
+)
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+
+def _bundle(deal: str, name: str) -> Any:
+    p = BUNDLE / deal / name
+    if deal not in DEALS or not p.exists():
+        raise HTTPException(404, f"no {name} for deal {deal}")
+    return json.loads(p.read_text())
+
+
+@app.get("/", response_class=HTMLResponse)
+def index() -> FileResponse:
+    return FileResponse(STATIC / "index.html")
+
+
+@app.get("/api/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.get("/api/deals")
+def deals() -> list[dict[str, Any]]:
+    return [_bundle(d, "deal.json") for d in DEALS if (BUNDLE / d / "deal.json").exists()]
+
+
+@app.get("/api/deals/{deal}/dq")
+def dq(deal: str) -> Any:
+    return _bundle(deal, "dq_report.json")
+
+
+@app.get("/api/deals/{deal}/metrics")
+def metrics(deal: str) -> Any:
+    return _bundle(deal, "metrics.json")
+
+
+@app.get("/api/deals/{deal}/recon")
+def recon(deal: str) -> Any:
+    return _bundle(deal, "recon.json")
+
+
+@app.get("/api/deals/{deal}/investigations")
+def investigations(deal: str) -> Any:
+    return _bundle(deal, "investigations.json")
+
+
+@app.get("/api/deals/{deal}/rules")
+def rules(deal: str) -> dict[str, Any]:
+    gold_path = ROOT / "docs" / "gold" / f"rules_{deal}.json"
+    if not gold_path.exists():
+        raise HTTPException(404, "no rule set")
+    meta = json.loads(gold_path.read_text())
+    gold = load_gold(gold_path)
+    approved_path = ROOT / "data" / "rules" / deal / "approved.json"
+    approved = json.loads(approved_path.read_text()) if approved_path.exists() else None
+    return {
+        "status": meta["status"],
+        "verified_by": meta["verified_by"],
+        "approved": approved,
+        "rules": [r.model_dump(mode="json") for r in gold.rules],
+        "unstructured": [u.model_dump(mode="json") for u in gold.unstructured],
+        "results": _bundle(deal, "rule_results.json"),
+        "extraction_eval": _bundle(deal, "rule_extraction.json"),
+    }
+
+
+@app.get("/api/deals/{deal}/audit/demo")
+def demo_audit(deal: str) -> dict[str, Any]:
+    p = BUNDLE / deal / "demo_audit.jsonl"
+    if not p.exists():
+        raise HTTPException(404, "no demo audit")
+    from taperecon.audit.log import AuditEvent
+
+    events = [AuditEvent.model_validate_json(x) for x in p.read_text().splitlines() if x.strip()]
+    return {
+        "events": [e.model_dump(mode="json") for e in events],
+        "chain_problems": verify_chain(events),
+    }
+
+
+@app.get("/api/leaderboard")
+def leaderboard() -> dict[str, Any]:
+    d = "carmax-2025-2"
+    return {
+        "tasks": _bundle(d, "leaderboard.json"),
+        "column_mapping": _bundle(d, "column_mapping.json"),
+        "rule_extraction": _bundle(d, "rule_extraction.json"),
+    }
+
+
+# ---------------------------------------------------------------------------------------------
+# Live pipeline runs (sample data)
+# ---------------------------------------------------------------------------------------------
+
+
+@cache
+def _pipeline() -> tuple[Pipeline, Any]:
+    RUNS.mkdir(parents=True, exist_ok=True)
+    pipe = Pipeline(JsonlAuditLog(RUNS / "audit"), None)
+    conn = sqlite3.connect(RUNS / "api_checkpoints.sqlite", check_same_thread=False)
+    return pipe, pipe.build(SqliteSaver(conn))
+
+
+class RunRequest(BaseModel):
+    deal: str = "carmax-2025-2"
+    period: str = "2026-10-31"
+
+
+class ReviewRequest(BaseModel):
+    action: Literal["approve", "override", "send_back"]
+    reviewer: str
+    comment: str = ""
+
+
+def _summarize(run_id: str, out: dict[str, Any]) -> dict[str, Any]:
+    pipe, _ = _pipeline()
+    events = pipe.audit.events(run_id)
+    res: dict[str, Any] = {
+        "run_id": run_id,
+        "status": out.get("status"),
+        "recon_rows": out.get("recon_rows", []),
+        "investigations": out.get("investigations", []),
+        "review": out.get("review"),
+        "exports": out.get("exports"),
+        "audit_events": len(events),
+        "chain_problems": verify_chain(events),
+    }
+    if "__interrupt__" in out:
+        res["paused_for_review"] = out["__interrupt__"][0].value
+    return res
+
+
+@app.post("/api/runs")
+def start_run(req: RunRequest) -> dict[str, Any]:
+    _, graph = _pipeline()
+    run_id, state = new_run(req.deal, req.period, use_sample=True)
+    out = graph.invoke(state, {"configurable": {"thread_id": run_id}})
+    return _summarize(run_id, out)
+
+
+@app.post("/api/runs/{run_id}/review")
+def review(run_id: str, req: ReviewRequest) -> dict[str, Any]:
+    _, graph = _pipeline()
+    cfg = {"configurable": {"thread_id": run_id}}
+    if not graph.get_state(cfg).next:
+        raise HTTPException(409, "run is not waiting for review")
+    out = graph.invoke(Command(resume=req.model_dump()), cfg)
+    return _summarize(run_id, out)
+
+
+@app.get("/api/runs/{run_id}/audit")
+def run_audit(run_id: str) -> dict[str, Any]:
+    pipe, _ = _pipeline()
+    events = pipe.audit.events(run_id)
+    if not events:
+        raise HTTPException(404, "unknown run")
+    return {
+        "events": [e.model_dump(mode="json") for e in events],
+        "chain_problems": verify_chain(events),
+    }
+
+
+@app.get("/api/runs/{run_id}/pack/{kind}")
+def pack(run_id: str, kind: Literal["xlsx", "pdf"]) -> FileResponse:
+    _, graph = _pipeline()
+    st = graph.get_state({"configurable": {"thread_id": run_id}}).values
+    path = (st.get("exports") or {}).get(kind)
+    if not path:
+        raise HTTPException(404, "pack not exported yet")
+    return FileResponse(path, filename=Path(path).name)

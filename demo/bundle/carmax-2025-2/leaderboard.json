@@ -1,0 +1,111 @@
+[
+ {
+  "task": "error_detection",
+  "agent": "dq-checks",
+  "n": 20,
+  "reward": 0.934032634032634,
+  "reward_sd": 0.05342446816047627,
+  "score": 0.934032634032634,
+  "precision": 0.9761904761904762,
+  "recall": 0.9,
+  "hallucinated_ids": 0.0,
+  "seconds": 4.0
+ },
+ {
+  "task": "error_detection",
+  "agent": "dq-checks (no prev month)",
+  "n": 20,
+  "reward": 0.8,
+  "reward_sd": 0.0,
+  "score": 0.8,
+  "precision": 1.0,
+  "recall": 0.6666666666666666,
+  "hallucinated_ids": 0.0,
+  "seconds": 5.0
+ },
+ {
+  "task": "column_mapping",
+  "agent": "mapper (combined)",
+  "n": 20,
+  "reward": 0.9140470085470086,
+  "reward_sd": 0.06567891823534963,
+  "score": 0.9140470085470086,
+  "accuracy": 0.9140470085470086,
+  "seconds": 4.2
+ },
+ {
+  "task": "column_mapping",
+  "agent": "mapper (name)",
+  "n": 20,
+  "reward": 0.46115099715099717,
+  "reward_sd": 0.08622632469719883,
+  "score": 0.46115099715099717,
+  "accuracy": 0.46115099715099717,
+  "seconds": 4.2
+ },
+ {
+  "task": "column_mapping",
+  "agent": "mapper (fingerprint)",
+  "n": 20,
+  "reward": 0.7909672364672364,
+  "reward_sd": 0.0958957343839482,
+  "score": 0.7909672364672364,
+  "accuracy": 0.7909672364672364,
+  "seconds": 4.3
+ },
+ {
+  "task": "rule_extraction",
+  "agent": "pattern extractor (hybrid@8)",
+  "n": 1,
+  "reward": 0.631578947368421,
+  "reward_sd": 0.0,
+  "score": 0.631578947368421,
+  "precision": 0.8571428571428571,
+  "recall": 0.5,
+  "seconds": 1.5
+ },
+ {
+  "task": "rule_extraction",
+  "agent": "pattern extractor (bm25@12)",
+  "n": 1,
+  "reward": 0.7000000000000001,
+  "reward_sd": 0.0,
+  "score": 0.7000000000000001,
+  "precision": 0.875,
+  "recall": 0.5833333333333334,
+  "seconds": 1.6
+ },
+ {
+  "task": "rule_extraction",
+  "agent": "pattern extractor (dense@8)",
+  "n": 1,
+  "reward": 0.631578947368421,
+  "reward_sd": 0.0,
+  "score": 0.631578947368421,
+  "precision": 0.8571428571428571,
+  "recall": 0.5,
+  "seconds": 1.1
+ },
+ {
+  "task": "reconciliation_root_cause",
+  "agent": "subset-sum search",
+  "n": 20,
+  "reward": 1.0,
+  "reward_sd": 0.0,
+  "score": 1.0,
+  "jaccard": 1.0,
+  "hallucinated_ids": 0.0,
+  "seconds": 4.2
+ },
+ {
+  "task": "reconciliation_root_cause",
+  "agent": "greedy largest loans (ablation)",
+  "n": 20,
+  "reward": 0.0,
+  "reward_sd": 0.0,
+  "score": 0.0,
+  "jaccard": 0.0,
+  "hallucinated_ids": 0.0,
+  "seconds": 4.6
+ }
+]

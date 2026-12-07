@@ -1,0 +1,284 @@
+[
+ {
+  "rule_id": "E01",
+  "description": "FICO score at origination >= 650",
+  "kind": "eligibility",
+  "period": "2025-03-31",
+  "in_scope": 79102,
+  "passed": 79102,
+  "failed": 0,
+  "unknown": 0,
+  "examples": [],
+  "quantity": null,
+  "met": null
+ },
+ {
+  "rule_id": "E02",
+  "description": "Secured by a new or used motor vehicle",
+  "kind": "eligibility",
+  "period": "2025-03-31",
+  "in_scope": 79102,
+  "passed": 79102,
+  "failed": 0,
+  "unknown": 0,
+  "examples": [],
+  "quantity": null,
+  "met": null
+ },
+ {
+  "rule_id": "E04",
+  "description": "Remaining principal balance >= $500 at cutoff",
+  "kind": "eligibility",
+  "period": "2025-03-31",
+  "in_scope": 79102,
+  "passed": 79102,
+  "failed": 0,
+  "unknown": 0,
+  "examples": [],
+  "quantity": null,
+  "met": null
+ },
+ {
+  "rule_id": "E05",
+  "description": "Remaining term to maturity >= 3 monthly payments",
+  "kind": "eligibility",
+  "period": "2025-03-31",
+  "in_scope": 79102,
+  "passed": 79052,
+  "failed": 50,
+  "unknown": 0,
+  "examples": [
+   {
+    "asset_number": "Ks/rBnZ+Hc0/wOST2r7nwQ==",
+    "rule_id": "E05",
+    "value": "0",
+    "reason": "remainingTermToMaturityNumber=0 is not >= 3.0"
+   },
+   {
+    "asset_number": "FHs+SHrJ0CteTNWGBrANUA==",
+    "rule_id": "E05",
+    "value": "2",
+    "reason": "remainingTermToMaturityNumber=2 is not >= 3.0"
+   },
+   {
+    "asset_number": "//Rn66FejHzmnsEcG1K9NQ==",
+    "rule_id": "E05",
+    "value": "1",
+    "reason": "remainingTermToMaturityNumber=1 is not >= 3.0"
+   },
+   {
+    "asset_number": "J8FWssWfhNTuc7XwftF7gg==",
+    "rule_id": "E05",
+    "value": "2",
+    "reason": "remainingTermToMaturityNumber=2 is not >= 3.0"
+   },
+   {
+    "asset_number": "zOg6+9JxKOmgJQ9b5OT2Kw==",
+    "rule_id": "E05",
+    "value": "1",
+    "reason": "remainingTermToMaturityNumber=1 is not >= 3.0"
+   },
+   {
+    "asset_number": "NBd84ACLS+odEd2epUJirw==",
+    "rule_id": "E05",
+    "value": "2",
+    "reason": "remainingTermToMaturityNumber=2 is not >= 3.0"
+   },
+   {
+    "asset_number": "EJamPgXxQwFwvb69w6zv7g==",
+    "rule_id": "E05",
+    "value": "0",
+    "reason": "remainingTermToMaturityNumber=0 is not >= 3.0"
+   },
+   {
+    "asset_number": "5auBB++AZwpAAGcPRc9+IQ==",
+    "rule_id": "E05",
+    "value": "2",
+    "reason": "remainingTermToMaturityNumber=2 is not >= 3.0"
+   },
+   {
+    "asset_number": "ycwKTbq527C8mF9MdpgmkQ==",
+    "rule_id": "E05",
+    "value": "1",
+    "reason": "remainingTermToMaturityNumber=1 is not >= 3.0"
+   },
+   {
+    "asset_number": "cQ5dqdQtrJzsFzt0vnHUgw==",
+    "rule_id": "E05",
+    "value": "1",
+    "reason": "remainingTermToMaturityNumber=1 is not >= 3.0"
+   }
+  ],
+  "quantity": null,
+  "met": null
+ },
+ {
+  "rule_id": "E06",
+  "description": "Simple interest receivable",
+  "kind": "eligibility",
+  "period": "2025-03-31",
+  "in_scope": 79102,
+  "passed": 79102,
+  "failed": 0,
+  "unknown": 0,
+  "examples": [],
+  "quantity": null,
+  "met": null
+ },
+ {
+  "rule_id": "E07a",
+  "description": "Fixed contract rate",
+  "kind": "eligibility",
+  "period": "2025-03-31",
+  "in_scope": 79102,
+  "passed": 79102,
+  "failed": 0,
+  "unknown": 0,
+  "examples": [],
+  "quantity": null,
+  "met": null
+ },
+ {
+  "rule_id": "E07b",
+  "description": "Contract rate <= 25.00%",
+  "kind": "eligibility",
+  "period": "2025-03-31",
+  "in_scope": 79102,
+  "passed": 79102,
+  "failed": 0,
+  "unknown": 0,
+  "examples": [],
+  "quantity": null,
+  "met": null
+ },
+ {
+  "rule_id": "E08",
+  "description": "Level scheduled monthly payments",
+  "kind": "eligibility",
+  "period": "2025-03-31",
+  "in_scope": 79102,
+  "passed": 79102,
+  "failed": 0,
+  "unknown": 0,
+  "examples": [],
+  "quantity": null,
+  "met": null
+ },
+ {
+  "rule_id": "E10",
+  "description": "No scheduled payment more than 30 days past due at cutoff",
+  "kind": "eligibility",
+  "period": "2025-03-31",
+  "in_scope": 79102,
+  "passed": 79102,
+  "failed": 0,
+  "unknown": 0,
+  "examples": [],
+  "quantity": null,
+  "met": null
+ },
+ {
+  "rule_id": "E11",
+  "description": "Financed vehicle not repossessed at cutoff",
+  "kind": "eligibility",
+  "period": "2025-03-31",
+  "in_scope": 79102,
+  "passed": 79100,
+  "failed": 2,
+  "unknown": 0,
+  "examples": [
+   {
+    "asset_number": "AF4sOt2kRqgzz/LtPxXdlQ==",
+    "rule_id": "E11",
+    "value": "True",
+    "reason": "repossessedIndicator=True is not == false"
+   },
+   {
+    "asset_number": "yF/0HDbIPl3W8aZcaZTB6A==",
+    "rule_id": "E11",
+    "value": "True",
+    "reason": "repossessedIndicator=True is not == false"
+   }
+  ],
+  "quantity": null,
+  "met": null
+ },
+ {
+  "rule_id": "T01",
+  "description": "Delinquency Trigger (asset representations review): 61+ day delinquent balance / pool balance >= 6.54%",
+  "kind": "trigger",
+  "period": "2026-08-31",
+  "in_scope": 1,
+  "passed": 0,
+  "failed": 0,
+  "unknown": 0,
+  "examples": [],
+  "quantity": "0.0086083018",
+  "met": false
+ },
+ {
+  "rule_id": "T02",
+  "description": "Optional purchase (clean-up call) available when pool balance <= 10% of cutoff pool balance",
+  "kind": "trigger",
+  "period": "2026-08-31",
+  "in_scope": 1,
+  "passed": 0,
+  "failed": 0,
+  "unknown": 0,
+  "examples": [],
+  "quantity": "0.5281305735",
+  "met": false
+ },
+ {
+  "rule_id": "T01",
+  "description": "Delinquency Trigger (asset representations review): 61+ day delinquent balance / pool balance >= 6.54%",
+  "kind": "trigger",
+  "period": "2026-09-30",
+  "in_scope": 1,
+  "passed": 0,
+  "failed": 0,
+  "unknown": 0,
+  "examples": [],
+  "quantity": "0.0084660060",
+  "met": false
+ },
+ {
+  "rule_id": "T02",
+  "description": "Optional purchase (clean-up call) available when pool balance <= 10% of cutoff pool balance",
+  "kind": "trigger",
+  "period": "2026-09-30",
+  "in_scope": 1,
+  "passed": 0,
+  "failed": 0,
+  "unknown": 0,
+  "examples": [],
+  "quantity": "0.5072958092",
+  "met": false
+ },
+ {
+  "rule_id": "T01",
+  "description": "Delinquency Trigger (asset representations review): 61+ day delinquent balance / pool balance >= 6.54%",
+  "kind": "trigger",
+  "period": "2026-10-31",
+  "in_scope": 1,
+  "passed": 0,
+  "failed": 0,
+  "unknown": 0,
+  "examples": [],
+  "quantity": "0.0080206523",
+  "met": false
+ },
+ {
+  "rule_id": "T02",
+  "description": "Optional purchase (clean-up call) available when pool balance <= 10% of cutoff pool balance",
+  "kind": "trigger",
+  "period": "2026-10-31",
+  "in_scope": 1,
+  "passed": 0,
+  "failed": 0,
+  "unknown": 0,
+  "examples": [],
+  "quantity": "0.4879975182",
+  "met": false
+ }
+]

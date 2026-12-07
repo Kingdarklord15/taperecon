@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TapeRecon — agentic loan-tape reconciliation</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">▦</span> TapeRecon</div>
+  <div class="sub">Agentic loan-tape reconciliation on real SEC Reg AB II data · <span id="deal-name">…</span></div>
+</header>
+<nav id="tabs">
+  <button data-tab="overview" class="active">Overview</button>
+  <button data-tab="quality">Tape quality</button>
+  <button data-tab="metrics">Metrics</button>
+  <button data-tab="recon">Reconciliation</button>
+  <button data-tab="rules">Rules</button>
+  <button data-tab="breaks">Breaks &amp; investigations</button>
+  <button data-tab="review">Run &amp; review</button>
+  <button data-tab="audit">Audit log</button>
+  <button data-tab="leaderboard">Eval leaderboard</button>
+</nav>
+<main id="main"><p class="muted">Loading…</p></main>
+<footer>Public consumer auto ABS data (CarMax Auto Owner Trust 2025-2, SEC EDGAR). Middle-market private credit tapes are not public, but the workflow — crack → validate → compute → apply rules → reconcile → human review — is the same. LLMs read and interpret; deterministic code computes every number.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

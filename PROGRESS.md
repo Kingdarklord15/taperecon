@@ -166,3 +166,17 @@
   Every error-detection miss is a status flip (12 of 20), and all 3 false positives are real cures.
 - **Gap vs the brief:** the brief asks for "at least 2 models". With no API key in the build, the leaderboard compares baselines and ablations only. `--llm provider:model` adds model rows (see TODO §3).
 - **Tests:** 145 passed.
+
+## M8 — API + UI + deploy + docs + demo ✅ (2026-12-07, live URL pending)
+- **Done:**
+  - FastAPI with read endpoints (real full-data results from `demo/bundle/`) and live run/review endpoints (the real pipeline on the sample).
+  - An 8-page UI served by the same app.
+  - `Dockerfile`, compose `api` service and `render.yaml`. The image was built and smoke-tested locally.
+  - README, architecture (Mermaid), demo script, resume bullets and cold email, screenshots.
+- **Tests:** 147 passed, including the API end to end (pause → rejected input → send back → approve → pack → 409).
+- **Decisions:** ADR 0009 (FastAPI + static UI + one Docker container on Render).
+- **For you:**
+  - Deploy (`docs/TODO_FOR_KESHAV.md` §5, about 10 minutes).
+  - Record the Loom (`docs/demo_script.md`).
+  - Verify the gold rules (§4).
+  - Add an LLM key and run the LLM rows (§3).

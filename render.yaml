@@ -1,0 +1,9 @@
+# Render blueprint (free web service). The UI/API serve the committed demo bundle and run the
+# pipeline on the committed sample; no database or API keys are required for the demo.
+services:
+  - type: web
+    name: taperecon
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true

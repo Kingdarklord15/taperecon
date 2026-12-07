@@ -1,0 +1,984 @@
+{
+ "deal": "CarMax Auto Owner Trust 2025-2",
+ "periods": [
+  {
+   "period": "2025-03-31",
+   "source_file": "https://www.sec.gov/Archives/edgar/data/1259380/000125938025000017/cart20252u.xml",
+   "rows": 79102,
+   "active_loans": 79102,
+   "zero_balance_records": 0,
+   "credit_balance_records": 0,
+   "total_begin_balance": "1441363885.10000000",
+   "total_end_balance": "1410579421.74000000",
+   "nulls": {
+    "assetTypeNumber": 0,
+    "assetNumber": 0,
+    "reportingPeriodBeginningDate": 0,
+    "reportingPeriodEndingDate": 0,
+    "originatorName": 0,
+    "originationDate": 0,
+    "originalLoanAmount": 0,
+    "originalLoanTerm": 0,
+    "loanMaturityDate": 0,
+    "originalInterestRatePercentage": 0,
+    "interestCalculationTypeCode": 0,
+    "originalInterestRateTypeCode": 0,
+    "originalInterestOnlyTermNumber": 79102,
+    "originalFirstPaymentDate": 0,
+    "underwritingIndicator": 0,
+    "gracePeriodNumber": 0,
+    "paymentTypeCode": 0,
+    "subvented": 0,
+    "vehicleManufacturerName": 0,
+    "vehicleModelName": 0,
+    "vehicleNewUsedCode": 0,
+    "vehicleModelYear": 0,
+    "vehicleTypeCode": 0,
+    "vehicleValueAmount": 1,
+    "vehicleValueSourceCode": 0,
+    "obligorCreditScoreType": 0,
+    "obligorCreditScore": 0,
+    "obligorIncomeVerificationLevelCode": 0,
+    "obligorEmploymentVerificationCode": 0,
+    "coObligorIndicator": 0,
+    "paymentToIncomePercentage": 0,
+    "obligorGeographicLocation": 0,
+    "assetAddedIndicator": 0,
+    "remainingTermToMaturityNumber": 0,
+    "reportingPeriodModificationIndicator": 0,
+    "servicingAdvanceMethodCode": 0,
+    "reportingPeriodBeginningLoanBalanceAmount": 0,
+    "nextReportingPeriodPaymentAmountDue": 0,
+    "reportingPeriodInterestRatePercentage": 0,
+    "nextInterestRatePercentage": 0,
+    "servicingFeePercentage": 0,
+    "servicingFlatFeeAmount": 79102,
+    "otherServicerFeeRetainedByServicer": 79102,
+    "otherAssessedUncollectedServicerFeeAmount": 0,
+    "scheduledInterestAmount": 0,
+    "scheduledPrincipalAmount": 0,
+    "otherPrincipalAdjustmentAmount": 0,
+    "reportingPeriodActualEndBalanceAmount": 0,
+    "reportingPeriodScheduledPaymentAmount": 0,
+    "totalActualAmountPaid": 0,
+    "actualInterestCollectedAmount": 0,
+    "actualPrincipalCollectedAmount": 0,
+    "actualOtherCollectedAmount": 0,
+    "servicerAdvancedAmount": 79102,
+    "interestPaidThroughDate": 0,
+    "zeroBalanceEffectiveDate": 79102,
+    "zeroBalanceCode": 79102,
+    "currentDelinquencyStatus": 0,
+    "primaryLoanServicerName": 0,
+    "mostRecentServicingTransferReceivedDate": 79102,
+    "assetSubjectDemandIndicator": 0,
+    "assetSubjectDemandStatusCode": 79102,
+    "repurchaseAmount": 79102,
+    "demandResolutionDate": 79102,
+    "repurchaserName": 79102,
+    "repurchaseReplacementReasonCode": 79102,
+    "chargedoffPrincipalAmount": 79102,
+    "recoveredAmount": 79101,
+    "modificationTypeCode": 78896,
+    "paymentExtendedNumber": 78898,
+    "repossessedIndicator": 0,
+    "repossessedProceedsAmount": 79102
+   },
+   "findings": [
+    {
+     "check": "duplicate_asset_number",
+     "description": "assetNumber appears more than once",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "balance_identity",
+     "description": "|begin - principal - charge-off - other adj - end| > 0.01 (loans with begin > 0)",
+     "count": 0,
+     "denominator": 79099,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "zero_end_without_zb_code",
+     "description": "end balance exactly 0 but no zeroBalanceCode",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "credit_balance",
+     "description": "end balance < 0 (credit balance, e.g. overpayment on a matured loan)",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "nonzero_end_with_zb_code",
+     "description": "end balance > 0 but has a zeroBalanceCode",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "rate_outside_0_1",
+     "description": "reporting-period rate not in [0, 1] (rates are decimal fractions in this tape)",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "negative_original_amount",
+     "description": "originalLoanAmount < 0",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "end_above_original",
+     "description": "end balance > original loan amount",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "remaining_term_above_original",
+     "description": "remainingTermToMaturityNumber > originalLoanTerm",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "credit_score_non_numeric",
+     "description": "obligorCreditScore not a number (field is a free string in the XSD)",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "credit_score_outside_300_900",
+     "description": "numeric credit score outside 300-900",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "pti_outside_0_1",
+     "description": "paymentToIncomePercentage not in [0, 1]",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "negative_days_delinquent",
+     "description": "currentDelinquencyStatus < 0",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "active_missing_delinquency",
+     "description": "active loan (end > 0) with no currentDelinquencyStatus",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    }
+   ]
+  },
+  {
+   "period": "2026-08-31",
+   "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000045/cart20252.xml",
+   "rows": 79101,
+   "active_loans": 47562,
+   "zero_balance_records": 31522,
+   "credit_balance_records": 17,
+   "total_begin_balance": "775781010.12000000",
+   "total_end_balance": "744970118.95000000",
+   "nulls": {
+    "assetTypeNumber": 0,
+    "assetNumber": 0,
+    "reportingPeriodBeginningDate": 0,
+    "reportingPeriodEndingDate": 0,
+    "originatorName": 0,
+    "originationDate": 0,
+    "originalLoanAmount": 0,
+    "originalLoanTerm": 0,
+    "loanMaturityDate": 0,
+    "originalInterestRatePercentage": 0,
+    "interestCalculationTypeCode": 0,
+    "originalInterestRateTypeCode": 0,
+    "originalInterestOnlyTermNumber": 79101,
+    "originalFirstPaymentDate": 0,
+    "underwritingIndicator": 0,
+    "gracePeriodNumber": 0,
+    "paymentTypeCode": 0,
+    "subvented": 0,
+    "vehicleManufacturerName": 0,
+    "vehicleModelName": 0,
+    "vehicleNewUsedCode": 0,
+    "vehicleModelYear": 0,
+    "vehicleTypeCode": 0,
+    "vehicleValueAmount": 1,
+    "vehicleValueSourceCode": 0,
+    "obligorCreditScoreType": 0,
+    "obligorCreditScore": 0,
+    "obligorIncomeVerificationLevelCode": 0,
+    "obligorEmploymentVerificationCode": 0,
+    "coObligorIndicator": 0,
+    "paymentToIncomePercentage": 0,
+    "obligorGeographicLocation": 0,
+    "assetAddedIndicator": 0,
+    "remainingTermToMaturityNumber": 31522,
+    "reportingPeriodModificationIndicator": 0,
+    "servicingAdvanceMethodCode": 0,
+    "reportingPeriodBeginningLoanBalanceAmount": 0,
+    "nextReportingPeriodPaymentAmountDue": 31522,
+    "reportingPeriodInterestRatePercentage": 0,
+    "nextInterestRatePercentage": 30691,
+    "servicingFeePercentage": 0,
+    "servicingFlatFeeAmount": 79101,
+    "otherServicerFeeRetainedByServicer": 79101,
+    "otherAssessedUncollectedServicerFeeAmount": 0,
+    "scheduledInterestAmount": 31522,
+    "scheduledPrincipalAmount": 31522,
+    "otherPrincipalAdjustmentAmount": 0,
+    "reportingPeriodActualEndBalanceAmount": 0,
+    "reportingPeriodScheduledPaymentAmount": 31522,
+    "totalActualAmountPaid": 0,
+    "actualInterestCollectedAmount": 0,
+    "actualPrincipalCollectedAmount": 0,
+    "actualOtherCollectedAmount": 0,
+    "servicerAdvancedAmount": 79101,
+    "interestPaidThroughDate": 831,
+    "zeroBalanceEffectiveDate": 47579,
+    "zeroBalanceCode": 47579,
+    "currentDelinquencyStatus": 30691,
+    "primaryLoanServicerName": 0,
+    "mostRecentServicingTransferReceivedDate": 79101,
+    "assetSubjectDemandIndicator": 0,
+    "assetSubjectDemandStatusCode": 79101,
+    "repurchaseAmount": 79101,
+    "demandResolutionDate": 79101,
+    "repurchaserName": 79101,
+    "repurchaseReplacementReasonCode": 79101,
+    "chargedoffPrincipalAmount": 79012,
+    "recoveredAmount": 79021,
+    "modificationTypeCode": 78872,
+    "paymentExtendedNumber": 78890,
+    "repossessedIndicator": 0,
+    "repossessedProceedsAmount": 78672
+   },
+   "findings": [
+    {
+     "check": "duplicate_asset_number",
+     "description": "assetNumber appears more than once",
+     "count": 0,
+     "denominator": 79101,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "balance_identity",
+     "description": "|begin - principal - charge-off - other adj - end| > 0.01 (loans with begin > 0)",
+     "count": 0,
+     "denominator": 49190,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "zero_end_without_zb_code",
+     "description": "end balance exactly 0 but no zeroBalanceCode",
+     "count": 0,
+     "denominator": 79101,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "credit_balance",
+     "description": "end balance < 0 (credit balance, e.g. overpayment on a matured loan)",
+     "count": 17,
+     "denominator": 79101,
+     "examples": [
+      "YENcwUVv2/MUru7BNLtBlA==",
+      "MRT+dmF3kMWn34vwtF1QOw==",
+      "2DJpwyLC+ks+nIk/45fmsw==",
+      "9sp/OLtx2Yo3S2pybyMkUA==",
+      "m36ILyAk5CkWw5eGPkvJgg=="
+     ],
+     "severity": "warn"
+    },
+    {
+     "check": "nonzero_end_with_zb_code",
+     "description": "end balance > 0 but has a zeroBalanceCode",
+     "count": 0,
+     "denominator": 79101,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "rate_outside_0_1",
+     "description": "reporting-period rate not in [0, 1] (rates are decimal fractions in this tape)",
+     "count": 0,
+     "denominator": 79101,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "negative_original_amount",
+     "description": "originalLoanAmount < 0",
+     "count": 0,
+     "denominator": 79101,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "end_above_original",
+     "description": "end balance > original loan amount",
+     "count": 0,
+     "denominator": 79101,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "remaining_term_above_original",
+     "description": "remainingTermToMaturityNumber > originalLoanTerm",
+     "count": 0,
+     "denominator": 79101,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "credit_score_non_numeric",
+     "description": "obligorCreditScore not a number (field is a free string in the XSD)",
+     "count": 0,
+     "denominator": 79101,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "credit_score_outside_300_900",
+     "description": "numeric credit score outside 300-900",
+     "count": 0,
+     "denominator": 79101,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "pti_outside_0_1",
+     "description": "paymentToIncomePercentage not in [0, 1]",
+     "count": 0,
+     "denominator": 79101,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "negative_days_delinquent",
+     "description": "currentDelinquencyStatus < 0",
+     "count": 0,
+     "denominator": 79101,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "active_missing_delinquency",
+     "description": "active loan (end > 0) with no currentDelinquencyStatus",
+     "count": 0,
+     "denominator": 79101,
+     "examples": [],
+     "severity": "info"
+    }
+   ]
+  },
+  {
+   "period": "2026-09-30",
+   "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000050/cart20252.xml",
+   "rows": 79102,
+   "active_loans": 45703,
+   "zero_balance_records": 33379,
+   "credit_balance_records": 20,
+   "total_begin_balance": "744970118.95000000",
+   "total_end_balance": "715581029.23000000",
+   "nulls": {
+    "assetTypeNumber": 0,
+    "assetNumber": 0,
+    "reportingPeriodBeginningDate": 0,
+    "reportingPeriodEndingDate": 0,
+    "originatorName": 0,
+    "originationDate": 0,
+    "originalLoanAmount": 0,
+    "originalLoanTerm": 0,
+    "loanMaturityDate": 0,
+    "originalInterestRatePercentage": 0,
+    "interestCalculationTypeCode": 0,
+    "originalInterestRateTypeCode": 0,
+    "originalInterestOnlyTermNumber": 79102,
+    "originalFirstPaymentDate": 0,
+    "underwritingIndicator": 0,
+    "gracePeriodNumber": 0,
+    "paymentTypeCode": 0,
+    "subvented": 0,
+    "vehicleManufacturerName": 0,
+    "vehicleModelName": 0,
+    "vehicleNewUsedCode": 0,
+    "vehicleModelYear": 0,
+    "vehicleTypeCode": 0,
+    "vehicleValueAmount": 1,
+    "vehicleValueSourceCode": 0,
+    "obligorCreditScoreType": 0,
+    "obligorCreditScore": 0,
+    "obligorIncomeVerificationLevelCode": 0,
+    "obligorEmploymentVerificationCode": 0,
+    "coObligorIndicator": 0,
+    "paymentToIncomePercentage": 0,
+    "obligorGeographicLocation": 0,
+    "assetAddedIndicator": 0,
+    "remainingTermToMaturityNumber": 33376,
+    "reportingPeriodModificationIndicator": 0,
+    "servicingAdvanceMethodCode": 0,
+    "reportingPeriodBeginningLoanBalanceAmount": 0,
+    "nextReportingPeriodPaymentAmountDue": 33376,
+    "reportingPeriodInterestRatePercentage": 0,
+    "nextInterestRatePercentage": 32480,
+    "servicingFeePercentage": 0,
+    "servicingFlatFeeAmount": 79102,
+    "otherServicerFeeRetainedByServicer": 79102,
+    "otherAssessedUncollectedServicerFeeAmount": 0,
+    "scheduledInterestAmount": 33376,
+    "scheduledPrincipalAmount": 33376,
+    "otherPrincipalAdjustmentAmount": 0,
+    "reportingPeriodActualEndBalanceAmount": 0,
+    "reportingPeriodScheduledPaymentAmount": 33376,
+    "totalActualAmountPaid": 0,
+    "actualInterestCollectedAmount": 0,
+    "actualPrincipalCollectedAmount": 0,
+    "actualOtherCollectedAmount": 0,
+    "servicerAdvancedAmount": 79102,
+    "interestPaidThroughDate": 896,
+    "zeroBalanceEffectiveDate": 45726,
+    "zeroBalanceCode": 45726,
+    "currentDelinquencyStatus": 32480,
+    "primaryLoanServicerName": 0,
+    "mostRecentServicingTransferReceivedDate": 79102,
+    "assetSubjectDemandIndicator": 0,
+    "assetSubjectDemandStatusCode": 79102,
+    "repurchaseAmount": 79102,
+    "demandResolutionDate": 79102,
+    "repurchaserName": 79102,
+    "repurchaseReplacementReasonCode": 79102,
+    "chargedoffPrincipalAmount": 79014,
+    "recoveredAmount": 79015,
+    "modificationTypeCode": 78845,
+    "paymentExtendedNumber": 78871,
+    "repossessedIndicator": 0,
+    "repossessedProceedsAmount": 78629
+   },
+   "findings": [
+    {
+     "check": "duplicate_asset_number",
+     "description": "assetNumber appears more than once",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "balance_identity",
+     "description": "|begin - principal - charge-off - other adj - end| > 0.01 (loans with begin > 0)",
+     "count": 0,
+     "denominator": 47562,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "zero_end_without_zb_code",
+     "description": "end balance exactly 0 but no zeroBalanceCode",
+     "count": 3,
+     "denominator": 79102,
+     "examples": [
+      "cO/r8BdJcz5afB5fcLuF/A==",
+      "WmjjP7PMNJ7rffneGyyNHQ==",
+      "MbcNXwMuEZTm3Ko/n9nGmw=="
+     ],
+     "severity": "warn"
+    },
+    {
+     "check": "credit_balance",
+     "description": "end balance < 0 (credit balance, e.g. overpayment on a matured loan)",
+     "count": 20,
+     "denominator": 79102,
+     "examples": [
+      "MRT+dmF3kMWn34vwtF1QOw==",
+      "2DJpwyLC+ks+nIk/45fmsw==",
+      "9sp/OLtx2Yo3S2pybyMkUA==",
+      "m36ILyAk5CkWw5eGPkvJgg==",
+      "zM3hQCBZd87aWW3C5THzRg=="
+     ],
+     "severity": "warn"
+    },
+    {
+     "check": "nonzero_end_with_zb_code",
+     "description": "end balance > 0 but has a zeroBalanceCode",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "rate_outside_0_1",
+     "description": "reporting-period rate not in [0, 1] (rates are decimal fractions in this tape)",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "negative_original_amount",
+     "description": "originalLoanAmount < 0",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "end_above_original",
+     "description": "end balance > original loan amount",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "remaining_term_above_original",
+     "description": "remainingTermToMaturityNumber > originalLoanTerm",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "credit_score_non_numeric",
+     "description": "obligorCreditScore not a number (field is a free string in the XSD)",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "credit_score_outside_300_900",
+     "description": "numeric credit score outside 300-900",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "pti_outside_0_1",
+     "description": "paymentToIncomePercentage not in [0, 1]",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "negative_days_delinquent",
+     "description": "currentDelinquencyStatus < 0",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "active_missing_delinquency",
+     "description": "active loan (end > 0) with no currentDelinquencyStatus",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    }
+   ]
+  },
+  {
+   "period": "2026-10-31",
+   "source_file": "https://www.sec.gov/Archives/edgar/data/2063979/000206397926000054/cart20252.xml",
+   "rows": 79102,
+   "active_loans": 43989,
+   "zero_balance_records": 35089,
+   "credit_balance_records": 24,
+   "total_begin_balance": "715581029.23000000",
+   "total_end_balance": "688359257.04000000",
+   "nulls": {
+    "assetTypeNumber": 0,
+    "assetNumber": 0,
+    "reportingPeriodBeginningDate": 0,
+    "reportingPeriodEndingDate": 0,
+    "originatorName": 0,
+    "originationDate": 0,
+    "originalLoanAmount": 0,
+    "originalLoanTerm": 0,
+    "loanMaturityDate": 0,
+    "originalInterestRatePercentage": 0,
+    "interestCalculationTypeCode": 0,
+    "originalInterestRateTypeCode": 0,
+    "originalInterestOnlyTermNumber": 79102,
+    "originalFirstPaymentDate": 0,
+    "underwritingIndicator": 0,
+    "gracePeriodNumber": 0,
+    "paymentTypeCode": 0,
+    "subvented": 0,
+    "vehicleManufacturerName": 0,
+    "vehicleModelName": 0,
+    "vehicleNewUsedCode": 0,
+    "vehicleModelYear": 0,
+    "vehicleTypeCode": 0,
+    "vehicleValueAmount": 1,
+    "vehicleValueSourceCode": 0,
+    "obligorCreditScoreType": 0,
+    "obligorCreditScore": 0,
+    "obligorIncomeVerificationLevelCode": 0,
+    "obligorEmploymentVerificationCode": 0,
+    "coObligorIndicator": 0,
+    "paymentToIncomePercentage": 0,
+    "obligorGeographicLocation": 0,
+    "assetAddedIndicator": 0,
+    "remainingTermToMaturityNumber": 35088,
+    "reportingPeriodModificationIndicator": 0,
+    "servicingAdvanceMethodCode": 0,
+    "reportingPeriodBeginningLoanBalanceAmount": 0,
+    "nextReportingPeriodPaymentAmountDue": 35088,
+    "reportingPeriodInterestRatePercentage": 0,
+    "nextInterestRatePercentage": 34115,
+    "servicingFeePercentage": 0,
+    "servicingFlatFeeAmount": 79102,
+    "otherServicerFeeRetainedByServicer": 79102,
+    "otherAssessedUncollectedServicerFeeAmount": 0,
+    "scheduledInterestAmount": 35088,
+    "scheduledPrincipalAmount": 35088,
+    "otherPrincipalAdjustmentAmount": 0,
+    "reportingPeriodActualEndBalanceAmount": 0,
+    "reportingPeriodScheduledPaymentAmount": 35088,
+    "totalActualAmountPaid": 0,
+    "actualInterestCollectedAmount": 0,
+    "actualPrincipalCollectedAmount": 0,
+    "actualOtherCollectedAmount": 0,
+    "servicerAdvancedAmount": 79102,
+    "interestPaidThroughDate": 973,
+    "zeroBalanceEffectiveDate": 44014,
+    "zeroBalanceCode": 44014,
+    "currentDelinquencyStatus": 34115,
+    "primaryLoanServicerName": 0,
+    "mostRecentServicingTransferReceivedDate": 79102,
+    "assetSubjectDemandIndicator": 0,
+    "assetSubjectDemandStatusCode": 79102,
+    "repurchaseAmount": 79102,
+    "demandResolutionDate": 79102,
+    "repurchaserName": 79102,
+    "repurchaseReplacementReasonCode": 79102,
+    "chargedoffPrincipalAmount": 79004,
+    "recoveredAmount": 78993,
+    "modificationTypeCode": 78856,
+    "paymentExtendedNumber": 78884,
+    "repossessedIndicator": 0,
+    "repossessedProceedsAmount": 78585
+   },
+   "findings": [
+    {
+     "check": "duplicate_asset_number",
+     "description": "assetNumber appears more than once",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "balance_identity",
+     "description": "|begin - principal - charge-off - other adj - end| > 0.01 (loans with begin > 0)",
+     "count": 0,
+     "denominator": 45703,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "zero_end_without_zb_code",
+     "description": "end balance exactly 0 but no zeroBalanceCode",
+     "count": 1,
+     "denominator": 79102,
+     "examples": [
+      "byn07MS3svgls9ikurFFIQ=="
+     ],
+     "severity": "warn"
+    },
+    {
+     "check": "credit_balance",
+     "description": "end balance < 0 (credit balance, e.g. overpayment on a matured loan)",
+     "count": 24,
+     "denominator": 79102,
+     "examples": [
+      "YENcwUVv2/MUru7BNLtBlA==",
+      "MRT+dmF3kMWn34vwtF1QOw==",
+      "m36ILyAk5CkWw5eGPkvJgg==",
+      "UWEUCrPWk+7rU5IStZ+d4g==",
+      "9sp/OLtx2Yo3S2pybyMkUA=="
+     ],
+     "severity": "warn"
+    },
+    {
+     "check": "nonzero_end_with_zb_code",
+     "description": "end balance > 0 but has a zeroBalanceCode",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "rate_outside_0_1",
+     "description": "reporting-period rate not in [0, 1] (rates are decimal fractions in this tape)",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "negative_original_amount",
+     "description": "originalLoanAmount < 0",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "end_above_original",
+     "description": "end balance > original loan amount",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "remaining_term_above_original",
+     "description": "remainingTermToMaturityNumber > originalLoanTerm",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "credit_score_non_numeric",
+     "description": "obligorCreditScore not a number (field is a free string in the XSD)",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "credit_score_outside_300_900",
+     "description": "numeric credit score outside 300-900",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "pti_outside_0_1",
+     "description": "paymentToIncomePercentage not in [0, 1]",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "negative_days_delinquent",
+     "description": "currentDelinquencyStatus < 0",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "active_missing_delinquency",
+     "description": "active loan (end > 0) with no currentDelinquencyStatus",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    }
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "prev_period": "2026-08-31",
+   "period": "2026-09-30",
+   "findings": [
+    {
+     "check": "disappeared",
+     "description": "in previous tape, not in this one",
+     "count": 0,
+     "denominator": 79101,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "disappeared_with_balance",
+     "description": "disappeared while previous end balance > 0 (no payoff/charge-off recorded)",
+     "count": 0,
+     "denominator": 79101,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "appeared",
+     "description": "in this tape, not in previous one",
+     "count": 1,
+     "denominator": 79102,
+     "examples": [
+      "KGjvUXE2wYkCjderDl02zg=="
+     ],
+     "severity": "warn"
+    },
+    {
+     "check": "roll_forward",
+     "description": "|this begin - previous end| > 0.01",
+     "count": 0,
+     "denominator": 79101,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "reactivated",
+     "description": "end balance <= 0 last month, > 0 this month",
+     "count": 4,
+     "denominator": 79101,
+     "examples": [
+      "IJFXmc1mqJ8Ix9GKKww1KQ==",
+      "NaP2AZ7dxd+2430nyJMgaA==",
+      "knM+xy16xy2we9Qtz176Bw==",
+      "liCy7FP0HnPeGBvi+5KM1A=="
+     ],
+     "severity": "warn"
+    },
+    {
+     "check": "zb_code_reported_next_month",
+     "description": "zero balance with no code last month; code appears this month",
+     "count": 4,
+     "denominator": 79101,
+     "examples": [
+      "47HRTVoxp+ctotBOebGzTg==",
+      "L9T3JvmJAhP9cqz7hj6dtQ==",
+      "MhBFCrE1em5dG1fWR5twow==",
+      "nmIXthQgbms48XSslJHgjA=="
+     ],
+     "severity": "info"
+    },
+    {
+     "check": "newly_zero_balance",
+     "description": "end balance > 0 last month, 0 this month",
+     "count": 1863,
+     "denominator": 79101,
+     "examples": [
+      "++CTV3SjUpsO2okHdYgb3A==",
+      "+0SUjpgSMgV7pcKLkLnCAQ==",
+      "+1HW1dW4XTaNb1LA3CTjNg==",
+      "+3fq7uxe+M2RNUUcPN7J9A==",
+      "+7Pqtt9XRFsnP8BFand3Gg=="
+     ],
+     "severity": "info"
+    }
+   ]
+  },
+  {
+   "prev_period": "2026-09-30",
+   "period": "2026-10-31",
+   "findings": [
+    {
+     "check": "disappeared",
+     "description": "in previous tape, not in this one",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "disappeared_with_balance",
+     "description": "disappeared while previous end balance > 0 (no payoff/charge-off recorded)",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "appeared",
+     "description": "in this tape, not in previous one",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "roll_forward",
+     "description": "|this begin - previous end| > 0.01",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "reactivated",
+     "description": "end balance <= 0 last month, > 0 this month",
+     "count": 0,
+     "denominator": 79102,
+     "examples": [],
+     "severity": "info"
+    },
+    {
+     "check": "zb_code_reported_next_month",
+     "description": "zero balance with no code last month; code appears this month",
+     "count": 5,
+     "denominator": 79102,
+     "examples": [
+      "Eh5wZ2OJGeLr9f4tB0JdEA==",
+      "JAsFKwp5ebggzpW7NY+q4Q==",
+      "MbcNXwMuEZTm3Ko/n9nGmw==",
+      "WmjjP7PMNJ7rffneGyyNHQ==",
+      "cO/r8BdJcz5afB5fcLuF/A=="
+     ],
+     "severity": "info"
+    },
+    {
+     "check": "newly_zero_balance",
+     "description": "end balance > 0 last month, 0 this month",
+     "count": 1714,
+     "denominator": 79102,
+     "examples": [
+      "+1hQM2hBu8HlbYaI8iaWrw==",
+      "+6SsqG1oFOPtZKy5tr4ljw==",
+      "+9kJN8vkmss7e4x0gv9BrQ==",
+      "+B2+o9ssze0iBtelQteiQA==",
+      "+BkisB+0Vg5grvNI9r4qGg=="
+     ],
+     "severity": "info"
+    }
+   ]
+  }
+ ],
+ "parse_issues": {
+  "2025-03-31": 0,
+  "2026-08-31": 0,
+  "2026-09-30": 0,
+  "2026-10-31": 0
+ },
+ "unknown_elements": {}
+}
