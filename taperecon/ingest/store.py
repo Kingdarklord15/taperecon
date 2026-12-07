@@ -126,3 +126,11 @@ def load_postgres(table: pa.Table, database_url: str, deal_slug: str) -> int:
 
 def _pg_value(v: Any) -> Any:
     return v
+
+
+def load_processed_tapes(processed_dir: Path, deal_slug: str) -> dict[date, Any]:
+    """All cracked periods for a deal as pandas DataFrames (numpy dtypes), oldest first."""
+    out: dict[date, Any] = {}
+    for p in sorted((processed_dir / deal_slug / "tape").glob("*.parquet")):
+        out[date.fromisoformat(p.stem)] = read_parquet(p).to_pandas()
+    return out

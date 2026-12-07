@@ -36,3 +36,10 @@ record (charged off 05/2025, `zeroBalanceCode` 4), originated 11/2020, with
 `repossessedProceedsAmount` $2,200.00 in September. Why was it absent in August? Possibly records
 are only reported when there is activity, but every other zero-balance loan is reported every month.
 Unknown.
+
+## OQ-5 - Is `repossessedProceedsAmount` per period or cumulative?
+Summed over all records it is $4.70M / $5.13M / $5.57M for Aug / Sep / Oct 2026 - larger than the
+month's charge-offs ($1.63M-$1.67M) and growing every month. Item 3(k)(1) says "total amount of
+proceeds received on disposition"; it may be lifetime-to-date per loan rather than this period's.
+Check in M3 against the certificate's Liquidation Proceeds lines (17b + 18b) and by tracking single
+loans across months.

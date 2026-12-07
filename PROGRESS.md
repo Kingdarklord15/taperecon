@@ -35,9 +35,20 @@
   - Credit balances exist.
   - 1 loan appeared in September.
 - **Tests:** 59 passed locally (including the Postgres test). CI now has a Postgres service and runs `alembic upgrade`.
-- **Commit:** see `git log` (`feat: M1 ...`).
+- **Commit:** `204b963` (CI run 47789002199 green).
 - **Decisions:**
   - ADR 0004: canonical schema = SEC names, `decimal128`.
   - ADR 0005: hard schema vs soft DQ findings; balance identity chosen empirically.
 - **New open questions:** OQ-3 (reinstated charge-offs in the servicer's loss figures) and OQ-4 (the loan that appeared).
 - **For you:** exercises `parse_value` and `roll_forward_breaks`.
+
+## M2 — Pool Analytics ✅ (2026-12-07)
+- **Done:** 20 exact metric functions (~40 metric values per period) and `scripts/compute_metrics.py`. The report is `docs/reports/metrics_carmax-2025-2.md`.
+- **Tests:** 88 passed. Analytics coverage is 99%, against hand-computed values.
+- **First comparison with the certificate (October):**
+  - Exact: active count, two delinquency buckets, WAC.
+  - Close: the 31–60 bucket.
+  - Unexplained: pool balance (about $834), WA terms (+0.47 months), charge-offs and extensions. All of this goes to M3.
+- **Decisions:** documented in `docs/notes/M2.md`: end-balance weighting, both pool-balance conventions, a per-loan prepayment proxy.
+- **New open question:** OQ-5 (is `repossessedProceedsAmount` cumulative?).
+- **For you:** exercises `weighted_average` and `delinquency_buckets`.

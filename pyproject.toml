@@ -43,7 +43,7 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 # Line length is enforced by `ruff format`; long string literals (report rows) are allowed.
-ignore = ["E501"]
+ignore = ["E501", "RUF001", "RUF002", "RUF003"]  # Unicode math (Σ, ×, −) in docs is intentional
 
 [tool.mypy]
 python_version = "3.12"
