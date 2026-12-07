@@ -140,3 +140,29 @@
   - Development seeds (0–9) scored 96.0%. The held-out split is what gets reported.
 - **Tests:** 137 passed.
 - **For you:** run `scripts/eval_mapping.py --mapper llm` with a key. Exercises: `parse_currency` and `name_similarity`.
+
+## M7 — RL environment + eval harness + leaderboard ✅ (2026-12-07)
+- **Done:**
+  - `env/corrupt.py`: 6 labelled error types, plus report-figure corruption.
+  - `env/environment.py`: `reset`/`step` API, 4 tasks, read-only tools, and rewards with efficiency and hallucination penalties.
+  - `env/verifiers.py`: pure scoring functions.
+  - `env/agents.py`: baseline agents and ablations, plus LLM agents for mapping and rules.
+  - `scripts/run_eval.py` → `results/leaderboard.md` (reproducible: a re-run gives identical output).
+  - `docs/environment.md`.
+- **Leaderboard** (20 seeds):
+
+  | Task | Agent | Score |
+  |---|---|---|
+  | Error detection | DQ checks | **0.934** |
+  | Error detection | DQ checks, no previous month | 0.800 |
+  | Column mapping | Combined | **0.914** |
+  | Column mapping | Fingerprint only | 0.791 |
+  | Column mapping | Name only | 0.461 |
+  | Rule extraction | Pattern, BM25@12 | **0.700** |
+  | Rule extraction | Pattern, hybrid@8 / dense@8 | 0.632 |
+  | Root cause | Subset-sum search | **1.000** |
+  | Root cause | Greedy | 0.000 |
+
+  Every error-detection miss is a status flip (12 of 20), and all 3 false positives are real cures.
+- **Gap vs the brief:** the brief asks for "at least 2 models". With no API key in the build, the leaderboard compares baselines and ablations only. `--llm provider:model` adds model rows (see TODO §3).
+- **Tests:** 145 passed.
