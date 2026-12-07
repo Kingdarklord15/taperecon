@@ -1,9 +1,11 @@
 # Things only Keshav can do
 
 ## 1. Link GitHub so Claude can push (blocking for the push only)
-`add_repo` for `Kingdarklord15/taperecon` failed with *"link your GitHub account to let Claude
-access repositories."* Connect GitHub in claude.ai (Settings → Connectors → GitHub) and grant
-access to the repo. Until then all work is committed locally in the session workspace and will
+The repo is attached to the session, but `git push` returns 403: *"Claude doesn't have GitHub
+access to Kingdarklord15/taperecon."* Fix (either):
+- install the Claude GitHub App on the repo: https://github.com/apps/claude/installations/select_target
+- or re-link GitHub: https://claude.ai/customize/connectors?auth_start=github&auth_start_force=1
+ Until then all work is committed locally in the session workspace and will
 be pushed with full history once access works.
 
 Fallback if linking isn't possible: Claude sends a `git bundle`; you run
