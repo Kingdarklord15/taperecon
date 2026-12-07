@@ -1,0 +1,32 @@
+{
+ "servicer": "CarMax Business Services, LLC - Monthly Servicer's Certificate (10-D EX-99.1)",
+ "note": "Curated by reading the October 2026 certificate. label_contains is checked against the parsed label of every report, so a layout change fails loudly instead of mislabeling.",
+ "labels": [
+  {"line_id": "1",   "value_index": 0, "metric": "pool_balance_begin",        "scale": "1",    "label_contains": "Pool Balance on the close of the last day of the preceding Collection Period"},
+  {"line_id": "5",   "value_index": 0, "metric": "pool_balance_end",          "scale": "1",    "label_contains": "Pool Balance on the close of the last day of the related Collection Period"},
+  {"line_id": "6",   "value_index": 0, "metric": "loan_count_active_end",     "scale": "1",    "label_contains": "Total number of Receivables outstanding"},
+  {"line_id": "12",  "value_index": 0, "metric": "wac",                       "scale": "0.01", "label_contains": "Weighted Average Coupon"},
+  {"line_id": "13",  "value_index": 0, "metric": "wa_original_term",          "scale": "1",    "label_contains": "Weighted Average Original Term"},
+  {"line_id": "14",  "value_index": 0, "metric": "wa_remaining_term",         "scale": "1",    "label_contains": "Weighted Average Remaining Term"},
+  {"line_id": "18a", "value_index": 0, "metric": "principal_collected",       "scale": "1",    "label_contains": "Collections allocable to Principal"},
+  {"line_id": "17a", "value_index": 0, "metric": "interest_collected",        "scale": "1",    "label_contains": "Collections allocable to Finance Charge"},
+  {"line_id": "74a", "value_index": 0, "metric": "dpd_31_60_count",           "scale": "1",    "label_contains": "31 to 60 days past due"},
+  {"line_id": "74a", "value_index": 1, "metric": "dpd_31_60_balance",         "scale": "1",    "label_contains": "31 to 60 days past due"},
+  {"line_id": "74b", "value_index": 0, "metric": "dpd_61_90_count",           "scale": "1",    "label_contains": "61 to 90 days past due"},
+  {"line_id": "74b", "value_index": 1, "metric": "dpd_61_90_balance",         "scale": "1",    "label_contains": "61 to 90 days past due"},
+  {"line_id": "74c", "value_index": 0, "metric": "dpd_91_120_count",          "scale": "1",    "label_contains": "91 to 120 days past due"},
+  {"line_id": "74c", "value_index": 1, "metric": "dpd_91_120_balance",        "scale": "1",    "label_contains": "91 to 120 days past due"},
+  {"line_id": "74d", "value_index": 0, "metric": "dpd_121_plus_count",        "scale": "1",    "label_contains": "121 or more days past due"},
+  {"line_id": "74d", "value_index": 1, "metric": "dpd_121_plus_balance",      "scale": "1",    "label_contains": "121 or more days past due"},
+  {"line_id": "74e", "value_index": 0, "metric": "dpd_total_count",           "scale": "1",    "label_contains": "Total Past Due"},
+  {"line_id": "74e", "value_index": 1, "metric": "dpd_total_balance",         "scale": "1",    "label_contains": "Total Past Due"},
+  {"line_id": "74f", "value_index": 0, "metric": "dpd_total_pct_of_pool_end", "scale": "0.01", "label_contains": "Delinquent Loans as a percentage of end of period Pool Balance"},
+  {"line_id": "76",  "value_index": 0, "metric": "charged_off_count",         "scale": "1",    "label_contains": "Defaulted Receivables (charge-offs)"},
+  {"line_id": "76",  "value_index": 1, "metric": "charged_off_principal",     "scale": "1",    "label_contains": "Defaulted Receivables (charge-offs)"},
+  {"line_id": "77",  "value_index": 0, "metric": "recoveries_count",          "scale": "1",    "label_contains": "Recoveries"},
+  {"line_id": "77",  "value_index": 1, "metric": "recoveries",                "scale": "1",    "label_contains": "Recoveries"},
+  {"line_id": "78",  "value_index": 0, "metric": "net_losses",                "scale": "1",    "label_contains": "Net Losses"},
+  {"line_id": "79",  "value_index": 0, "metric": "net_loss_ratio_begin",      "scale": "0.01", "label_contains": "Ratio of Net Losses to Beginning of Period Pool Balance"},
+  {"line_id": "85",  "value_index": 0, "metric": "extended_balance",          "scale": "1",    "label_contains": "Principal Balance of Receivables extended"}
+ ]
+}

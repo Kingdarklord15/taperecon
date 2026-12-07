@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     sec_max_rps: float = Field(default=2.0, gt=0, le=10)
     data_dir: Path = Path("data")
     database_url: str = "postgresql+psycopg://taperecon:taperecon@localhost:5432/taperecon"
+    anthropic_api_key: str = ""
+    openai_api_key: str = ""
 
     @field_validator("sec_user_agent")
     @classmethod

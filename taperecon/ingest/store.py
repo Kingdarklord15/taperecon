@@ -50,6 +50,44 @@ def find_tapes(data_dir: Path, deal_slug: str, cik: str, use_sample: bool) -> li
     return sorted(out, key=lambda t: t.period)
 
 
+@dataclass(frozen=True)
+class DealDocument:
+    period: date
+    doc_type: str
+    path: Path
+    source: str
+
+
+def find_documents(
+    data_dir: Path, deal_slug: str, cik: str, use_sample: bool, doc_prefix: str
+) -> list[DealDocument]:
+    """Documents of a type (prefix match on the EDGAR exhibit type, e.g. 'EX-99', '424B') for a
+    deal, oldest period first. Prospectus-type documents have period ``date.min``."""
+    out: list[DealDocument] = []
+    if use_sample:
+        root = data_dir / "sample" / deal_slug
+        meta = json.loads((root / "SAMPLE.json").read_text())
+        tapes = {t.path.parent.name: t.period for t in find_tapes(data_dir, deal_slug, cik, True)}
+        for folder, info in meta["periods"].items():
+            for dtype, f in info.get("files", {}).items():
+                if dtype.startswith(doc_prefix):
+                    period = tapes.get(folder, date.min)
+                    out.append(
+                        DealDocument(period, dtype, root / folder / f["file"], f["source_url"])
+                    )
+    else:
+        for line in (data_dir / "raw" / "manifest.jsonl").read_text().splitlines():
+            e = json.loads(line)
+            if e["path"].startswith(cik + "/") and str(e.get("doc_type") or "").startswith(
+                doc_prefix
+            ):
+                period = date.fromisoformat(e["report_date"]) if e.get("report_date") else date.min
+                out.append(
+                    DealDocument(period, e["doc_type"], data_dir / "raw" / e["path"], e["url"])
+                )
+    return sorted(out, key=lambda d: d.period)
+
+
 def _period_end_from_xml(path: Path) -> date:
     import re
 

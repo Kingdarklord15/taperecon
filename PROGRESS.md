@@ -52,3 +52,27 @@
 - **Decisions:** documented in `docs/notes/M2.md`: end-balance weighting, both pool-balance conventions, a per-loan prepayment proxy.
 - **New open question:** OQ-5 (is `repossessedProceedsAmount` cumulative?).
 - **For you:** exercises `weighted_average` and `delinquency_buckets`.
+
+## M3 — Servicer report extraction + first reconciliation ✅ (2026-12-07)
+- **Done:**
+  - Deterministic certificate parser: 204 numbered lines, each cited by table, row and line.
+  - Curated CarMax label map, validated against the document's label text.
+  - LLM labeler using the same validator: Fake-tested, including a hallucination retry.
+  - LLM client layer: Anthropic/OpenAI over `httpx`, FakeLLM, disk cache, retry on validation failure.
+  - Reconciler with precision-aware tolerances, plus a servicer self-consistency check.
+- **Real results** (`docs/reports/recon_carmax-2025-2.md`, 26 figures per month):
+  - Matches: 6 (Aug), 8 (Sep) and 9 (Oct).
+  - Always exact: active loan count, WAC (to the reported precision), and the 91–120 and 121+ delinquency buckets.
+  - The servicer's begin balance equals its previous end balance in both transitions.
+  - Breaks (honestly listed):
+    - pool balance: $645–$1,230 (minor);
+    - weighted-average terms: +0.47 months;
+    - 31–60 bucket: off by 1–2 loans;
+    - interest collected: about −1%;
+    - charge-offs: tape higher by 27–57%;
+    - extensions: +3–4%.
+- **Tests:** 100 passed.
+- **Decisions:** ADR 0006 (LLM layer; no API key during the build, so deterministic paths come first and no invented LLM numbers).
+- **For you:**
+  - Add an API key to run the LLM labeler (`docs/TODO_FOR_KESHAV.md` §3).
+  - Exercise: `reporting_precision`.

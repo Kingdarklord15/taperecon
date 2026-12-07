@@ -26,3 +26,6 @@ dist/
 # Frontend
 frontend/node_modules/
 frontend/.next/
+
+# LLM response cache (may be committed selectively for reproducible evals)
+data/llm_cache/

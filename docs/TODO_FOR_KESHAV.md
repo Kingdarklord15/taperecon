@@ -17,3 +17,15 @@ git push -u origin main
 
 ## 2. Your `.env`
 `cp .env.example .env` and set `SEC_USER_AGENT="Keshav keshav_dv@mt.iitr.ac.in"`.
+
+## 3. LLM API key (unlocks the LLM paths; everything else runs without it)
+No key was available while building. Add one or both to `.env`:
+```
+ANTHROPIC_API_KEY=...
+OPENAI_API_KEY=...
+```
+Then, e.g. (responses are cached in `data/llm_cache/`, so each call is paid once):
+```bash
+uv run python scripts/reconcile.py --deal carmax-2025-2 --labeler llm --provider anthropic --model <model-id>
+```
+Pick model ids from your provider's current model list - none are hard-coded.
