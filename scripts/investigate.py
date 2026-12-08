@@ -33,6 +33,13 @@ def main() -> int:
     p.add_argument("--agent", choices=["playbook", "llm"], default="playbook")
     p.add_argument("--provider", default="anthropic")
     p.add_argument("--model", default="")
+    p.add_argument("--max-steps", type=int, default=6, help="LLM agent: model calls per break")
+    p.add_argument("--only", default="", help="comma-separated metrics to investigate")
+    p.add_argument(
+        "--unscoped", action="store_true", help="LLM agent: offer every check (ablation)"
+    )
+    p.add_argument("--max-conclusions", type=int, default=2, help="LLM agent: proposals per break")
+    p.add_argument("--tag", default="", help="suffix for the output files, e.g. 'unscoped'")
     a = p.parse_args()
     s = Settings()
     deal = get_deal(a.deal)
@@ -48,7 +55,10 @@ def main() -> int:
         from taperecon.llm.client import make_client
 
         agent: PlaybookInvestigator | LLMInvestigator = LLMInvestigator(
-            make_client(a.provider, a.model)
+            make_client(a.provider, a.model),
+            max_steps=a.max_steps,
+            scoped=not a.unscoped,
+            max_conclusions=a.max_conclusions,
         )
     else:
         agent = PlaybookInvestigator()
@@ -62,7 +72,10 @@ def main() -> int:
     ]
     detail: list[str] = []
     invs_json = []
+    only = set(filter(None, a.only.split(",")))
     for metric, br in group_breaks(rows).items():
+        if only and metric not in only:
+            continue
         tools = InvestigationTools(tapes, rows, {}, rs, audit, run_id, max_calls=12)
         inv = agent.investigate(metric, br, tools)
         invs_json.append(inv.model_dump(mode="json"))
@@ -92,10 +105,12 @@ def main() -> int:
         "",
         *detail,
     ]
-    (s.processed_dir / deal.slug / "investigations.json").write_text(
+    # The playbook writes the canonical file; an LLM run writes beside it so both can be compared.
+    suffix = ("" if a.agent == "playbook" else "_llm") + (f"_{a.tag}" if a.tag else "")
+    (s.processed_dir / deal.slug / f"investigations{suffix}.json").write_text(
         json.dumps(invs_json, indent=1)
     )
-    out = ROOT / "docs" / "reports" / f"investigations_{deal.slug}.md"
+    out = ROOT / "docs" / "reports" / f"investigations_{deal.slug}{suffix}.md"
     out.write_text("\n".join(md) + "\n")
     print("\n".join(md[:30]))
     return 0

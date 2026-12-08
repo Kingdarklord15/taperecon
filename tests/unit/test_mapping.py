@@ -152,3 +152,20 @@ def test_llm_mapper_must_cover_every_column(clean: tuple[pd.DataFrame, pd.DataFr
     assert usage.attempts == 2 and mapping_accuracy(maps, m.truth)["accuracy"] == 1.0
     with pytest.raises(LLMValidationError):
         llm_map(FakeLLM({"map_columns.v1": [missing_one] * 3}), m.df, profiles)
+
+
+def test_grammar_friendly_inlines_refs_and_drops_length_limits() -> None:
+    from pydantic import BaseModel, Field
+
+    from taperecon.llm.client import grammar_friendly
+
+    class Inner(BaseModel):
+        x: int
+
+    class Outer(BaseModel):
+        note: str = Field(max_length=500)
+        inner: Inner | None = None
+
+    g = grammar_friendly(Outer.model_json_schema())
+    assert "$defs" not in g and "$ref" not in str(g) and "maxLength" not in str(g)
+    assert g["properties"]["inner"]["anyOf"][0]["properties"]["x"]["type"] == "integer"

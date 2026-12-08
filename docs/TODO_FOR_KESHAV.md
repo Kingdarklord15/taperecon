@@ -30,6 +30,16 @@ uv run python scripts/reconcile.py --deal carmax-2025-2 --labeler llm --provider
 ```
 Pick model ids from your provider's current model list - none are hard-coded.
 
+**Free alternative (no key): a local open-weights model with Ollama.** Install Ollama from
+ollama.com, then in PowerShell:
+```powershell
+ollama pull qwen2.5:3b          # ~2 GB; qwen2.5:7b is better if you have 16 GB RAM
+uv run python scripts/investigate.py --deal carmax-2025-2 --agent llm --provider local --model qwen2.5:3b --max-steps 4
+uv run python scripts/build_demo_bundle.py
+```
+`LOCAL_LLM_URL` defaults to Ollama's `http://localhost:11434`. The results appear on the
+Agent traces page next to the playbook. (The build itself used llama.cpp's server; see ADR 0011.)
+
 ## 4. Verify the rule gold set (M4)
 `docs/gold/rules_carmax-2025-2.json` was drafted by Claude. Every quote is machine-checked to exist on
 the cited page, but you must check each field/operator/threshold against the prospectus (pages 55-56,

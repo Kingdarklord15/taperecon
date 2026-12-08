@@ -17,7 +17,13 @@ from taperecon.agents.graph import Pipeline, new_run
 from taperecon.audit.log import JsonlAuditLog, verify_chain
 from taperecon.config import Settings
 from taperecon.llm.client import FakeLLM
-from taperecon.recon.investigator import Check, LLMInvestigator, PlaybookInvestigator, run_check
+from taperecon.recon.investigator import (
+    Check,
+    LLMInvestigator,
+    PlaybookInvestigator,
+    run_check,
+    ungrounded_numbers,
+)
 from taperecon.recon.reconcile import Evidence, ReconRow
 from taperecon.recon.tools import InvestigationTools, LoanQuery, ToolBudgetExceeded
 from taperecon.rules.dsl import RuleSet
@@ -178,27 +184,83 @@ def test_llm_investigator_tool_loop_and_verification() -> None:
     steps = [
         {
             "thought": "look at variant",
-            "tool": "compute_variant",
-            "args": {"period": "2026-10-31", "variant": "wa_original_term_payments"},
+            "action": {
+                "type": "call_tool",
+                "tool": "compute_variant",
+                "args": {"period": "2026-10-31", "variant": "wa_original_term_payments"},
+            },
         },
         {
             "thought": "bad",
-            "tool": None,
-            "hypothesis": "x",
-            "check": {"kind": "variant_matches_reported", "variant": "not_a_variant"},
+            "action": {
+                "type": "conclude",
+                "hypothesis": "x",
+                "check": {"kind": "variant_matches_reported", "variant": "not_a_variant"},
+            },
         },  # invalid -> retried
         {
             "thought": "conclude",
-            "hypothesis": "Payments convention.",
-            "check": {"kind": "variant_matches_reported", "variant": "wa_original_term_payments"},
+            "action": {
+                "type": "conclude",
+                "hypothesis": "Payments convention.",
+                "check": {
+                    "kind": "variant_matches_reported",
+                    "variant": "wa_original_term_payments",
+                },
+            },
         },
     ]
-    fake = FakeLLM({"investigate_break.v1": steps})
+    fake = FakeLLM({"investigate_break.v3": steps})
     inv = LLMInvestigator(fake, max_steps=4).investigate(
         "wa_original_term", [_row("wa_original_term", "69.0", "68.25", p)], tools
     )
     assert inv.hypotheses[0].verified and inv.hypotheses[0].proposed_by == "llm:fake"
     assert inv.tool_calls == 2  # one exploratory call + the verification check
+    # trace: agent tool call -> tool observation -> agent conclusion -> verifier check (passed)
+    assert [(t.actor, t.kind) for t in inv.trace] == [
+        ("agent", "tool_call"),
+        ("tool", "observation"),
+        ("agent", "conclude"),
+        ("verifier", "check"),
+    ]
+    assert inv.trace[-1].passed is True and inv.trace[0].attempts == 1
+    assert inv.trace[2].attempts == 2  # the invalid step was retried once
+
+
+def test_llm_hypothesis_citing_unseen_numbers_is_rejected() -> None:
+    p = date(2026, 10, 31)
+    tools = InvestigationTools({p: _tape(["100", "300"], [60, 72], [1, 2])}, [], {}, RuleSet())
+    step = {
+        "thought": "conclude",
+        "action": {
+            "type": "conclude",
+            "hypothesis": "Payments convention; 4,812 loans are affected.",  # 4812 never observed
+            "check": {"kind": "variant_matches_reported", "variant": "wa_original_term_payments"},
+        },
+    }
+    inv = LLMInvestigator(FakeLLM({"investigate_break.v3": [step]}), max_conclusions=1).investigate(
+        "wa_original_term", [_row("wa_original_term", "69.0", "68.25", p)], tools
+    )
+    h = inv.hypotheses[0]
+    assert h.results[0].passed and not h.verified and h.ungrounded_numbers == ["4,812"]
+    assert inv.trace[-1].kind == "guardrail" and inv.conclusion.startswith("UNEXPLAINED")
+
+
+def test_llm_investigator_stops_cleanly_when_output_never_validates() -> None:
+    p = date(2026, 10, 31)
+    tools = InvestigationTools({p: _tape(["100", "300"], [60, 72], [1, 2])}, [], {}, RuleSet())
+    junk = [{"thought": "?"}] * 3  # no action, three times -> gives up after 2 retries
+    inv = LLMInvestigator(FakeLLM({"investigate_break.v3": junk})).investigate(
+        "wa_original_term", [_row("wa_original_term", "69.0", "68.25", p)], tools
+    )
+    assert inv.hypotheses == [] and inv.conclusion.startswith("UNEXPLAINED")
+    assert inv.trace[-1].kind == "guardrail" and inv.trace[-1].attempts == 3
+
+
+def test_ungrounded_numbers_ignores_small_integers_and_formatting() -> None:
+    assert ungrounded_numbers("term - grace + 1 per Item 3(c)", "") == []
+    assert ungrounded_numbers("off by $1,381.14", '{"diff": "1381.1400"}') == []
+    assert ungrounded_numbers("off by 1381.15", '{"diff": "1381.14"}') == ["1381.15"]
 
 
 def test_run_check_partial_explanation() -> None:
@@ -218,3 +280,46 @@ def test_run_check_partial_explanation() -> None:
         tools,
     )
     assert res[0].residual == D("10") and res[0].passed and res[0].explained_fraction == D("0.9677")
+
+
+def test_llm_investigator_scoping_and_verifier_feedback() -> None:
+    p = date(2026, 10, 31)
+    df = pd.DataFrame(
+        {
+            "assetNumber": ["a", "b"],
+            "chargedoffPrincipalAmount": [D("1000"), None],
+            "otherPrincipalAdjustmentAmount": [D("0"), D("-300")],
+        }
+    )
+    tools = InvestigationTools({p: df}, [], {}, RuleSet())
+    row = _row("charged_off_principal", "1000", "690", p)  # variant gives 700: explains 96.8%
+
+    def conclude(kind: str, variant: str) -> dict[str, object]:
+        return {
+            "thought": "t",
+            "action": {
+                "type": "conclude",
+                "hypothesis": "Defaults are net of reinstatements.",
+                "check": {"kind": kind, "variant": variant},
+            },
+        }
+
+    steps = [
+        conclude("variant_matches_reported", "wa_original_term_payments"),  # wrong figure -> retry
+        conclude("variant_matches_reported", "charge_offs_net_of_reinstatements"),  # overclaims
+        conclude("variant_reduces_break", "charge_offs_net_of_reinstatements"),  # revised
+    ]
+    fake = FakeLLM({"investigate_break.v3": steps})
+    inv = LLMInvestigator(fake).investigate("charged_off_principal", [row], tools)
+    assert [h.verified for h in inv.hypotheses] == [False, True]
+    assert inv.conclusion.startswith("PARTLY EXPLAINED")
+    assert "REJECTED" in fake.calls[-1][2]  # the verifier's verdict was fed back
+    assert "wa_original_term_payments" not in fake.calls[0][2]  # only this figure's checks offered
+
+
+def test_llm_investigator_skips_breaks_without_checks() -> None:
+    p = date(2026, 10, 31)
+    tools = InvestigationTools({p: _tape(["100"], [60], [1])}, [], {}, RuleSet())
+    fake = FakeLLM({})
+    inv = LLMInvestigator(fake).investigate("recoveries", [_row("recoveries", "1", "2", p)], tools)
+    assert fake.calls == [] and inv.trace[0].kind == "guardrail" and inv.tool_calls == 0

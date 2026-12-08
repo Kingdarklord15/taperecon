@@ -20,6 +20,12 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://taperecon:taperecon@localhost:5432/taperecon"
     anthropic_api_key: str = ""
     openai_api_key: str = ""
+    # Any OpenAI-compatible server running an open-weights model on your own machine:
+    # Ollama (http://localhost:11434) or llama.cpp's server (http://localhost:8080). Free.
+    local_llm_url: str = "http://localhost:11434"
+    # How the server takes a JSON schema: "json_schema" (OpenAI, Ollama) or "json_object"
+    # (llama-cpp-python's server, which reads response_format.schema).
+    local_llm_schema_mode: str = "json_schema"
 
     @field_validator("sec_user_agent")
     @classmethod

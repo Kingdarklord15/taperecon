@@ -142,11 +142,14 @@ class InvestigationTools:
         self.report_lines = report_lines
         self.rules = rules
         self.audit = audit
+        self.tool_log: list[dict[str, Any]] = []
         self.run_id = run_id
         self.max_calls = max_calls
         self.calls = 0
 
     def _log(self, tool: str, args: Any, out: Any) -> None:
+        # In-memory record of every tool call, in order, for the agent trace (see investigator).
+        self.tool_log.append({"tool": tool, "args": args, "result": out})
         if self.audit:
             self.audit.append(
                 self.run_id,

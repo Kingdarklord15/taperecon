@@ -30,3 +30,5 @@ frontend/.next/
 # LLM response cache (may be committed selectively for reproducible evals)
 data/llm_cache/
 data/runs/
+.local/
+results/leaderboard_sample.*

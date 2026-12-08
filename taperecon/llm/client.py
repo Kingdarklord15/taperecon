@@ -126,16 +126,54 @@ class AnthropicClient:
         )
 
 
-class OpenAIClient:
-    """OpenAI Chat Completions with response_format json_schema (strict)."""
+def grammar_friendly(schema: dict[str, Any]) -> dict[str, Any]:
+    """Copy of ``schema`` that simple schema-to-grammar converters accept: every ``$ref`` is
+    inlined from ``$defs`` and length limits are dropped (they unroll into huge grammars).
+    Nothing is lost: the full Pydantic schema still validates the output afterwards."""
+    defs = schema.get("$defs", {})
 
-    def __init__(self, api_key: str, model: str, timeout: float = 120) -> None:
-        if not api_key:
+    def walk(node: Any) -> Any:
+        if isinstance(node, dict):
+            if "$ref" in node:
+                return walk(defs[node["$ref"].split("/")[-1]])
+            return {
+                k: walk(v)
+                for k, v in node.items()
+                if k
+                not in ("$defs", "maxLength", "minLength", "maxItems", "title", "discriminator")
+            }
+        if isinstance(node, list):
+            return [walk(x) for x in node]
+        return node
+
+    out: dict[str, Any] = walk(schema)
+    return out
+
+
+class OpenAIClient:
+    """OpenAI Chat Completions with response_format json_schema.
+
+    Also used for local open-weights models: Ollama and llama.cpp's server expose the same API at
+    ``base_url`` and turn the JSON schema into a decoding grammar, so even a small model can only
+    emit schema-shaped JSON (constrained decoding). No key is needed locally.
+    """
+
+    def __init__(
+        self,
+        api_key: str,
+        model: str,
+        timeout: float = 120,
+        base_url: str = "https://api.openai.com",
+        require_key: bool = True,
+        schema_mode: str = "json_schema",
+    ) -> None:
+        if require_key and not api_key:
             raise ValueError("OPENAI_API_KEY is not set")
         self.model = model
+        self.schema_mode = schema_mode
         self._http = httpx.Client(
-            base_url="https://api.openai.com",
-            headers={"Authorization": f"Bearer {api_key}"},
+            base_url=base_url,
+            headers={"Authorization": f"Bearer {api_key or 'local'}"},
             timeout=timeout,
         )
 
@@ -147,10 +185,11 @@ class OpenAIClient:
             "model": self.model,
             "temperature": 0,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-            "response_format": {
-                "type": "json_schema",
-                "json_schema": {"name": "answer", "schema": schema},
-            },
+            "response_format": (
+                {"type": "json_object", "schema": grammar_friendly(schema)}
+                if self.schema_mode == "json_object"
+                else {"type": "json_schema", "json_schema": {"name": "answer", "schema": schema}}
+            ),
         }
         r = self._http.post("/v1/chat/completions", json=body)
         r.raise_for_status()
@@ -261,7 +300,9 @@ def structured_call[T: BaseModel](
 def make_client(
     provider: str, model: str, cache_dir: Path | None = None, use_cache: bool = True
 ) -> LLMClient:
-    """Build a client from settings. ``provider`` in {'anthropic', 'openai'}."""
+    """Build a client from settings. ``provider`` in {'anthropic', 'openai', 'local'}.
+
+    'local' talks to an OpenAI-compatible server on ``LOCAL_LLM_URL`` (Ollama or llama.cpp)."""
     from taperecon.config import Settings
 
     s = Settings()
@@ -270,6 +311,15 @@ def make_client(
         inner = AnthropicClient(s.anthropic_api_key, model)
     elif provider == "openai":
         inner = OpenAIClient(s.openai_api_key, model)
+    elif provider == "local":
+        inner = OpenAIClient(
+            "",
+            model,
+            timeout=900,
+            base_url=s.local_llm_url,
+            require_key=False,
+            schema_mode=s.local_llm_schema_mode,
+        )
     else:
         raise ValueError(f"unknown provider {provider!r}")
     return CachedLLM(inner, cache_dir or s.data_dir / "llm_cache") if use_cache else inner

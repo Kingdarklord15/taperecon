@@ -15,14 +15,15 @@ Two agents share the checks:
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, JsonValue
 
-from taperecon.llm.client import LLMClient, Prompt, structured_call
+from taperecon.llm.client import LLMClient, LLMValidationError, Prompt, structured_call
 from taperecon.recon.reconcile import ReconRow, reporting_precision
 from taperecon.recon.tools import METRIC_VARIANTS, InvestigationTools, LoanQuery, ToolBudgetExceeded
 
@@ -31,7 +32,9 @@ ZERO = Decimal(0)
 
 class Check(BaseModel):
     kind: Literal["variant_matches_reported", "variant_reduces_break"]
-    variant: str  # key of METRIC_VARIANTS
+    # A key of METRIC_VARIANTS. The enum goes into the JSON schema, so constrained decoding can
+    # only produce a real variant name (the validator in LLMInvestigator checks it again).
+    variant: str = Field(json_schema_extra={"enum": list[JsonValue](sorted(METRIC_VARIANTS))})
 
 
 class CheckResult(BaseModel):
@@ -51,6 +54,28 @@ class Hypothesis(BaseModel):
     verified: bool = False
     results: list[CheckResult] = Field(default_factory=list)
     proposed_by: str = "playbook"
+    # Numbers in the statement that never appeared in anything the agent was shown. A hypothesis
+    # with any is rejected even if its check passes: the explanation must be grounded too.
+    ungrounded_numbers: list[str] = Field(default_factory=list)
+
+
+class TraceStep(BaseModel):
+    """One step of an investigation, for the trace explorer. ``actor`` says who acted: the
+    model (agent), a read-only tool, or the deterministic verifier."""
+
+    n: int
+    actor: Literal["agent", "tool", "verifier"]
+    kind: Literal["tool_call", "observation", "conclude", "check", "guardrail"]
+    thought: str | None = None
+    tool: str | None = None
+    args: dict[str, Any] = Field(default_factory=dict)
+    result: Any = None
+    passed: bool | None = None
+    tokens_in: int = 0
+    tokens_out: int = 0
+    latency_ms: int = 0
+    attempts: int = 0
+    cached: bool = False
 
 
 class Investigation(BaseModel):
@@ -59,6 +84,56 @@ class Investigation(BaseModel):
     hypotheses: list[Hypothesis]
     tool_calls: int
     conclusion: str
+    agent: str = "playbook"
+    trace: list[TraceStep] = Field(default_factory=list)
+    tokens_in: int = 0
+    tokens_out: int = 0
+    latency_s: float = 0.0
+
+
+_NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def _norm(n: str) -> str:
+    n = n.replace(",", "")
+    return n.rstrip("0").rstrip(".") if "." in n else n
+
+
+def ungrounded_numbers(statement: str, evidence: str) -> list[str]:
+    """Numbers in ``statement`` that don't occur in ``evidence`` (everything the agent was shown).
+
+    Only numbers with a decimal point or at least three digits are checked: small integers such
+    as the "1" in "term - grace + 1" or "3" in "Item 3(c)" are part of definitions, not claims.
+    """
+    seen = {_norm(m) for m in _NUM.findall(evidence)}
+    out = []
+    for m in _NUM.findall(statement):
+        k = _norm(m)
+        if ("." in m or len(k) >= 3) and k not in seen:
+            out.append(m)
+    return out
+
+
+def _summarize(result: Any, max_rows: int = 5) -> Any:
+    """Keep traces small: truncate row lists returned by query tools."""
+    if isinstance(result, dict) and isinstance(result.get("rows"), list):
+        rows = result["rows"]
+        return {**result, "rows": rows[:max_rows], "rows_omitted": max(0, len(rows) - max_rows)}
+    return result
+
+
+def _tool_steps(tools: InvestigationTools, start: int, n0: int, actor: str) -> list[TraceStep]:
+    return [
+        TraceStep(
+            n=n0 + i,
+            actor=actor,  # type: ignore[arg-type]
+            kind="observation" if actor == "tool" else "check",
+            tool=e["tool"],
+            args=e["args"],
+            result=_summarize(e["result"]),
+        )
+        for i, e in enumerate(tools.tool_log[start:])
+    ]
 
 
 def run_check(
@@ -163,17 +238,31 @@ class PlaybookInvestigator:
         self, metric: str, rows: Sequence[ReconRow], tools: InvestigationTools
     ) -> Investigation:
         hyps = []
+        trace: list[TraceStep] = []
         for statement, check in PLAYBOOK.get(metric, []):
+            trace.append(
+                TraceStep(
+                    n=len(trace) + 1,
+                    actor="agent",
+                    kind="conclude",
+                    thought=statement,
+                    args=check.model_dump(),
+                )
+            )
+            start = len(tools.tool_log)
             try:
                 results = run_check(check, rows, tools)
             except ToolBudgetExceeded:
                 break
+            ok = all(r.passed for r in results)
+            trace += _tool_steps(tools, start, len(trace) + 1, "verifier")
+            trace[-1].passed = ok
             hyps.append(
                 Hypothesis(
                     metric=metric,
                     statement=statement,
                     check=check,
-                    verified=all(r.passed for r in results),
+                    verified=ok,
                     results=results,
                 )
             )
@@ -183,6 +272,7 @@ class PlaybookInvestigator:
             hypotheses=hyps,
             tool_calls=tools.calls,
             conclusion=_conclude(metric, hyps),
+            trace=trace,
         )
 
 
@@ -191,25 +281,73 @@ class PlaybookInvestigator:
 # ------------------------------------------------------------------------------------------
 
 
+ToolName = Literal[
+    "query_loans", "compare_periods", "get_report_cell", "loan_history", "compute_variant"
+]
+
+
+class CallTool(BaseModel):
+    type: Literal["call_tool"]
+    tool: ToolName
+    args: dict[str, Any] = Field(default_factory=dict)
+
+
+class Conclude(BaseModel):
+    type: Literal["conclude"]
+    hypothesis: str = Field(max_length=400)
+    check: Check
+
+
 class AgentStep(BaseModel):
-    """Either call a tool (``tool`` + ``args``) or conclude (``hypothesis`` + ``check``)."""
+    """One agent step: a short thought, then exactly one action - call a tool or conclude.
+
+    The action is a tagged union, so its JSON schema (and the decoding grammar built from it)
+    has no shape that is both or neither. "Exactly one action" is enforced by construction
+    rather than by a validator and a retry (since prompt v2; v1 had four optional fields).
+    """
 
     thought: str = Field(max_length=500)
-    tool: (
-        Literal[
-            "query_loans", "compare_periods", "get_report_cell", "loan_history", "compute_variant"
-        ]
-        | None
-    ) = None
-    args: dict[str, Any] = Field(default_factory=dict)
-    hypothesis: str | None = None
-    check: Check | None = None
+    action: CallTool | Conclude = Field(discriminator="type")
+
+    # Convenience accessors used by the loop.
+    @property
+    def tool(self) -> str | None:
+        return self.action.tool if isinstance(self.action, CallTool) else None
+
+    @property
+    def args(self) -> dict[str, Any]:
+        return self.action.args if isinstance(self.action, CallTool) else {}
+
+    @property
+    def hypothesis(self) -> str | None:
+        return self.action.hypothesis if isinstance(self.action, Conclude) else None
+
+    @property
+    def check(self) -> Check | None:
+        return self.action.check if isinstance(self.action, Conclude) else None
 
 
 class LLMInvestigator:
-    def __init__(self, client: LLMClient, max_steps: int = 6) -> None:
+    """Capped tool-calling loop.
+
+    ``scoped``: offer only the checks defined for the broken figure, reject a check for another
+    figure (retry with the error), and skip a break with no check at all (nothing the agent says
+    could be verified, so no model calls are spent on it).
+    ``max_conclusions``: after a cause fails verification, the verifier's result is fed back and
+    the agent may revise, up to this many proposals in total.
+    """
+
+    def __init__(
+        self,
+        client: LLMClient,
+        max_steps: int = 6,
+        scoped: bool = True,
+        max_conclusions: int = 2,
+    ) -> None:
         self.client = client
         self.max_steps = max_steps
+        self.scoped = scoped
+        self.max_conclusions = max_conclusions
         self.name = f"llm:{client.model}"
 
     def _call_tool(self, step: AgentStep, tools: InvestigationTools) -> Any:
@@ -229,7 +367,7 @@ class LLMInvestigator:
     def investigate(
         self, metric: str, rows: Sequence[ReconRow], tools: InvestigationTools
     ) -> Investigation:
-        prompt = Prompt.load("investigate_break", 1)
+        prompt = Prompt.load("investigate_break", 3)
         brk = [
             {
                 "period": r.period.isoformat(),
@@ -241,29 +379,74 @@ class LLMInvestigator:
             }
             for r in rows
         ]
-        variants = {k: (m, (fn.__doc__ or "").strip()) for k, (m, fn) in METRIC_VARIANTS.items()}
+        variants = {
+            k: (m, (fn.__doc__ or "").strip())
+            for k, (m, fn) in METRIC_VARIANTS.items()
+            if m == metric or not self.scoped
+        }
         history: list[dict[str, Any]] = []
         hyps: list[Hypothesis] = []
+        trace: list[TraceStep] = []
+        tin = tout = 0
+        secs = 0.0
+        periods = [r.period for r in rows]
+        if not variants:
+            trace.append(
+                TraceStep(
+                    n=1,
+                    actor="verifier",
+                    kind="guardrail",
+                    thought="Skipped: no check is defined for this figure, so no cause the agent proposed could be verified. No model calls spent.",
+                )
+            )
+            return Investigation(
+                metric=metric,
+                periods=periods,
+                hypotheses=[],
+                tool_calls=0,
+                conclusion=_conclude(metric, []),
+                agent=self.name,
+                trace=trace,
+            )
 
         def valid(s: AgentStep) -> None:
-            if (s.tool is None) == (s.hypothesis is None):
-                raise ValueError("give exactly one of: tool, or hypothesis+check")
-            if s.hypothesis is not None and (
-                s.check is None or s.check.variant not in METRIC_VARIANTS
-            ):
-                raise ValueError(f"check.variant must be one of {sorted(METRIC_VARIANTS)}")
+            if s.check is not None and s.check.variant not in variants:
+                raise ValueError(
+                    f"check.variant {s.check.variant!r} does not define {metric}; "
+                    f"choose one of {sorted(variants)}"
+                )
 
         for _ in range(self.max_steps):
-            step, usage = structured_call(
-                self.client,
-                prompt,
-                AgentStep,
-                extra_validator=valid,
-                metric=metric,
-                breaks=json.dumps(brk),
-                variants=json.dumps(variants),
-                history=json.dumps(history)[-6000:],
-            )
+            try:
+                step, usage = structured_call(
+                    self.client,
+                    prompt,
+                    AgentStep,
+                    extra_validator=valid,
+                    metric=metric,
+                    breaks=json.dumps(brk),
+                    variants=json.dumps(variants),
+                    history=json.dumps(history, default=str)[-6000:],
+                )
+            except LLMValidationError as e:
+                # The model never produced a valid step: stop this break, keep the evidence.
+                u = e.usage
+                tin, tout, secs = tin + u.input_tokens, tout + u.output_tokens, secs + u.latency_s
+                trace.append(
+                    TraceStep(
+                        n=len(trace) + 1,
+                        actor="verifier",
+                        kind="guardrail",
+                        thought=f"Stopped: the model's output failed schema validation {u.attempts} times.",
+                        result=e.last_output,
+                        passed=False,
+                        tokens_in=u.input_tokens,
+                        tokens_out=u.output_tokens,
+                        latency_ms=int(u.latency_s * 1000),
+                        attempts=u.attempts,
+                    )
+                )
+                break
             if tools.audit:
                 tools.audit.append(
                     tools.run_id,
@@ -278,25 +461,110 @@ class LLMInvestigator:
                         "tokens": [usage.input_tokens, usage.output_tokens],
                     },
                 )
+            tin, tout, secs = (
+                tin + usage.input_tokens,
+                tout + usage.output_tokens,
+                secs + usage.latency_s,
+            )
+            meta: dict[str, Any] = {
+                "tokens_in": usage.input_tokens,
+                "tokens_out": usage.output_tokens,
+                "latency_ms": int(usage.latency_s * 1000),
+                "attempts": usage.attempts,
+                "cached": usage.cached,
+            }
             if step.hypothesis is not None and step.check is not None:
+                trace.append(
+                    TraceStep(
+                        n=len(trace) + 1,
+                        actor="agent",
+                        kind="conclude",
+                        thought=f"{step.thought} {step.hypothesis}".strip(),
+                        args=step.check.model_dump(),
+                        **meta,
+                    )
+                )
+                start = len(tools.tool_log)
                 results = run_check(step.check, rows, tools)
+                ok = all(r.passed for r in results)
+                trace += _tool_steps(tools, start, len(trace) + 1, "verifier")
+                trace[-1].passed = ok
+                shown = json.dumps(brk) + json.dumps(variants) + json.dumps(history, default=str)
+                bad = ungrounded_numbers(step.hypothesis, shown)
+                if bad:
+                    trace.append(
+                        TraceStep(
+                            n=len(trace) + 1,
+                            actor="verifier",
+                            kind="guardrail",
+                            thought=f"Rejected: the statement cites numbers the agent never observed: {', '.join(bad)}",
+                            passed=False,
+                        )
+                    )
                 hyps.append(
                     Hypothesis(
                         metric=metric,
                         statement=step.hypothesis,
                         check=step.check,
-                        verified=all(r.passed for r in results),
+                        verified=ok and not bad,
                         results=results,
                         proposed_by=self.name,
+                        ungrounded_numbers=bad,
                     )
                 )
-                break
+                if (ok and not bad) or len(hyps) >= self.max_conclusions:
+                    break
+                # Feed the verifier's verdict back so the agent can revise once.
+                history.append(
+                    {
+                        "verifier": "REJECTED",
+                        "check": step.check.model_dump(),
+                        "per_period": [
+                            {
+                                "period": r.period.isoformat(),
+                                "variant_value": str(r.ours_variant),
+                                "reported": str(r.reported),
+                                "share_of_gap_explained": str(r.explained_fraction),
+                                "passed": r.passed,
+                            }
+                            for r in results
+                        ],
+                        "ungrounded_numbers": bad,
+                        "rule": "variant_matches_reported needs the residual within tolerance in every period; variant_reduces_break needs >= 0.9 of the gap explained in every period.",
+                    }
+                )
+                continue
+            trace.append(
+                TraceStep(
+                    n=len(trace) + 1,
+                    actor="agent",
+                    kind="tool_call",
+                    thought=step.thought,
+                    tool=step.tool,
+                    args=step.args,
+                    **meta,
+                )
+            )
+            start = len(tools.tool_log)
             try:
                 obs = self._call_tool(step, tools)
             except ToolBudgetExceeded:
                 break
             except (ValueError, KeyError) as e:
                 obs = {"error": str(e)}
+            if len(tools.tool_log) > start:
+                trace += _tool_steps(tools, start, len(trace) + 1, "tool")
+            else:
+                trace.append(
+                    TraceStep(
+                        n=len(trace) + 1,
+                        actor="tool",
+                        kind="observation",
+                        tool=step.tool,
+                        args=step.args,
+                        result=obs,
+                    )
+                )
             history.append({"tool": step.tool, "args": step.args, "observation": obs})
         return Investigation(
             metric=metric,
@@ -304,6 +572,11 @@ class LLMInvestigator:
             hypotheses=hyps,
             tool_calls=tools.calls,
             conclusion=_conclude(metric, hyps),
+            agent=self.name,
+            trace=trace,
+            tokens_in=tin,
+            tokens_out=tout,
+            latency_s=round(secs, 2),
         )
 
 
