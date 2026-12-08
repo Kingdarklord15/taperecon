@@ -69,6 +69,28 @@ def _wa_remaining_term_begin_weighted(df: pd.DataFrame) -> Decimal:
     )
 
 
+def _wa_remaining_term_payments(df: pd.DataFrame) -> Decimal:
+    """Σ((remainingTermToMaturityNumber - gracePeriodNumber + 1) × end) / Σ end: remaining
+    *scheduled payments*, the same payment-count convention that explains WA original term."""
+    r, g = num(df["remainingTermToMaturityNumber"]), num(df["gracePeriodNumber"])
+    return weighted_average(
+        [None if a is None or b is None else a - b + 1 for a, b in zip(r, g, strict=True)],
+        dec(df[END]),
+    )
+
+
+def _extended_balance_end(df: pd.DataFrame) -> Decimal:
+    """Σ end balance of loans with paymentExtendedNumber > 0 (the metric uses begin balance)."""
+    return sum(
+        (
+            b
+            for e, b in zip(df["paymentExtendedNumber"], dec(df[END]), strict=True)
+            if pd.notna(e) and int(e) > 0
+        ),
+        ZERO,
+    )
+
+
 def _charge_offs_net_of_reinstatements(df: pd.DataFrame) -> Decimal:
     """Σ chargedoffPrincipalAmount + Σ otherPrincipalAdjustmentAmount (CarMax reports
     reinstated principal as a negative adjustment, EX-103 Item 3(f)(15))."""
@@ -93,6 +115,8 @@ METRIC_VARIANTS: dict[str, tuple[str, Callable[[pd.DataFrame], Decimal]]] = {
     "wa_original_term_payments": ("wa_original_term", _wa_original_term_payments),
     "wa_remaining_term_minus_half": ("wa_remaining_term", _wa_remaining_term_minus_half),
     "wa_remaining_term_begin_weighted": ("wa_remaining_term", _wa_remaining_term_begin_weighted),
+    "wa_remaining_term_payments": ("wa_remaining_term", _wa_remaining_term_payments),
+    "extended_balance_end": ("extended_balance", _extended_balance_end),
     "charge_offs_net_of_reinstatements": (
         "charged_off_principal",
         _charge_offs_net_of_reinstatements,

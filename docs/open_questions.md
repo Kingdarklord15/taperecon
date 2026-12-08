@@ -44,3 +44,36 @@ month's charge-offs ($1.63M-$1.67M) and growing every month. Item 3(k)(1) says "
 proceeds received on disposition"; it may be lifetime-to-date per loan rather than this period's.
 Check in M3 against the certificate's Liquidation Proceeds lines (17b + 18b) and by tracking single
 loans across months.
+
+## OQ-6 - Delinquency count/balance gap: which loans, and why? (investigated 2026-12-08, not verified)
+Each month the tape's 31-60 DPD bucket is higher than the certificate's by one or two loans, and an
+exact loan subset explains the balance gap:
+- Aug: `qIgJrKSVuz/XztWP1Z1NEQ==` + `qHUcByolGgzQGTF8S7SueQ==` = $24,519.39
+- Sep: `khVKNR0yDpJTji1MrFPnMw==` + `Csvzt/YClfP9ouIu+NeGtw==` = $50,002.68
+- Oct: `3iADJ2r3c/r2k2LxDshOBQ==` = $24,976.70
+
+Tested and **rejected**: "the servicer ignores loans whose paid-through date is within N days".
+Observed but **not sufficient**: every Aug/Sep gap loan has `paymentExtendedNumber`=2 and
+`modificationTypeCode` [4] in the *next* month's tape (an extension granted after the cut-off, so
+the servicer may have treated it as current). But "late now and extended next month" selects 61
+(Aug) and 54 (Sep) loans, not just the gap loans, so it is not a rule. It is not in the playbook.
+
+## OQ-7 - Principal vs defaults: an ~$8k reclassification each month, and a carried pool-balance gap
+- `principal_collected` (tape − cert 18a) is +$7,556.60 / −$7,308.19 / +$8,171.04 and the charge-off
+  side (tape chargedoff + otherPrincipalAdjustment − cert line 4) is −$8,141.60 / +$7,653.06 /
+  −$8,327.20. They almost cancel, so the servicer books roughly $8k a month in the other bucket.
+  Principal collected on charged-off loans ($145.95 / $38.35 / $2,116.15) does not explain it.
+- Both sides' balance walks are exact (tape: begin − principal − charge-off − adjustment = end;
+  certificate: line 1 − 2 − 3 − 4 = line 5). The small residual (−$585.00 / +$344.87 / −$156.16)
+  accumulates: each month's ending-balance gap is the next month's beginning-balance gap
+  (−$645.21 → −$990.08 → −$833.92). The difference started before August 2026 (the Aug begin gap is
+  −$1,230.21); explaining it needs earlier tapes.
+- Interest: tape interest is $42k–$67k *below* certificate 17a; adding `actualOtherCollectedAmount`
+  overshoots by $11k–$28k. Neither definition matches.
+
+## OQ-8 - Extended-receivables balance: one loan in September
+Using **end** balance of loans with `paymentExtendedNumber` > 0 matches the certificate exactly in
+Aug and Oct ($0.00). In September the tape is $1,381.14 lower. Exactly one tape loan has an end
+balance of $1,381.14: `+rVpaE83IwADHU3DPxNdlA==`, which is already in the extended set
+(`paymentExtendedNumber` 2). So the certificate seems to count it twice, or counts another loan with
+the same balance. Unresolved. The playbook marks the hypothesis as PARTLY EXPLAINED (≥98.8%).

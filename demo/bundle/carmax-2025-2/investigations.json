@@ -197,10 +197,49 @@
      }
     ],
     "proposed_by": "playbook"
+   },
+   {
+    "metric": "wa_remaining_term",
+    "statement": "The certificate counts remaining scheduled payments (remaining term - grace period + 1), the same convention as WA original term.",
+    "check": {
+     "kind": "variant_reduces_break",
+     "variant": "wa_remaining_term_payments"
+    },
+    "verified": true,
+    "results": [
+     {
+      "period": "2026-08-31",
+      "ours_variant": "45.2465624780",
+      "reported": "45.22",
+      "residual": "0.0265624780",
+      "tolerance": "0.005",
+      "explained_fraction": "0.9464",
+      "passed": true
+     },
+     {
+      "period": "2026-09-30",
+      "ours_variant": "44.3777914327",
+      "reported": "44.38",
+      "residual": "-0.0022085673",
+      "tolerance": "0.005",
+      "explained_fraction": "0.9953",
+      "passed": true
+     },
+     {
+      "period": "2026-10-31",
+      "ours_variant": "43.4973894467",
+      "reported": "43.49",
+      "residual": "0.0073894467",
+      "tolerance": "0.005",
+      "explained_fraction": "0.9845",
+      "passed": true
+     }
+    ],
+    "proposed_by": "playbook"
    }
   ],
-  "tool_calls": 6,
-  "conclusion": "UNEXPLAINED: no hypothesis for wa_remaining_term verified (2 tested)."
+  "tool_calls": 9,
+  "conclusion": "PARTLY EXPLAINED (>= 94.6% of the difference in every period): The certificate counts remaining scheduled payments (remaining term - grace period + 1), the same convention as WA original term."
  },
  {
   "metric": "principal_collected",
@@ -449,8 +488,48 @@
    "2026-09-30",
    "2026-10-31"
   ],
-  "hypotheses": [],
-  "tool_calls": 0,
-  "conclusion": "UNEXPLAINED: no hypothesis for extended_balance verified (0 tested)."
+  "hypotheses": [
+   {
+    "metric": "extended_balance",
+    "statement": "The certificate reports the END-of-period balance of extended receivables; our metric uses the beginning balance.",
+    "check": {
+     "kind": "variant_reduces_break",
+     "variant": "extended_balance_end"
+    },
+    "verified": true,
+    "results": [
+     {
+      "period": "2026-08-31",
+      "ours_variant": "3885358.62000000",
+      "reported": "3885358.62",
+      "residual": "0E-8",
+      "tolerance": "0.01",
+      "explained_fraction": "1.0000",
+      "passed": true
+     },
+     {
+      "period": "2026-09-30",
+      "ours_variant": "4123326.92000000",
+      "reported": "4124708.06",
+      "residual": "-1381.14000000",
+      "tolerance": "0.01",
+      "explained_fraction": "0.9876",
+      "passed": true
+     },
+     {
+      "period": "2026-10-31",
+      "ours_variant": "4016207.38000000",
+      "reported": "4016207.38",
+      "residual": "0E-8",
+      "tolerance": "0.01",
+      "explained_fraction": "1.0000",
+      "passed": true
+     }
+    ],
+    "proposed_by": "playbook"
+   }
+  ],
+  "tool_calls": 3,
+  "conclusion": "PARTLY EXPLAINED (>= 98.8% of the difference in every period): The certificate reports the END-of-period balance of extended receivables; our metric uses the beginning balance."
  }
 ]

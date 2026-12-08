@@ -113,6 +113,16 @@ PLAYBOOK: dict[str, list[tuple[str, Check]]] = {
             "The certificate weights remaining term by beginning-of-period balance.",
             Check(kind="variant_matches_reported", variant="wa_remaining_term_begin_weighted"),
         ),
+        (
+            "The certificate counts remaining scheduled payments (remaining term - grace period + 1), the same convention as WA original term.",
+            Check(kind="variant_reduces_break", variant="wa_remaining_term_payments"),
+        ),
+    ],
+    "extended_balance": [
+        (
+            "The certificate reports the END-of-period balance of extended receivables; our metric uses the beginning balance.",
+            Check(kind="variant_reduces_break", variant="extended_balance_end"),
+        )
     ],
     "charged_off_principal": [
         (

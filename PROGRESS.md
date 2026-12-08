@@ -193,3 +193,10 @@
 | M6 | `ad33254` |
 | M7 | `2e2c279` |
 | M8 | `2eef72b` |
+
+## Post-M8: break investigation, round 2 (2026-12-08)
+- **New verified partial explanations (playbook):**
+  - `wa_remaining_term`: counting remaining *scheduled payments* (remaining term − grace + 1, the same convention that explains WA original term) closes ≥94.6% of the gap every month. Residual ≤0.03 months.
+  - `extended_balance`: the certificate uses END balance, not begin. Exact in Aug and Oct; ≥98.8% in Sep (one $1,381.14 loan, OQ-8).
+- **Investigated, not verified (open questions, not in the playbook):** the delinquency gap loans (OQ-6) and the principal ↔ defaults reclassification with its carried pool-balance gap (OQ-7).
+- **Tests:** `tests/unit/test_variants.py` (hand-computed values for the two new variants).
