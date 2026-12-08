@@ -34,7 +34,7 @@ def test_ai_reliability_endpoints() -> None:
     cal = client.get(f"/api/deals/{DEAL}/calibration").json()
     assert cal["calibrated"]["ece"] < cal["ece"]
     abl = client.get(f"/api/deals/{DEAL}/investigator-ablation").json()
-    assert [r["file"] for r in abl][0] == "investigations.json"
+    assert abl[0]["file"] == "investigations.json"
     assert client.get("/api/eval-gate").json()["scores"]
     assert client.get("/api/leaderboard").json()["tasks"]
     assert client.get("/").status_code == 200
