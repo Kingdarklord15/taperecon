@@ -200,3 +200,8 @@
   - `extended_balance`: the certificate uses END balance, not begin. Exact in Aug and Oct; ≥98.8% in Sep (one $1,381.14 loan, OQ-8).
 - **Investigated, not verified (open questions, not in the playbook):** the delinquency gap loans (OQ-6) and the principal ↔ defaults reclassification with its carried pool-balance gap (OQ-7).
 - **Tests:** `tests/unit/test_variants.py` (hand-computed values for the two new variants).
+
+## Post-M8: UI redesign (2026-12-08)
+- Product-grade web app: sidebar workflow, tie-out grid on the overview, consistent page heads, cited source lines that link to the SEC filing, grouped open breaks, and a redesigned run-and-approve form. Responsive down to phone width; keyboard focus is visible.
+- Same API and data. The UI only arranges figures the scripts produced. ADR 0010.
+- README screenshots regenerated.

@@ -1,21 +1,31 @@
-// TapeRecon UI — vanilla JS, no build step. Every number comes from the API (script-generated
-// results in demo/bundle, or a live pipeline run on the committed sample). Text here only
-// labels and explains; it never computes a reported figure.
+// TapeRecon UI. Vanilla JS, no build step. Every number shown comes from the API (script-generated
+// results in demo/bundle, or a live pipeline run on the committed sample). This file only labels,
+// arranges and explains figures; it never computes a reported figure.
 const DEAL = "carmax-2025-2";
 const $main = document.getElementById("main");
 const cache = {};
-const get = (u) => (cache[u] ??= fetch(u).then((r) => { if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); }));
-const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.detail || r.status); return j; });
+const get = (u) => (cache[u] ??= fetch(u).then((r) => { if (!r.ok) throw new Error(`Couldn't load ${u} (HTTP ${r.status}).`); return r.json(); }));
+const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.detail || `HTTP ${r.status}`); return j; });
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const money = (v) => (v === null || v === undefined || v === "") ? "—" : Number(v).toLocaleString("en-US", { style: "currency", currency: "USD" });
-const num = (v, d = 0) => (v === null || v === undefined) ? "—" : Number(v).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
-const pct = (v, d = 2) => (v === null || v === undefined) ? "—" : (Number(v) * 100).toFixed(d) + "%";
-const fmt = (v, unit) => unit === "USD" ? money(v) : unit === "ratio" ? pct(v, 2) : unit === "count" ? num(v) : unit === "months" ? num(v, 2) + " mo" : num(v, 1);
-const pill = (txt, cls) => `<span class="pill ${cls}">${txt}</span>`;
-const table = (head, rows, numCols = []) => `<table><thead><tr>${head.map((h, i) => `<th class="${numCols.includes(i) ? "num" : ""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
-const card = (k, v, d = "") => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
-const explain = (title, html) => `<div class="explain"><b class="t">${title}</b>${html}</div>`;
+const money = (v) => (v === null || v === undefined || v === "") ? "–" : Number(v).toLocaleString("en-US", { style: "currency", currency: "USD" });
+const num = (v, d = 0) => (v === null || v === undefined) ? "–" : Number(v).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (v, d = 2) => (v === null || v === undefined) ? "–" : (Number(v) * 100).toFixed(d) + "%";
+const fmt = (v, unit) => unit === "USD" ? money(v) : unit === "ratio" ? pct(v, 2) : unit === "count" ? num(v) : unit === "months" ? num(v, 2) + " mo" : num(v, 2);
 const monthName = (iso) => new Date(iso + "T00:00:00Z").toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+const monthShort = (iso) => new Date(iso + "T00:00:00Z").toLocaleString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+
+// ---------- building blocks ----------------------------------------------------------------
+const mark = (txt, cls) => `<span class="mark ${cls}">${txt}</span>`;
+const table = (head, rows, numCols = []) => `<div class="tbl"><table><thead><tr>${head.map((h, i) => `<th class="${numCols.includes(i) ? "num" : ""}" scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+const fig = (k, v, d = "") => `<div class="fig"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+const figs = (...f) => `<div class="figs">${f.join("")}</div>`;
+const pageHead = ({ step, title, lede, howto }) => `<div class="head${howto ? "" : " solo"}">
+  <div>${step ? `<p class="step-of">Step ${step} of 7</p>` : ""}<h1>${title}</h1><p class="lede">${lede}</p></div>
+  ${howto ? `<aside class="howto"><h2>How to read this page</h2>${howto}</aside>` : ""}</div>`;
+const sec = (title, note = "") => `<h2 class="sec">${title}</h2>${note ? `<p class="sec-note">${note}</p>` : ""}`;
+// Quotes nested inside a <q> become single quotes, as in “‘Delinquency Trigger’ means 6.54%”.
+const unq = (t) => String(t).trim().replace(/“/g, "‘").replace(/”/g, "’");
+const nameCell = (label, id, sub = "") => `<td><b>${label}</b>${sub ? `<span class="sub">${sub}</span>` : ""}<span class="id">${esc(id)}</span></td>`;
 
 // ---------- plain-language vocabulary -------------------------------------------------------
 const GLOSSARY = {
@@ -108,40 +118,82 @@ const isPctField = (f) => /Percentage|pct|_pct_/.test(f);
 const thr = (r) => Array.isArray(r.threshold) ? r.threshold.join(" or ") : isPctField(r.field) ? pct(r.threshold, 2) : (r.field.includes("Balance") ? money(r.threshold) : r.threshold);
 const ruleSentence = (r) => r.kind === "trigger" ? `Triggered when the ${FIELD[r.field] || r.field} is ${OPS[r.operator]} ${thr(r)}.` : `Each loan's ${FIELD[r.field] || r.field} must be ${OPS[r.operator]} ${thr(r)}${r.as_of === "cutoff" ? " (checked on the cutoff date)" : ""}.`;
 
-const verdictOf = (c) => c.startsWith("EXPLAINED") ? ["Explained", "ok"] : c.startsWith("PARTLY") ? ["Mostly explained", "warn"] : ["Not yet explained", "info"];
+// A break's investigation outcome, in reviewer language, with its colour class.
+const verdictOf = (c) => !c ? ["Open", "open"] : c.startsWith("EXPLAINED") ? ["Explained", "exp"] : c.startsWith("PARTLY") ? ["Partly explained", "part"] : ["Open", "open"];
+const stateOf = (row, invBy) => row.status === "match" ? ["Ties", "tie"] : verdictOf(invBy[row.metric]?.conclusion);
+const LEGEND = `<div class="legend"><span><i class="c-tie"></i>Ties to the report</span><span><i class="c-exp"></i>Differs, cause confirmed</span><span><i class="c-part"></i>Differs, cause mostly confirmed</span><span><i class="c-open"></i>Differs, cause open</span></div>`;
+const GLYPH = { tie: "✓", exp: "E", part: "P", open: "!" };
 
-// ---------- pages ---------------------------------------------------------------------------
 const views = {
   async overview() {
-    const [dq, recon, inv, lb] = await Promise.all([get(`/api/deals/${DEAL}/dq`), get(`/api/deals/${DEAL}/recon`), get(`/api/deals/${DEAL}/investigations`), get(`/api/leaderboard`)]);
+    const [dq, recon, inv, lb, m] = await Promise.all([get(`/api/deals/${DEAL}/dq`), get(`/api/deals/${DEAL}/recon`), get(`/api/deals/${DEAL}/investigations`), get(`/api/leaderboard`), get(`/api/deals/${DEAL}/metrics`)]);
+    const invBy = Object.fromEntries(inv.map((i) => [i.metric, i]));
     const last = dq.periods[dq.periods.length - 1];
-    const rows = recon.rows.filter((r) => r.period === last.period);
-    const matches = rows.filter((r) => r.status === "match").length;
-    const explained = inv.filter((i) => i.conclusion.startsWith("EXPLAINED")).length, partly = inv.filter((i) => i.conclusion.startsWith("PARTLY")).length;
+    const periods = [...new Set(recon.rows.map((x) => x.period))].sort();
+    const groupOf = Object.fromEntries(Object.values(m.periods)[0].map((x) => [x.metric, x.group.split(":")[0]]));
+    const metrics = [...new Set(recon.rows.map((x) => x.metric))];
+    const byKey = Object.fromEntries(recon.rows.map((x) => [`${x.metric}|${x.period}`, x]));
+    const ties = recon.rows.filter((x) => x.status === "match").length;
+    const exp = inv.filter((i) => i.conclusion.startsWith("EXPLAINED")).length, part = inv.filter((i) => i.conclusion.startsWith("PARTLY")).length;
+    let k = 0, grid = `<div class="th">Servicer figure</div>${periods.map((p) => `<div class="th">${monthShort(p)}</div>`).join("")}`;
+    for (const [grp, gtitle] of Object.entries(GROUP_TITLES)) {
+      const ms = metrics.filter((x) => (groupOf[x] || "other") === grp);
+      if (!ms.length) continue;
+      grid += `<div class="grp">${gtitle}</div>`;
+      for (const mt of ms) {
+        grid += `<div class="lab" title="${esc(mLabel(mt)[0])}">${mLabel(mt)[0]}</div>`;
+        for (const p of periods) {
+          const row = byKey[`${mt}|${p}`];
+          if (!row) { grid += `<div></div>`; continue; }
+          const [label, cls] = stateOf(row, invBy);
+          grid += `<a class="cell c-${cls}" style="--i:${k++}" href="#${row.status === "match" ? "recon" : "breaks"}" title="${esc(mLabel(mt)[0])}, ${monthName(p)}: ${label}${row.status === "match" ? "" : ` (off by ${fmt(Math.abs(row.diff), row.unit)})`}" aria-label="${esc(mLabel(mt)[0])}, ${monthName(p)}: ${label}">${GLYPH[cls]}</a>`;
+        }
+      }
+    }
     const best = (t) => Math.max(...lb.tasks.filter((x) => x.task === t).map((x) => x.score));
-    const step = (n, tab, title, what) => `<div class="step" data-go="${tab}"><div class="num">STEP ${n}</div><div class="title">${title}</div><div class="what">${what}</div></div>`;
-    return `<h2>What is this?</h2>
-      <p class="lead">Every month, a company that services car loans (the ${g("servicer")}) reports how the loans backing a bond are doing: how much is still owed, who is late, what was written off. Investors and back offices have to <b>check those numbers</b> against the raw ${g("loan tape")}, loan by loan. TapeRecon does that check automatically — and shows its work.</p>
-      ${explain("The month at a glance — " + monthName(last.period), `<p>CarMax Auto Owner Trust 2025-2 · real data filed with the SEC.</p>`)}
-      <div class="cards">
-        ${card("Loans in the file", num(last.rows), `${num(last.active_loans)} still owe money · ${num(last.zero_balance_records)} already paid off or written off`)}
-        ${card("Total still owed", money(last.total_end_balance), "computed from every loan's balance")}
-        ${card("Servicer's figures we checked", `${matches} of ${rows.length} match`, `the rest are ${g("break", "breaks")} — see step 4`)}
-        ${card("Breaks explained", `${explained} fully · ${partly} mostly`, `${inv.length} differing figures investigated`)}
-      </div>
-      <h3>How it works — click a step</h3>
-      <div class="steps">
-        ${step(1, "quality", "Read and check the loan data", "Load ~79,000 loans per month from the SEC file and run sanity checks.")}
-        ${step(2, "metrics", "Compute the pool's numbers", "Balances, collections, losses, late payments, averages — exact to the cent.")}
-        ${step(3, "recon", "Compare with the servicer", "Line up our numbers against the servicer's report, with the exact cell cited.")}
-        ${step(4, "breaks", "Explain the differences", "Test possible reasons; only reasons confirmed by recalculation count.")}
-        ${step(5, "rules", "Check the deal's rules", "Rules read from the bond prospectus, each with a verified quote.")}
-        ${step(6, "review", "A human approves", "The process pauses until a person approves, overrides or sends it back.")}
-        ${step(7, "audit", "Keep an audit trail", "Every step is logged in a tamper-evident log.")}
-        ${step(8, "leaderboard", "Measure how well it works", `Error detection ${best("error_detection").toFixed(2)}, column mapping ${best("column_mapping").toFixed(2)} (out of 1.0).`)}
-      </div>
-      <details><summary>Glossary</summary>${table(["Term", "Meaning"], Object.entries(GLOSSARY).map(([k, v]) => `<tr><td><b>${k}</b></td><td>${esc(v)}</td></tr>`))}</details>
-      <p class="muted small">Design principle: AI is only used to read documents; every number on these pages is computed by tested code and produced by scripts in the repository.</p>`;
+    const step = (n, tab, title, what, result) => `<li><a href="#${tab}"><span class="n">${n}</span><span><span class="t">${title}</span><br><span class="w">${what}</span></span><span class="r">${result}</span></a></li>`;
+    return pageHead({
+      title: "Does the servicer's report tie out to the loans?",
+      lede: `Each month the ${g("servicer")} of CarMax Auto Owner Trust 2025-2 files a loan-level ${g("loan tape")} and a summary report with the SEC. TapeRecon recomputes every reported figure from the ${num(last.active_loans)} loans still outstanding, ties it out to the report, and investigates each ${g("break")} before a person signs off.`,
+    }) + `
+      <section class="tieout" aria-labelledby="tie-h">
+        <div class="tie-top">
+          <div><h2 id="tie-h" class="sec" style="margin:0 0 6px">Tie-out, last three months</h2>
+          <div class="tie-score">${ties} of ${recon.rows.length}<small>figures tie exactly</small></div></div>
+          ${LEGEND}
+        </div>
+        <div class="tieout-body">
+          <div class="tgrid" style="--cols:${periods.length}" role="img" aria-label="Tie-out status of each servicer figure by month">${grid}</div>
+          <div class="tie-aside">
+            <p><b>What ties.</b> Loan counts, the average interest rate and the deeper delinquency buckets match the report exactly, every month.</p>
+            <p><b>What's explained.</b> ${exp + part} breaks have a cause confirmed by recomputing: the servicer counts scheduled payments rather than calendar months, nets reinstated charge-offs, and uses end-of-month balances for extensions.</p>
+            <p><b>What's open.</b> Pool balances differ by $645 to $1,230 on a pool of about $700M, a gap carried forward from before August 2026. Delinquency gaps trace to one or two identified loans a month. Principal, interest and loss gaps are still unresolved. Each is written up as an open question rather than guessed.</p>
+            <p><a href="#breaks">See every investigation</a></p>
+          </div>
+        </div>
+      </section>
+
+      ${sec("The month at a glance", monthName(last.period))}
+      ${figs(
+        fig("Pool balance outstanding", money(last.total_end_balance), "sum of every loan's ending balance"),
+        fig("Loans still owing", num(last.active_loans), `${num(last.rows)} rows in the file, including paid-off loans`),
+        fig("Breaks with a confirmed cause", `${exp + part} of ${inv.length}`, `${exp} fully, ${part} partly; the rest are open questions`),
+        fig("Error detection score", best("error_detection").toFixed(2), "out of 1.00, across 20 seeded test tapes"),
+      )}
+
+      ${sec("How the monthly check runs", "The same seven steps a back-office analyst follows, each one a page here.")}
+      <ol class="flow">
+        ${step(1, "quality", "Check the loan data", "Load every loan from the SEC file and run sanity checks.", `${num(last.rows)} rows`)}
+        ${step(2, "metrics", "Compute pool figures", "Balances, collections, losses, delinquencies and averages, to the cent.", "40+ figures")}
+        ${step(3, "recon", "Tie out to the servicer", "Compare with the report, citing the exact line each figure came from.", `${ties} tie`)}
+        ${step(4, "breaks", "Investigate breaks", "Test candidate causes by recomputing, in every month.", `${exp + part} explained`)}
+        ${step(5, "rules", "Apply the deal's rules", "Eligibility rules and triggers read from the prospectus, with quotes.", "cited rules")}
+        ${step(6, "review", "Approve", "The run pauses until a person approves, overrides or sends it back.", "live demo")}
+        ${step(7, "audit", "Keep the audit trail", "Every step is written to a tamper-evident log.", "hash-chained")}
+      </ol>
+
+      ${sec("Terms used here")}
+      <details class="gloss"><summary>Glossary of ${Object.keys(GLOSSARY).length} terms</summary><dl>${Object.entries(GLOSSARY).map(([t, d]) => `<dt>${t}</dt><dd>${esc(d)}</dd>`).join("")}</dl></details>`;
   },
 
   async quality() {
@@ -149,31 +201,34 @@ const views = {
     const last = dq.periods[dq.periods.length - 1];
     const row = (f) => {
       const [name, desc] = CHECK[f.check] || [f.check, f.description];
-      const status = f.count === 0 ? pill("✓ none found", "ok") : f.severity === "error" ? pill(`${num(f.count)} found`, "bad") : pill(`${num(f.count)} found`, f.severity === "warn" ? "warn" : "info");
-      return `<tr class="${f.count === 0 ? "dim" : ""}"><td><b>${name}</b><span class="tech">${f.check}</span></td><td>${desc}</td><td>${status}</td><td class="num">${num(f.denominator)}</td></tr>`;
+      const status = f.count === 0 ? mark("None found", "m-tie") : mark(`${num(f.count)} found`, f.severity === "error" ? "m-open" : f.severity === "warn" ? "m-part" : "m-quiet");
+      return `<tr class="${f.count === 0 ? "dim" : ""}">${nameCell(name, f.check)}<td>${desc}</td><td>${status}</td><td class="num">${num(f.denominator)}</td></tr>`;
     };
     const sortF = (fs) => [...fs].sort((a, b) => (b.count > 0) - (a.count > 0));
-    let h = `<h2>Step 1 · Is the loan data trustworthy?</h2>
-      ${explain("What you're looking at", `<p>Before computing anything, we load the servicer's ${g("loan tape")} (one row per loan) and run sanity checks. Green = nothing wrong. Amber = unusual but legitimate. Red = something is broken.</p>
-      <ul><li>The file keeps loans that are already paid off (balance 0), so <b>rows ≠ loans owed</b>.</li><li>Every loan's balances add up exactly (start − payments − write-offs − adjustments = end).</li></ul>`)}
-      ${table(["Month", "Loan rows", "Still owing", "Paid off / written off", "Overpaid (tiny negative)", "Total owed at end"], dq.periods.map((p) => `<tr><td>${monthName(p.period)}${p.period.startsWith("2025-03") ? ' <span class="muted small">(pool at creation)</span>' : ""}</td><td class="num">${num(p.rows)}</td><td class="num">${num(p.active_loans)}</td><td class="num">${num(p.zero_balance_records)}</td><td class="num">${num(p.credit_balance_records)}</td><td class="num">${money(p.total_end_balance)}</td></tr>`), [1, 2, 3, 4, 5])}
-      <h3>Checks on ${monthName(last.period)}</h3>
-      ${table(["Check", "What it means", "Result", "Loans checked"], sortF(last.findings).map(row), [3])}`;
     const t = dq.transitions[dq.transitions.length - 1];
-    if (t) h += `<h3>Changes from ${monthName(t.prev_period)} to ${monthName(t.period)}</h3>${table(["Check", "What it means", "Result", "Loans compared"], sortF(t.findings).map(row), [3])}`;
-    return h;
+    return pageHead({
+      step: 1, title: "Is the loan data trustworthy?",
+      lede: `Before computing anything, the servicer's ${g("loan tape")} is loaded and checked. Every loan's balances must add up, and every loan that leaves the file must have a reason.`,
+      howto: `<p>Green means nothing was found. Amber is unusual but legitimate. Red means the data is broken.</p><p>The file keeps loans that are already paid off, so rows in the file are more than loans still owing.</p>`,
+    }) + sec("Files loaded", "The first row is the pool on the day the bond was created; the others are the three most recent months.") +
+      table(["Month", "Rows in file", "Still owing", "Paid off or written off", "Small overpayments", "Pool balance at month end"], dq.periods.map((p) => `<tr><td><b>${monthName(p.period)}</b>${p.period.startsWith("2025-03") ? '<span class="sub">Pool at creation</span>' : ""}</td><td class="num">${num(p.rows)}</td><td class="num">${num(p.active_loans)}</td><td class="num">${num(p.zero_balance_records)}</td><td class="num">${num(p.credit_balance_records)}</td><td class="num">${money(p.total_end_balance)}</td></tr>`), [1, 2, 3, 4, 5]) +
+      sec(`Checks on the ${monthName(last.period)} file`) + table(["Check", "What it means", "Result", "Loans checked"], sortF(last.findings).map(row), [3]) +
+      (t ? sec(`Changes from ${monthName(t.prev_period)} to ${monthName(t.period)}`, "Loans should only leave the file when paid off or written off, and each month's opening balance should equal last month's closing balance.") + table(["Check", "What it means", "Result", "Loans compared"], sortF(t.findings).map(row), [3]) : "");
   },
 
   async metrics() {
     const m = await get(`/api/deals/${DEAL}/metrics`);
     const periods = Object.keys(m.periods);
     const base = m.periods[periods[0]];
-    let h = `<h2>Step 2 · The pool's numbers</h2>
-      ${explain("What you're looking at", `<p>Each figure is computed from all ~79,000 loans by a small, tested function (exact to the cent). The first column is the pool on its creation date; the other three are recent months. Hover a name for what it means.</p>`)}`;
+    let h = pageHead({
+      step: 2, title: "Pool figures, computed from every loan",
+      lede: "Each figure is produced by a small, tested function over the full loan file, in exact decimal arithmetic. No figure on this page is typed in or estimated.",
+      howto: `<p>The first column is the pool when the bond was created (31 March 2025). The other columns are the three most recent months.</p><p>Hover a figure's name to see its formula.</p>`,
+    });
     for (const [grp, title] of Object.entries(GROUP_TITLES)) {
       const idx = base.map((x, i) => [x, i]).filter(([x]) => x.group.split(":")[0] === grp);
       if (!idx.length) continue;
-      h += `<h3>${title}</h3>` + table(["", ...periods.map((p) => monthName(p))], idx.map(([mv, i]) => { const [label, desc] = mLabel(mv.metric, mv.group); return `<tr><td><span title="${esc(desc || mv.formula)}"><b>${label}</b></span><span class="tech">${mv.metric}</span></td>${periods.map((p) => `<td class="num">${fmt(m.periods[p][i].value, mv.unit)}</td>`).join("")}</tr>`; }), periods.map((_, i) => i + 1));
+      h += sec(title) + table(["Figure", ...periods.map((p) => p.startsWith("2025-03") ? "At creation" : monthShort(p))], idx.map(([mv, i]) => { const [label, desc] = mLabel(mv.metric, mv.group); return `<tr><td><b title="${esc(mv.formula)}">${label}</b>${desc ? `<span class="sub">${desc}</span>` : ""}<span class="id">${mv.metric}</span></td>${periods.map((p) => `<td class="num">${fmt(m.periods[p][i].value, mv.unit)}</td>`).join("")}</tr>`; }), periods.map((_, i) => i + 1));
     }
     return h;
   },
@@ -181,137 +236,169 @@ const views = {
   async recon() {
     const [r, inv] = await Promise.all([get(`/api/deals/${DEAL}/recon`), get(`/api/deals/${DEAL}/investigations`)]);
     const invBy = Object.fromEntries(inv.map((i) => [i.metric, i]));
-    const periods = [...new Set(r.rows.map((x) => x.period))].reverse();
-    let h = `<h2>Step 3 · Our numbers vs the servicer's report</h2>
-      ${explain("What you're looking at", `<p>Left: what we computed from the loans. Right: what the servicer printed in its monthly ${g("servicer report")}. A figure <b>matches</b> if the two agree within the precision the servicer printed (${g("tolerance")}). Otherwise it's a ${g("break")}, investigated in step 4. Hover a source to see the exact line from the report.</p>`)}`;
+    const periods = [...new Set(r.rows.map((x) => x.period))].sort().reverse();
+    let h = pageHead({
+      step: 3, title: "Tie-out against the servicer's report",
+      lede: `Our figure, computed from the loans, sits next to the figure the servicer printed in its monthly ${g("servicer report")}. Each reported figure links to the filing and quotes the exact line it came from.`,
+      howto: `<p>A figure <b>ties</b> when the two agree within the precision the servicer printed (the ${g("tolerance")}).</p><p>Anything else is a ${g("break")}; its investigation is on the next page.</p>`,
+    });
     for (const p of periods) {
       const rows = r.rows.filter((x) => x.period === p);
       const ok = rows.filter((x) => x.status === "match").length;
-      h += `<h3>${monthName(p)} — ${pill(`${ok} match`, "ok")} ${pill(`${rows.length - ok} differ`, "warn")}</h3>` +
-        table(["Figure", "We computed", "Servicer reported", "Result", "Source in servicer report"], rows.map((x) => {
+      h += `<div class="sec-row"><h2 class="sec">${monthName(p)}</h2>${mark(`${ok} tie`, "m-tie")} ${mark(`${rows.length - ok} breaks`, "m-part")}</div>` +
+        table(["Figure", "Computed from loans", "Servicer reported", "Difference", "Status", "Source line"], rows.map((x) => {
           const [label] = mLabel(x.metric);
-          const res = x.status === "match" ? pill("✓ Matches", "ok") : `${pill("Differs by " + fmt(Math.abs(x.diff), x.unit), x.severity === "minor" ? "info" : "warn")}${invBy[x.metric] ? `<div class="small muted">${verdictOf(invBy[x.metric].conclusion)[0]}</div>` : ""}`;
-          return `<tr><td><b>${label}</b><span class="tech">${x.metric}</span></td><td class="num">${fmt(x.ours, x.unit)}</td><td class="num">${fmt(x.reported, x.unit)}</td><td>${res}</td><td class="small"><span title="${esc(x.evidence.raw_text)}">${esc(x.evidence.location.replace(/table (\d+), row (\d+), /, ""))}</span></td></tr>`;
-        }), [1, 2]);
+          const [vl, vc] = stateOf(x, invBy);
+          return `<tr>${nameCell(label, x.metric)}<td class="num">${fmt(x.ours, x.unit)}</td><td class="num">${fmt(x.reported, x.unit)}</td><td class="num">${x.status === "match" ? "–" : fmt(x.diff, x.unit)}</td><td>${mark(vl, "m-" + vc)}</td><td class="small"><a href="${esc(x.evidence.source_file)}" target="_blank" rel="noopener" title="${esc(x.evidence.raw_text)}">${esc(x.evidence.location.replace(/table (\d+), row (\d+), /, "").replace(/, value.*$/, "").replace(/^line/, "Line"))}</a></td></tr>`;
+        }), [1, 2, 3]);
     }
-    h += `<h3>Is the servicer consistent with itself?</h3><p class="muted small">Each month's reported starting balance should equal the previous month's reported ending balance.</p>` +
-      table(["Month", "Reported start balance", "Previous month's reported end", "Difference"], r.continuity.map((c) => `<tr><td>${monthName(c.period)}</td><td class="num">${money(c.reported_begin)}</td><td class="num">${money(c.prev_reported_end)}</td><td class="num">${Number(c.diff) === 0 ? pill("✓ identical", "ok") : money(c.diff)}</td></tr>`), [1, 2, 3]);
+    h += sec("Is the report consistent with itself?", "Each month's reported opening balance should equal the previous month's reported closing balance.") +
+      table(["Month", "Reported opening balance", "Previous reported closing balance", "Difference"], r.continuity.map((c) => `<tr><td><b>${monthName(c.period)}</b></td><td class="num">${money(c.reported_begin)}</td><td class="num">${money(c.prev_reported_end)}</td><td class="num">${Number(c.diff) === 0 ? mark("Identical", "m-tie") : money(c.diff)}</td></tr>`), [1, 2, 3]);
     return h;
   },
 
   async breaks() {
     const inv = await get(`/api/deals/${DEAL}/investigations`);
-    const order = { ok: 0, warn: 1, info: 2 };
+    const order = { exp: 0, part: 1, open: 2 };
     const sorted = [...inv].sort((a, b) => order[verdictOf(a.conclusion)[1]] - order[verdictOf(b.conclusion)[1]] || b.hypotheses.length - a.hypotheses.length);
-    const counts = sorted.reduce((acc, i) => ((acc[verdictOf(i.conclusion)[0]] = (acc[verdictOf(i.conclusion)[0]] || 0) + 1), acc), {});
-    return `<h2>Step 4 · Why do the numbers differ?</h2>
-      ${explain("What you're looking at", `<p>For each figure that differs, an investigator proposes possible reasons — for example "the servicer counts payments, not calendar months". A reason only counts as <b>explained</b> if recomputing the figure that way reproduces the servicer's number <b>in every month</b>. Ideas that fail are kept and shown, not hidden.</p>`)}
-      <div class="cards">${Object.entries(counts).map(([k, v]) => card(k, v, "figures")).join("")}</div>
-      ${sorted.map((i) => {
+    const count = (c) => sorted.filter((i) => verdictOf(i.conclusion)[1] === c).length;
+    const tested = sorted.filter((i) => i.hypotheses.length), untested = sorted.filter((i) => !i.hypotheses.length);
+    return pageHead({
+      step: 4, title: "Why the figures differ",
+      lede: "For each break, the investigator proposes a cause and tests it by recomputing the figure that way. A cause counts only if it reproduces the servicer's number in every month. Causes that fail stay on record.",
+      howto: `<ul><li><b>Explained</b>: the recomputed figure matches the report in every month.</li><li><b>Partly explained</b>: it closes at least 90% of the gap in every month.</li><li><b>Open</b>: no tested cause holds yet.</li></ul>`,
+    }) + figs(fig("Explained", count("exp"), "cause reproduces the report"), fig("Partly explained", count("part"), "cause closes 90%+ of the gap"), fig("Open", count("open"), "documented as open questions")) +
+      sec("Investigations", "Sorted by how far each one got.") +
+      `<div class="cases">${tested.map((i) => {
         const [verdict, cls] = verdictOf(i.conclusion);
         const [label] = mLabel(i.metric);
         const best = i.hypotheses.find((h) => h.verified) || i.hypotheses[0];
-        const body = best ? `<b>${best.verified ? "Confirmed reason" : "Idea tested (didn't hold)"}:</b> ${esc(best.statement)}` : "No candidate reason tested yet — an open question.";
-        const ev = best ? best.results.map((r) => `${monthName(r.period)}: ${(Number(r.explained_fraction) * 100).toFixed(1)}% of the gap explained`).join(" · ") : "";
-        return `<div class="verdict ${cls}"><div class="head">${pill(verdict, cls)}<span class="name">${label}</span><span class="tech">${i.metric}</span></div><div class="body">${body}</div>${ev ? `<div class="evidence">${ev}</div>` : ""}${i.hypotheses.length > 1 ? `<div class="evidence">${i.hypotheses.length} ideas tested in total.</div>` : ""}</div>`;
-      }).join("")}`;
+        const lead = !best.verified ? "Tested, didn't hold" : cls === "exp" ? "Confirmed cause" : "Partial cause";
+        const ev = best.results.map((r) => { const f = Math.min(1, Math.max(0, Number(r.explained_fraction))); return `<span class="ev">${monthShort(r.period)}: <b>${(f * 100).toFixed(1)}%</b> of the gap closed<div class="meter c-${cls}"><span style="width:${(f * 100).toFixed(1)}%"></span></div></span>`; }).join("");
+        return `<article class="case v-${cls}"><div class="case-head">${mark(verdict, "m-" + cls)}<span class="case-name">${label}</span><span class="small muted">${i.periods.length} month${i.periods.length > 1 ? "s" : ""}, ${i.hypotheses.length} cause${i.hypotheses.length > 1 ? "s" : ""} tested</span></div><p class="case-body"><b>${lead}:</b> ${esc(best.statement)}</p><div class="case-ev">${ev}</div></article>`;
+      }).join("")}</div>` +
+      (untested.length ? sec(`Not yet tested (${untested.length})`, "No candidate cause has passed the playbook yet. Findings so far, such as the specific loans behind the delinquency gaps, are written up in docs/open_questions.md.") +
+        table(["Figure", "Months with a break"], untested.map((i) => `<tr>${nameCell(mLabel(i.metric)[0], i.metric)}<td>${i.periods.map(monthShort).join(", ")}</td></tr>`)) : "");
   },
 
   async rules() {
     const r = await get(`/api/deals/${DEAL}/rules`);
     const resFor = (id) => r.results.filter((x) => x.rule_id === id);
-    let h = `<h2>Step 5 · Does the pool follow the deal's rules?</h2>
-      ${explain("What you're looking at", `<p>The bond's prospectus (a ~140-page legal document) sets rules: which loans were allowed in, and "triggers" that change how the bond works if the pool deteriorates. Rules are read from the document — each with the <b>exact quote and page</b>, machine-checked to exist — then applied to every loan.</p>
-      <ul><li><b>Eligibility</b> rules are checked on all 79,102 loans on the ${g("cutoff date")}.</li><li><b>Triggers</b> are checked every month. "Not triggered" is good.</li></ul>`)}
-      <div class="note small">Rule list status: ${esc(r.status)}</div>`;
     const trig = r.rules.filter((x) => x.kind === "trigger"), elig = r.rules.filter((x) => x.kind !== "trigger");
-    h += `<h3>Triggers (checked monthly)</h3>` + table(["Rule", "Result by month", "Source"], trig.map((x) => `<tr><td><b>${esc(x.description.split(":")[0].split("(")[0])}</b><div class="small">${ruleSentence(x)}</div></td><td>${resFor(x.rule_id).map((res) => `<div>${monthName(res.period)}: ${pct(res.quantity, 2)} → ${res.met ? pill("TRIGGERED", "bad") : pill("not triggered", "ok")}</div>`).join("")}</td><td class="small">p. ${x.citation.page}: “${esc(x.citation.quote)}”</td></tr>`));
-    h += `<h3>Loan eligibility (checked on the cutoff date)</h3>` + table(["Rule", "Loans passing", "Source"], elig.map((x) => {
-      const res = resFor(x.rule_id)[0];
-      const status = !res ? "—" : res.failed === 0 && res.unknown === 0 ? pill(`✓ all ${num(res.passed)}`, "ok") : `${pill(`${num(res.failed)} flagged`, "warn")} <span class="small muted">of ${num(res.in_scope)}</span>`;
-      return `<tr><td><b>${esc(x.description)}</b><div class="small">${ruleSentence(x)}</div></td><td>${status}</td><td class="small">p. ${x.citation.page}: “${esc(x.citation.quote)}”</td></tr>`;
-    }));
-    h += `<p class="small muted">"Remaining term ≥ 3" flags 50 loans maturing within 2 months: the loan file counts calendar months while the prospectus counts remaining payments, so these are most likely not real violations.</p>`;
-    h += `<h3>Rules a computer can't check (flagged for a human)</h3>` + table(["Rule", "Why it can't be checked from the loan file"], r.unstructured.map((u) => `<tr><td><b>${esc(u.description)}</b><div class="small muted">p. ${u.citation.page}</div></td><td>${esc(u.reason_not_structured)}</td></tr>`));
-    return h;
+    return pageHead({
+      step: 5, title: "Does the pool follow the deal's rules?",
+      lede: "The prospectus sets which loans could enter the pool and which triggers change how the bond pays out. Each rule here was read from the document with its exact quote and page, checked to exist word for word, then applied to the loans.",
+      howto: `<ul><li><b>Eligibility</b> rules are checked on all loans as of the ${g("cutoff date")}.</li><li><b>Triggers</b> are checked every month. Not triggered is the healthy result.</li></ul>`,
+    }) + (r.status.startsWith("DRAFT") ? `<div class="callout warn"><b>Draft rule set.</b> Every quote has been checked to exist in the prospectus, but the field, operator and threshold chosen for each rule still await sign-off by a reviewer.</div>` : `<div class="callout ok">${esc(r.status)}</div>`) +
+      sec("Triggers, checked monthly") + table(["Rule", "Result by month", "Source in prospectus"], trig.map((x) => `<tr><td><b>${esc(x.description.split(":")[0].split("(")[0])}</b><span class="sub">${ruleSentence(x)}</span></td><td>${resFor(x.rule_id).map((res) => `<div style="margin:2px 0">${monthShort(res.period)}: ${pct(res.quantity, 2)} ${res.met ? mark("Triggered", "m-open") : mark("Not triggered", "m-tie")}</div>`).join("")}</td><td class="quote">Page ${x.citation.page}: <q>${esc(unq(x.citation.quote))}</q></td></tr>`)) +
+      sec("Loan eligibility, checked at the cutoff date", `"Remaining term at least 3" flags loans maturing within two months. The loan file counts calendar months while the prospectus counts remaining payments, so these are most likely not real violations.`) +
+      table(["Rule", "Result", "Source in prospectus"], elig.map((x) => {
+        const res = resFor(x.rule_id)[0];
+        const status = !res ? "–" : res.failed === 0 && res.unknown === 0 ? mark(`All ${num(res.passed)} pass`, "m-tie") : `${mark(`${num(res.failed)} flagged`, "m-part")}<span class="sub">of ${num(res.in_scope)} loans</span>`;
+        return `<tr><td><b>${esc(x.description)}</b><span class="sub">${ruleSentence(x)}</span></td><td>${status}</td><td class="quote">Page ${x.citation.page}: <q>${esc(unq(x.citation.quote))}</q></td></tr>`;
+      })) +
+      sec("Rules that need a person", "These can't be checked from the loan file, so they are kept as text and flagged rather than forced into a formula.") +
+      table(["Rule", "Why it can't be checked automatically"], r.unstructured.map((u) => `<tr><td><b>${esc(u.description)}</b><span class="sub">Page ${u.citation.page}</span></td><td>${esc(u.reason_not_structured)}</td></tr>`));
   },
 
   async review() {
-    return `<h2>Step 6 · Run it and approve</h2>
-      ${explain("What happens when you click Start", `<p>The full process runs live on a small sample (203 loans) of the real data, in a few seconds:</p>
-      <div class="progress"><span>Read loans</span><span>Compute numbers</span><span>Read servicer report</span><span>Check rules</span><span>Compare</span><span>Investigate</span><span class="now">⏸ Wait for you</span><span>Export report</span></div>
-      <p>It then <b>stops and waits for a person</b>. You can approve, override (a comment is required), or send it back for more investigation. Because the sample is only 0.25% of the loans while the servicer reports on all of them, most figures will differ here — that's expected.</p>`)}
-      <div class="row"><button class="btn" id="start">▶ Start run</button><span id="runinfo" class="muted"></span></div><div id="runout"></div>`;
+    return pageHead({
+      step: 6, title: "Run the check and sign off",
+      lede: "Start a live run on a 203-loan sample of the real October 2026 file. It reads the loans, computes, ties out, investigates, then stops and waits for your decision before exporting the monthly pack.",
+      howto: `<p>The sample is 0.25% of the pool while the servicer reports on all of it, so most figures will break here. That's expected.</p><p>Override and send back both need a comment, which goes into the audit trail.</p>`,
+    }) + stagesHtml(-1) + `<div class="row" style="margin-top:18px"><button class="btn" id="start">Start run</button><span id="runinfo" class="muted small" role="status"></span></div><div id="runout"></div>`;
   },
 
   async audit() {
     const a = await get(`/api/deals/${DEAL}/audit/demo`);
-    const who = { system: "⚙️ System", agent: "🔎 Investigator", tool: "🧰 Tool", llm: "🤖 AI model", human: "👤 Person" };
-    return `<h2>Step 7 · Audit trail</h2>
-      ${explain("What you're looking at", `<p>Every step of a run on the full data (October 2026) is recorded: who or what acted, what it did, and which version of the rules was used. Each entry includes a fingerprint of the previous one, so changing or deleting any past entry would be detected.</p>`)}
-      <div class="${a.chain_problems.length ? "note" : "good"}">${a.chain_problems.length ? "⚠ The log has been tampered with." : `✓ Log intact — ${a.events.length} entries, none altered.`}</div>` +
-      table(["#", "Time (UTC)", "Who", "What happened", "Fingerprint"], a.events.map((e) => `<tr><td>${e.seq}</td><td class="small">${esc(e.ts.slice(0, 19).replace("T", " "))}</td><td>${who[e.actor] || e.actor}</td><td>${esc(e.event)}<span class="tech">${esc(e.step)}</span></td><td><code>${esc(e.hash.slice(0, 10))}…</code></td></tr>`));
+    const who = { system: "System", agent: "Investigator", tool: "Tool", llm: "AI model", human: "Person" };
+    return pageHead({
+      step: 7, title: "Audit trail",
+      lede: "Every step of a full-data run for October 2026 is recorded: who or what acted, what it did, and which rule version applied. Each entry carries a fingerprint of the one before it, so editing or deleting any past entry is detectable.",
+    }) + (a.chain_problems.length ? `<div class="callout bad">The log has been altered: ${a.chain_problems.length} entries fail the fingerprint check.</div>` : `<div class="callout ok">Log intact. All ${a.events.length} entries pass the fingerprint check.</div>`) +
+      table(["#", "Time (UTC)", "Actor", "Event", "Fingerprint"], a.events.map((e) => `<tr><td class="num">${e.seq}</td><td class="small" style="white-space:nowrap">${esc(e.ts.slice(0, 19).replace("T", " "))}</td><td>${who[e.actor] || esc(e.actor)}</td><td>${esc(e.event)}<span class="id">${esc(e.step)}</span></td><td><code>${esc(e.hash.slice(0, 12))}</code></td></tr>`), [0]);
   },
 
   async leaderboard() {
     const lb = await get(`/api/leaderboard`);
     const TASKS = {
-      error_detection: ["Spot errors planted in a loan file", "We plant realistic mistakes (typos, duplicate rows, a late loan marked as current…) and score how many are found without false alarms."],
-      column_mapping: ["Understand a messy spreadsheet", "We scramble column names and formats the way real servicer files look, and score how many columns are correctly identified."],
-      rule_extraction: ["Read rules from the prospectus", "Score against a hand-made list of the deal's rules."],
-      reconciliation_root_cause: ["Find the loans behind a difference", "The servicer's total is off by a few loans' balances; score whether exactly those loans are found."],
+      error_detection: ["Spot errors planted in a loan file", "Realistic mistakes (typos, duplicate rows, a late loan marked current) are planted; the score rewards finding them without false alarms."],
+      column_mapping: ["Read a messy servicer spreadsheet", "Column names and formats are scrambled the way real servicer files look; the score is the share of columns identified correctly."],
+      rule_extraction: ["Read rules from the prospectus", "Scored against a hand-made list of the deal's rules."],
+      reconciliation_root_cause: ["Find the loans behind a difference", "The report is off by a few loans' balances; the score rewards finding exactly those loans."],
     };
     const tasks = [...new Set(lb.tasks.map((t) => t.task))];
-    return `<h2>Step 8 · How well does it work?</h2>
-      ${explain("What you're looking at", `<p>Each task is repeated on 20 different generated test cases and scored from 0 (useless) to 1 (perfect) by fixed, automatic grading rules. Each approach is compared with weaker versions of itself to show which parts matter. AI-model versions plug into the same tests but haven't been run yet (no API key was configured).</p>`)}` +
-      tasks.map((t) => `<h3>${TASKS[t]?.[0] || t}</h3><p class="small muted">${TASKS[t]?.[1] || ""}</p>` + table(["Approach", "Score", ""], lb.tasks.filter((x) => x.task === t).sort((a, b) => b.score - a.score).map((x) => `<tr><td>${esc(x.agent)}</td><td class="num"><b>${x.score.toFixed(3)}</b></td><td style="width:40%"><div class="bar"><span style="width:${(x.score * 100).toFixed(1)}%"></span></div></td></tr>`), [1])).join("");
+    return pageHead({
+      title: "How well does it work?",
+      lede: "Each task runs on 20 generated test cases and is scored from 0 to 1 by fixed grading code. Every approach is compared with weaker versions of itself to show which parts matter. These are the only numbers quoted in the README.",
+      howto: `<p>AI-model approaches plug into the same tests but haven't been run yet: no API key was configured for this build.</p>`,
+    }) + tasks.map((t) => {
+      const rows = lb.tasks.filter((x) => x.task === t).sort((a, b) => b.score - a.score);
+      return sec(TASKS[t]?.[0] || t, TASKS[t]?.[1] || "") + table(["Approach", "Score", ""], rows.map((x, i) => `<tr><td>${i === 0 ? "<b>" : ""}${esc(x.agent)}${i === 0 ? "</b>" : ""}</td><td class="num"><b>${x.score.toFixed(3)}</b></td><td style="width:42%;vertical-align:middle"><div class="bar${i === 0 ? " best" : ""}"><span style="width:${(x.score * 100).toFixed(1)}%"></span></div></td></tr>`), [1]);
+    }).join("");
   },
 };
 
 // ---------- live run ------------------------------------------------------------------------
+const STAGES = ["Read loans", "Compute figures", "Read report", "Check rules", "Tie out", "Investigate", "Your decision", "Export pack"];
+function stagesHtml(reached, paused = false, done = false) {
+  return `<ol class="stages" aria-label="Run progress">${STAGES.map((s, i) => {
+    const cls = done || i < reached ? "done" : paused && i === reached ? "now" : "";
+    const label = i === 6 && done ? "Approved" : s;
+    return `<li class="${cls}">${label}</li>`;
+  }).join("")}</ol>`;
+}
 function renderRun(res) {
   const out = document.getElementById("runout");
   const breaks = res.recon_rows.filter((r) => r.status === "break").length;
   const paused = !!res.paused_for_review;
-  const done = (res.status || "").startsWith("done");
-  const stages = ["Read loans", "Compute numbers", "Read servicer report", "Check rules", "Compare", "Investigate", paused ? "⏸ Waiting for you" : "Approved", "Export report"];
-  let h = `<div class="progress">${stages.map((s, i) => `<span class="${i < 6 || done ? "done" : paused && i === 6 ? "now" : ""}">${i < 6 || done ? "✓ " : ""}${s}</span>`).join("")}</div>
-    <div class="cards">${card("Figures compared", `${res.recon_rows.length - breaks} match · ${breaks} differ`, "sample vs whole-pool report, so differences are expected")}${card("Audit entries", res.audit_events, res.chain_problems.length ? "⚠ log altered" : "✓ log intact")}</div>`;
+  const done = !!res.exports || (res.status || "").startsWith("done");
+  document.querySelector(".stages").outerHTML = stagesHtml(6, paused, done);
+  let h = `<div style="margin-top:18px">${figs(fig("Figures compared", `${res.recon_rows.length - breaks} tie, ${breaks} break${breaks === 1 ? "" : "s"}`, "sample against whole-pool report"), fig("Audit entries", res.audit_events, res.chain_problems.length ? "Log altered" : "Log intact"), fig("Run", `<span style="font-size:15px">${esc(res.run_id)}</span>`, ""))}</div>`;
   if (paused) {
     const p = res.paused_for_review;
-    h += `<div class="note"><b>Your decision is needed.</b> ${p.breaks} figures differ from the servicer.${p.previous_error ? `<br>${pill("Not accepted", "bad")} ${esc(p.previous_error)} — please try again.` : ""}</div>
-      <div class="row"><label>Decision <select id="action"><option value="approve">Approve</option><option value="override">Override (explain why)</option><option value="send_back">Send back for more investigation</option></select></label><label>Your name <input id="reviewer" placeholder="e.g. Keshav"></label></div>
-      <textarea id="comment" placeholder="Comment — required for Override and Send back"></textarea><div class="row"><button class="btn" id="submit">Submit decision</button></div>`;
+    h += `<form class="form" id="decide"><div><b>Your decision is needed.</b> <span class="muted">${p.breaks} figures differ from the servicer.</span></div>
+      ${p.previous_error ? `<div class="callout bad" style="margin:0">Decision not accepted: ${esc(p.previous_error)}</div>` : ""}
+      <div class="form-row"><label class="field">Decision<select id="action"><option value="approve">Approve</option><option value="override">Override with a comment</option><option value="send_back">Send back for more investigation</option></select></label>
+      <label class="field">Your name<input id="reviewer" autocomplete="name" placeholder="Name for the audit trail"></label></div>
+      <label class="field">Comment<textarea id="comment" placeholder="Required for override and send back"></textarea></label>
+      <div><button class="btn" id="submit" type="submit">Submit decision</button></div></form>`;
   }
-  if (res.exports) h += `<div class="good"><b>✓ Approved and exported.</b> Download the monthly pack: <a href="/api/runs/${res.run_id}/pack/pdf">PDF</a> · <a href="/api/runs/${res.run_id}/pack/xlsx">Excel</a> · <a href="/api/runs/${res.run_id}/audit" target="_blank">audit log</a></div>`;
+  if (res.exports) h += `<div class="callout ok"><b>Approved and exported.</b> Download the monthly pack as <a href="/api/runs/${res.run_id}/pack/pdf">PDF</a> or <a href="/api/runs/${res.run_id}/pack/xlsx">Excel</a>, or open the <a href="/api/runs/${res.run_id}/audit" target="_blank" rel="noopener">audit log</a>.</div>`;
   out.innerHTML = h;
-  const btn = document.getElementById("submit");
-  if (btn) btn.onclick = async () => {
-    btn.disabled = true;
+  const form = document.getElementById("decide");
+  if (form) form.onsubmit = async (ev) => {
+    ev.preventDefault();
+    const btn = document.getElementById("submit");
+    btn.disabled = true; btn.textContent = "Submitting";
     try { renderRun(await post(`/api/runs/${res.run_id}/review`, { action: document.getElementById("action").value, reviewer: document.getElementById("reviewer").value || "anonymous", comment: document.getElementById("comment").value })); }
-    catch (e) { alert(e.message); btn.disabled = false; }
+    catch (e) { btn.disabled = false; btn.textContent = "Submit decision"; form.insertAdjacentHTML("afterbegin", `<div class="callout bad" style="margin:0">${esc(e.message)}</div>`); }
   };
 }
 
+// ---------- router --------------------------------------------------------------------------
 async function show(tab) {
-  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-  $main.innerHTML = `<p class="muted">Loading…</p>`;
-  try { $main.innerHTML = await views[tab](); } catch (e) { $main.innerHTML = `<p class="bad">Error: ${esc(e.message)}</p>`; }
-  document.querySelectorAll("[data-go]").forEach((el) => (el.onclick = () => show(el.dataset.go)));
+  document.querySelectorAll("#tabs button").forEach((b) => { const on = b.dataset.tab === tab; b.classList.toggle("active", on); b.toggleAttribute("aria-current", on); if (on) b.setAttribute("aria-current", "page"); });
+  $main.classList.remove("enter");
+  $main.innerHTML = `<div class="loading">Loading</div>`;
+  try { $main.innerHTML = await views[tab](); } catch (e) { $main.innerHTML = `<div class="err"><b>This page couldn't load.</b> ${esc(e.message)} Check that the API is running, then reload.</div>`; }
+  if (tab === "overview") requestAnimationFrame(() => $main.classList.add("enter"));
   if (tab === "review") document.getElementById("start").onclick = async (ev) => {
-    ev.target.disabled = true; document.getElementById("runinfo").textContent = "Running… (a few seconds)";
-    try { renderRun(await post(`/api/runs`, { deal: DEAL, period: "2026-10-31" })); document.getElementById("runinfo").textContent = ""; }
-    catch (e) { document.getElementById("runinfo").textContent = e.message; ev.target.disabled = false; }
+    const btn = ev.currentTarget, info = document.getElementById("runinfo");
+    btn.disabled = true; info.textContent = "Running on the sample. This takes a few seconds.";
+    try { renderRun(await post(`/api/runs`, { deal: DEAL, period: "2026-10-31" })); info.textContent = ""; btn.textContent = "Start another run"; btn.disabled = false; }
+    catch (e) { info.textContent = `Run failed: ${e.message}`; btn.disabled = false; }
   };
   if (location.hash.slice(1) !== tab) history.replaceState(null, "", `#${tab}`);
+  document.title = `${tab === "overview" ? "Overview" : document.querySelector(`#tabs button[data-tab="${tab}"]`).textContent.replace(/^\d/, "").trim()} · TapeRecon`;
   window.scrollTo(0, 0);
 }
 
-document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => show(b.dataset.tab)));
+document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = () => { show(b.dataset.tab); $main.focus({ preventScroll: true }); }));
 window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (views[t]) show(t); });
-get("/api/deals").then((d) => (document.getElementById("deal-name").textContent = d[0]?.name || ""));
+get("/api/deals").then((d) => { if (d[0]?.name) document.getElementById("deal-name").textContent = d[0].name; }).catch(() => {});
 const startTab = location.hash.slice(1);
 show(views[startTab] ? startTab : "overview");
-// warm the cache so later pages open instantly
+// Warm the cache so later pages open instantly.
 ["dq", "recon", "investigations", "metrics", "rules"].forEach((k) => get(`/api/deals/${DEAL}/${k}`).catch(() => {}));
 get("/api/leaderboard").catch(() => {});
