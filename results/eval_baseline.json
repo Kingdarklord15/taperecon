@@ -1,0 +1,15 @@
+{
+ "seeds": "0-9",
+ "scores": {
+  "error_detection / dq-checks": 0.927273,
+  "error_detection / dq-checks (no prev month)": 0.808889,
+  "column_mapping / mapper (combined)": 0.929289,
+  "column_mapping / mapper (name)": 0.422462,
+  "column_mapping / mapper (fingerprint)": 0.86316,
+  "rule_extraction / pattern extractor (hybrid@8)": 0.631579,
+  "rule_extraction / pattern extractor (bm25@12)": 0.7,
+  "rule_extraction / pattern extractor (dense@8)": 0.631579,
+  "reconciliation_root_cause / subset-sum search": 1.0,
+  "reconciliation_root_cause / greedy largest loans (ablation)": 0.033333
+ }
+}

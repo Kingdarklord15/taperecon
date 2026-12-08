@@ -164,3 +164,20 @@ def test_episode_is_reproducible(env: TapeReconEnv) -> None:
     b = env.reset("error_detection", 9)["tape"]
     assert a.equals(b) and labels_a == env.ep.truth  # type: ignore[union-attr]
     assert isinstance(a, pd.DataFrame)
+
+
+def test_eval_gate_compare_flags_regressions_and_missing_agents() -> None:
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location(
+        "eval_gate", Path(__file__).resolve().parents[2] / "scripts" / "eval_gate.py"
+    )
+    assert spec and spec.loader
+    gate = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gate)
+    base = {"a": 0.9, "b": 0.5, "c": 0.7}
+    now = {"a": 0.9, "b": 0.48, "d": 0.3}
+    bad, good = gate.compare(base, now, tol=0.005)
+    assert bad == ["b: 0.500 -> 0.480", "c: missing (baseline 0.700)"]
+    assert good == ["d: new agent, 0.300"]

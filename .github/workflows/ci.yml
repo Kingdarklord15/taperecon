@@ -39,3 +39,5 @@ jobs:
         run: uv run alembic upgrade head
       - name: Test (offline; no live EDGAR)
         run: uv run pytest -m "not network" --cov --cov-report=term-missing
+      - name: Eval regression gate (agent scores must not drop)
+        run: uv run python scripts/eval_gate.py
