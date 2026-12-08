@@ -205,3 +205,12 @@
 - Product-grade web app: sidebar workflow, tie-out grid on the overview, consistent page heads, cited source lines that link to the SEC filing, grouped open breaks, and a redesigned run-and-approve form. Responsive down to phone width; keyboard focus is visible.
 - Same API and data. The UI only arranges figures the scripts produced. ADR 0010.
 - README screenshots regenerated.
+
+## Post-M8: AI reliability features (2026-12-08)
+- **Real LLM agent at no cost:** a `local` provider (Ollama or llama.cpp, OpenAI-compatible) with schema-constrained decoding. Qwen2.5-3B-Instruct ran the break investigator on all 20 real breaks on CPU.
+- **Agent design:** tagged-union action (prompt v2), scoped checks, verifier feedback with one revision (prompt v3), graceful stop after 3 invalid outputs, and a grounding check that rejects numbers the agent never saw.
+- **Measured** (`results/investigator_ablation.md`): playbook explains 4/20. LLM agent with every check offered: 0/20, all 16 proposals rejected, 13 for the wrong figure, 63,630 tokens. Scoped + feedback: 2/20, 0 wrong-figure proposals, 22,048 tokens.
+- **Traces:** every investigation stores agent/tool/verifier steps; new UI page "Agent traces" with a comparison and an ablation table.
+- **Calibration and deferral** (`results/calibration.md`): threshold chosen on dev seeds, reported on test: 54.2% of columns auto-accepted at 99.3% accuracy. Isotonic calibration: ECE 0.178 → 0.025. New UI page with charts.
+- **Eval regression gate in CI** (`scripts/eval_gate.py`, `results/eval_baseline.json`).
+- **Tests:** 163 passed. **Exercise:** `pool_adjacent_violators` (TODO(keshav)), solution in `docs/solutions/`. **Notes:** `docs/notes/applied_ai.md`. **ADR 0011.**

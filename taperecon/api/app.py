@@ -81,8 +81,28 @@ def recon(deal: str) -> Any:
 
 
 @app.get("/api/deals/{deal}/investigations")
-def investigations(deal: str) -> Any:
-    return _bundle(deal, "investigations.json")
+def investigations(deal: str, agent: str = "playbook") -> Any:
+    """Break investigations. ``agent=llm`` returns the LLM agent's run (404 if none was run)."""
+    if agent not in ("playbook", "llm"):
+        raise HTTPException(400, "agent must be 'playbook' or 'llm'")
+    return _bundle(
+        deal, "investigations.json" if agent == "playbook" else "investigations_llm.json"
+    )
+
+
+@app.get("/api/deals/{deal}/calibration")
+def calibration(deal: str) -> Any:
+    return _bundle(deal, "calibration.json")
+
+
+@app.get("/api/deals/{deal}/investigator-ablation")
+def investigator_ablation(deal: str) -> Any:
+    return _bundle(deal, "investigator_ablation.json")
+
+
+@app.get("/api/eval-gate")
+def eval_gate() -> Any:
+    return _bundle(next(iter(DEALS)), "eval_baseline.json")
 
 
 @app.get("/api/deals/{deal}/rules")

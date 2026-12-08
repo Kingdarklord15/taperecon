@@ -173,6 +173,10 @@ const views = {
         </div>
       </section>
 
+      ${sec("How the AI is kept honest", "Language models read and propose. Code computes, checks and records. Every proposal passes these gates in order.")}
+      ${guardStrip()}
+      <p class="small" style="margin-top:10px"><a href="#agents">See every agent step</a> or <a href="#trust">check confidence calibration</a>.</p>
+
       ${sec("The month at a glance", monthName(last.period))}
       ${figs(
         fig("Pool balance outstanding", money(last.total_end_balance), "sum of every loan's ending balance"),
@@ -339,6 +343,162 @@ const views = {
   },
 };
 
+
+// ---------- AI reliability pages ------------------------------------------------------------
+const getOpt = (u) => get(u).catch(() => null);  // an optional artifact (e.g. no LLM run yet)
+const TOOL_LABEL = { query_loans: "Query loans", compare_periods: "Compare months", get_report_cell: "Read report line", loan_history: "Loan history", compute_variant: "Recompute figure" };
+const compact = (v, max = 420) => { const t = JSON.stringify(v, null, 1) ?? ""; return t.length > max ? t.slice(0, max) + "\n…" : t; };
+const secs = (ms) => ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms} ms`;
+
+// The agent's guardrails, in the order every proposal passes through them.
+const GUARDS = [
+  ["Model proposes", "One step at a time as JSON. Constrained decoding means the output can only take the schema's shape."],
+  ["Schema validation", "Pydantic checks every step. An invalid step is retried at most twice with the error, then the break is closed as open."],
+  ["Read-only tools", "Typed, parameterised queries over the tape. No SQL from the model. At most 12 calls per break."],
+  ["Recompute in code", "A cause counts only if recomputing the figure reproduces the report in every month."],
+  ["Grounding check", "Any number the model states must appear in what it was shown. Otherwise the cause is rejected."],
+  ["Person signs off", "The run pauses for approval; overrides need a comment and land in the audit log."],
+];
+const guardStrip = () => `<ol class="guards">${GUARDS.map(([t, d], i) => `<li><span class="gi">${i + 1}</span><b>${t}</b><span>${d}</span></li>`).join("")}</ol>`;
+
+function stepHtml(t) {
+  const meta = [t.tokens_in ? `${num(t.tokens_in)} in / ${num(t.tokens_out)} out tokens` : "", t.latency_ms ? secs(t.latency_ms) : "", t.attempts > 1 ? `${t.attempts} attempts` : "", t.cached ? "cached" : ""].filter(Boolean);
+  const who = t.actor === "agent" ? "Agent" : t.actor === "tool" ? "Tool" : "Verifier";
+  let title = "", body = "";
+  if (t.kind === "tool_call") { title = `calls ${TOOL_LABEL[t.tool] || t.tool}`; body = `${t.thought ? `<p class="th">${esc(t.thought)}</p>` : ""}<pre>${esc(compact(t.args, 300))}</pre>`; }
+  else if (t.kind === "observation") { title = `${TOOL_LABEL[t.tool] || t.tool} returned`; body = `<pre>${esc(compact(t.result))}</pre>`; }
+  else if (t.kind === "conclude") { title = "proposes a cause"; body = `<p class="th">${esc(t.thought || "")}</p><p class="small muted">Check: <code>${esc(t.args.kind)}</code> with <code>${esc(t.args.variant)}</code></p>`; }
+  else if (t.kind === "check") {
+    const r = t.result || {};
+    title = `recomputes ${r.period ? monthShort(r.period) : ""}`;
+    body = `<p class="small">${esc(r.variant || t.args.variant || "")} = <b>${r.value !== undefined ? num(r.value, 2) : "–"}</b></p>${t.passed === true ? mark("Check passed in every month", "m-tie") : t.passed === false ? mark("Check failed", "m-open") : ""}`;
+  } else if (t.kind === "guardrail") { title = "blocks the step"; body = `<p>${esc(t.thought || "")}</p>${t.result ? `<pre>${esc(compact(t.result, 300))}</pre>` : ""}`; }
+  return `<li class="st a-${t.actor} k-${t.kind}${t.passed === false ? " fail" : t.passed === true ? " pass" : ""}"><div class="st-head"><span class="who">${who}</span> ${title}<span class="st-meta">${meta.join(" · ")}</span></div>${body}</li>`;
+}
+
+Object.assign(views, {
+  async agents() {
+    const [pb, llm, abl] = await Promise.all([get(`/api/deals/${DEAL}/investigations`), getOpt(`/api/deals/${DEAL}/investigations?agent=llm`), getOpt(`/api/deals/${DEAL}/investigator-ablation`)]);
+    const q = location.hash.split("?")[1] || "";
+    const which = llm && !q.includes("agent=playbook") ? "llm" : "playbook";
+    const runs = which === "llm" ? llm : pb;
+    const sel = decodeURIComponent((location.hash.match(/metric=([^&]+)/) || [])[1] || "") || (runs.find((i) => i.trace.some((t) => t.kind === "tool_call")) || runs.find((i) => i.trace.length) || runs[0]).metric;
+    const inv = runs.find((i) => i.metric === sel) || runs[0];
+    const llmName = llm?.[0]?.agent?.replace(/^llm:/, "") || "";
+    const tok = (rs) => rs.reduce((a, i) => a + (i.tokens_in || 0) + (i.tokens_out || 0), 0);
+    const lat = (rs) => rs.reduce((a, i) => a + (i.latency_s || 0), 0);
+    const verdictCount = (rs, c) => rs.filter((i) => verdictOf(i.conclusion)[1] === c).length;
+    const link = (agent, metric) => `#agents?agent=${agent}&metric=${encodeURIComponent(metric)}`;
+    let compare = "", head = "";
+    if (llm) {
+      const by = Object.fromEntries(llm.map((i) => [i.metric, i]));
+      head = sec("Baseline playbook vs LLM agent", `Same breaks, same read-only tools, same verifier. The playbook tries a fixed list of causes; the agent (${esc(llmName)}, open weights, running locally on CPU) chooses its own tool calls.`) +
+        figs(fig("Explained by playbook", `${verdictCount(pb, "exp") + verdictCount(pb, "part")} of ${pb.length}`, `${verdictCount(pb, "exp")} fully, ${verdictCount(pb, "part")} partly`),
+          fig("Explained by LLM agent", `${verdictCount(llm, "exp") + verdictCount(llm, "part")} of ${llm.length}`, `${verdictCount(llm, "exp")} fully, ${verdictCount(llm, "part")} partly`),
+          fig("Agent tokens", num(tok(llm)), "input and output, all breaks"),
+          fig("Agent model time", `${(lat(llm) / 60).toFixed(1)} min`, "on a 2-core CPU, no GPU"));
+      compare = sec("Figure by figure", "Open a figure to see the agent's trace.") + table(["Figure", "Playbook", "LLM agent", "Model calls", "Agent note"], pb.map((p) => {
+          const l = by[p.metric]; const [pv, pc] = verdictOf(p.conclusion); const [lv, lc] = l ? verdictOf(l.conclusion) : ["Not run", "quiet"];
+          const calls = l ? l.trace.filter((t) => t.actor === "agent" && t.tokens_in > 0).length : 0;
+          const skipped = l && l.trace.some((t) => String(t.thought || "").startsWith("Skipped"));
+          const rejected = l ? l.hypotheses.filter((h) => !h.verified).length : 0;
+          const note = skipped ? "Skipped: no check exists for this figure" : rejected ? `${rejected} proposal${rejected > 1 ? "s" : ""} rejected by the verifier` : "";
+          return `<tr><td><a href="${link("llm", p.metric)}"><b>${mLabel(p.metric)[0]}</b></a><span class="id">${p.metric}</span></td><td>${mark(pv, "m-" + pc)}</td><td>${mark(lv, "m-" + lc)}</td><td class="num">${calls || "–"}</td><td class="small muted">${note}</td></tr>`;
+        }), [3]);
+    }
+    if (abl && abl.length > 1) {
+      compare = sec("What changed the agent's behaviour", "The same model on the same breaks under different harness settings. Counted from the stored traces by scripts/compare_investigators.py.") +
+        table(["Investigator", "Explained", "Proposals", "Rejected by verifier", "Wrong figure", "Overclaims", "Model calls", "Tokens", "Model time"], abl.map((r) => `<tr><td><b>${esc(r.name)}</b><span class="sub">${esc(r.config)}</span></td><td class="num"><b>${r.explained + r.partly_explained}</b> of ${r.breaks}</td><td class="num">${r.proposals}</td><td class="num">${r.rejected_by_verifier}</td><td class="num">${r.wrong_figure_proposals}</td><td class="num">${r.overclaims}</td><td class="num">${r.model_calls || "–"}</td><td class="num">${r.tokens ? num(r.tokens) : "–"}</td><td class="num">${r.model_minutes ? r.model_minutes + " min" : "–"}</td></tr>`), [1, 2, 3, 4, 5, 6, 7, 8]) +
+        `<p class="small muted" style="margin-top:8px">Wrong figure: the agent named a check for a different figure. Overclaim: it asserted an exact match where the check explains 90% or more of the gap but not all of it.</p>` + compare;
+    }
+    return pageHead({
+      title: "Agent traces",
+      lede: "Every step an investigator took on every break: what it thought, which read-only tool it called and what came back, the cause it proposed, and how the deterministic verifier judged it. This is the record a reviewer audits before trusting an explanation.",
+      howto: `<p><b>Agent</b> steps come from the model (or the fixed playbook). <b>Tool</b> steps are read-only lookups. <b>Verifier</b> steps are code recomputing the figure; only they can mark a cause as confirmed.</p>${llm ? "" : "<p>No LLM run is in this build yet, so the playbook's traces are shown.</p>"}`,
+    }) + guardStrip() + head +
+      `<div class="sec-row"><h2 class="sec">Trace explorer</h2>
+        <div class="seg" role="tablist">${["playbook", "llm"].map((a) => `<a role="tab" aria-selected="${a === which}" class="${a === which ? "on" : ""}${a === "llm" && !llm ? " off" : ""}" href="${a === "llm" && !llm ? "#agents" : link(a, sel)}">${a === "playbook" ? "Playbook baseline" : `LLM agent${llmName ? ": " + esc(llmName) : " (not run)"}`}</a>`).join("")}</div></div>
+      <div class="explorer">
+        <nav class="brk-list" aria-label="Breaks">${runs.map((i) => { const [v, c] = verdictOf(i.conclusion); return `<a class="${i.metric === inv.metric ? "on" : ""}" href="${link(which, i.metric)}"><span class="dot d-${c}" title="${v}"></span><span>${mLabel(i.metric)[0]}</span><span class="cnt">${i.trace.length}</span></a>`; }).join("")}</nav>
+        <section class="trace">
+          <div class="trace-head"><div><h3>${mLabel(inv.metric)[0]}</h3><p class="small muted">${inv.periods.map(monthShort).join(", ")}${inv.tokens_in ? `. ${num(inv.tokens_in + inv.tokens_out)} tokens, ${inv.latency_s.toFixed(1)} s of model time` : ""}</p></div>${mark(verdictOf(inv.conclusion)[0], "m-" + verdictOf(inv.conclusion)[1])}</div>
+          ${inv.trace.length ? `<ol class="steps">${inv.trace.map(stepHtml).join("")}</ol>` : `<p class="muted">No steps: the ${which === "llm" ? "agent" : "playbook"} has no candidate cause for this figure.</p>`}
+        </section>
+      </div>` + compare;
+  },
+
+  async trust() {
+    const [c, gate, lb] = await Promise.all([get(`/api/deals/${DEAL}/calibration`), get(`/api/eval-gate`), get(`/api/leaderboard`)]);
+    const t = c.test_at_threshold, ct = c.calibrated.test_at_threshold;
+    return pageHead({
+      title: "Can the confidence scores be trusted?",
+      lede: "An agent that maps a servicer's columns must know when it might be wrong and hand those columns to a person. This page measures that on held-out test tapes, and shows the gate that stops a code change from quietly making any agent worse.",
+      howto: `<p>The threshold is chosen on development seeds ${esc(c.dev_seeds)} and reported once on test seeds ${esc(c.test_seeds)}, so the result isn't tuned to the data it is scored on.</p>`,
+    }) + figs(
+      fig("Auto-accepted, no person needed", pct(t.coverage, 1), `of ${num(c.n_test_columns)} test columns, at ${pct(t.accuracy, 1)} accuracy`),
+      fig("Sent to a person", pct(1 - t.coverage, 1), `target was ${pct(c.target_accuracy, 0)} accuracy on what is auto-accepted`),
+      fig("Calibration error, raw score", c.ece.toFixed(3), "expected calibration error; 0 is perfect"),
+      fig("After isotonic calibration", c.calibrated.ece.toFixed(3), "fitted on dev seeds, measured on test"),
+    ) +
+      `<div class="split" style="margin-top:28px">
+        <section class="chartbox"><h2 class="sec" style="margin:0 0 2px">Does confidence mean what it says?</h2><p class="sec-note">Each dot is a confidence bin. On the dashed line, a 0.8 score is right 80% of the time.</p>${reliabilitySvg(c)}</section>
+        <section class="chartbox"><h2 class="sec" style="margin:0 0 2px">How much can be automated safely?</h2><p class="sec-note">Raising the threshold sends more columns to a person and makes the rest more accurate.</p>${coverageSvg(c)}</section>
+      </div>
+      <div class="callout ok" style="margin-top:20px"><b>What calibration changed.</b> Isotonic regression keeps the order of the scores, so the trade-off curve is the same: at a calibrated probability of ${ct ? ct.threshold : "–"} it still auto-accepts ${ct ? pct(ct.coverage, 1) : "–"} at ${ct ? pct(ct.accuracy, 1) : "–"}. What improves is meaning: the threshold now reads as "probability this mapping is right", so it can be set from a risk policy rather than tuned by eye.</div>` +
+      sec("Eval regression gate", `Every push runs the evaluation suite on the committed sample (seeds ${esc(gate.seeds)}) and fails CI if any agent's score drops below this baseline. Evals are treated as tests.`) +
+      table(["Task / agent", "Baseline score", ""], Object.entries(gate.scores).map(([k, v]) => { const [task, agent] = k.split(" / "); return `<tr><td><b>${esc(agent)}</b><span class="sub">${esc(task.replace(/_/g, " "))}</span></td><td class="num">${v.toFixed(3)}</td><td style="width:40%;vertical-align:middle"><div class="bar"><span style="width:${(v * 100).toFixed(1)}%"></span></div></td></tr>`; }), [1]);
+  },
+});
+
+// ---------- charts (inline SVG, no library) -------------------------------------------------
+const C_RAW = "#C96A1B", C_CAL = "#2F5D9E";  // validated pair: CVD ΔE 22.8, normal ΔE 29.5, both ≥3:1 on white
+function axes(W, H, m, xfmt, yfmt, xt, yt, ylo = 0, yhi = 1) {
+  const x = (v) => m.l + v * (W - m.l - m.r), y = (v) => H - m.b - ((v - ylo) / (yhi - ylo)) * (H - m.t - m.b);
+  let g = `<g class="ax">`;
+  for (const v of yt) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${yfmt(v)}</text>`;
+  for (const v of xt) g += `<text x="${x(v)}" y="${H - m.b + 18}" text-anchor="middle">${xfmt(v)}</text>`;
+  g += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" class="base"/></g>`;
+  return [x, y, g];
+}
+const f1 = (v) => v.toFixed(1), fpct = (v) => `${+(v * 100).toFixed(1)}%`;
+function reliabilitySvg(c) {
+  const W = 520, H = 330, m = { l: 58, r: 16, t: 14, b: 44 };
+  const [x, y, g] = axes(W, H, m, f1, f1, [0, .2, .4, .6, .8, 1], [0, .2, .4, .6, .8, 1]);
+  const series = [["Raw score", C_RAW, c.reliability], ["Calibrated", C_CAL, c.calibrated.reliability]];
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Reliability diagram: accuracy against confidence, raw and calibrated">${g}
+    <line x1="${x(0)}" y1="${y(0)}" x2="${x(1)}" y2="${y(1)}" class="diag"/>
+    <text x="${W / 2}" y="${H - 6}" text-anchor="middle" class="lab">Confidence</text><text transform="translate(14 ${(H - m.b + m.t) / 2}) rotate(-90)" text-anchor="middle" class="lab">Observed accuracy</text>`;
+  for (const [name, col, bins] of series) {
+    s += `<polyline fill="none" stroke="${col}" stroke-width="2" points="${bins.map((b) => `${x(b.confidence)},${y(b.accuracy)}`).join(" ")}"/>`;
+    s += bins.map((b) => `<circle cx="${x(b.confidence)}" cy="${y(b.accuracy)}" r="5" fill="${col}" stroke="#fff" stroke-width="2" data-tip="${name}: ${b.n} columns, mean confidence ${b.confidence.toFixed(2)}, accuracy ${(b.accuracy * 100).toFixed(1)}%"/>`).join("");
+  }
+  s += `</svg><div class="legend" style="margin-top:6px"><span><i style="background:${C_RAW}"></i>Raw score (ECE ${c.ece.toFixed(3)})</span><span><i style="background:${C_CAL}"></i>Calibrated (ECE ${c.calibrated.ece.toFixed(3)})</span><span><i class="dash"></i>Perfect calibration</span></div>`;
+  return s;
+}
+function coverageSvg(c) {
+  const W = 520, H = 330, m = { l: 62, r: 16, t: 14, b: 44 };
+  const pts = c.test_curve.filter((p) => p.accuracy !== null && p.coverage > 0);
+  const lo = Math.floor(Math.min(...pts.map((p) => p.accuracy)) * 40) / 40;  // down to a 2.5% step
+  const yt = []; for (let v = lo; v <= 1.0001; v += 0.025) yt.push(+v.toFixed(3));
+  const [x, y, gtxt] = axes(W, H, m, (v) => `${v * 100}%`, fpct, [0, .25, .5, .75, 1], yt, lo, 1);
+  const t = c.test_at_threshold;
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Accuracy of auto-accepted columns against the share auto-accepted">${gtxt}
+    <line x1="${x(0)}" x2="${x(1)}" y1="${y(c.target_accuracy)}" y2="${y(c.target_accuracy)}" class="target"/><text x="${x(1) - 4}" y="${y(c.target_accuracy) + 16}" text-anchor="end" class="lab">${pct(c.target_accuracy, 0)} target</text>
+    <polyline fill="none" stroke="${C_CAL}" stroke-width="2" points="${pts.map((p) => `${x(p.coverage)},${y(p.accuracy)}`).join(" ")}"/>
+    ${pts.filter((_, i) => i % 4 === 0).map((p) => `<circle cx="${x(p.coverage)}" cy="${y(p.accuracy)}" r="9" fill="transparent" data-tip="Threshold ${p.threshold.toFixed(2)}: ${(p.coverage * 100).toFixed(1)}% auto-accepted at ${(p.accuracy * 100).toFixed(1)}%"/>`).join("")}
+    <circle cx="${x(t.coverage)}" cy="${y(t.accuracy)}" r="6" fill="${C_CAL}" stroke="#fff" stroke-width="2" data-tip="Chosen threshold ${c.chosen_threshold}: ${(t.coverage * 100).toFixed(1)}% auto-accepted at ${(t.accuracy * 100).toFixed(1)}%"/>
+    <text x="${x(t.coverage) - 8}" y="${y(t.accuracy) - 12}" text-anchor="end" class="lab strong">Chosen: ${pct(t.coverage, 0)} at ${pct(t.accuracy, 1)}</text>
+    <text x="${W / 2}" y="${H - 6}" text-anchor="middle" class="lab">Share of columns auto-accepted</text><text transform="translate(14 ${(H - m.b + m.t) / 2}) rotate(-90)" text-anchor="middle" class="lab">Accuracy of auto-accepted</text></svg>`;
+}
+// One tooltip for every chart mark carrying data-tip.
+const tip = document.createElement("div"); tip.className = "tip"; tip.setAttribute("role", "tooltip"); document.body.appendChild(tip);
+document.addEventListener("pointermove", (e) => {
+  const el = e.target.closest?.("[data-tip]");
+  if (!el) { tip.style.opacity = 0; return; }
+  tip.textContent = el.dataset.tip; tip.style.opacity = 1;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = e.clientY + 14 + "px";
+});
+
 // ---------- live run ------------------------------------------------------------------------
 const STAGES = ["Read loans", "Compute figures", "Read report", "Check rules", "Tie out", "Investigate", "Your decision", "Export pack"];
 function stagesHtml(reached, paused = false, done = false) {
@@ -377,7 +537,9 @@ function renderRun(res) {
 }
 
 // ---------- router --------------------------------------------------------------------------
-async function show(tab) {
+// The hash is "#tab" or "#tab?key=value&..." (pages such as Agent traces keep a selection there).
+function hashTab() { return location.hash.slice(1).split("?")[0]; }
+async function show(tab, keepScroll = false) {
   document.querySelectorAll("#tabs button").forEach((b) => { const on = b.dataset.tab === tab; b.classList.toggle("active", on); b.toggleAttribute("aria-current", on); if (on) b.setAttribute("aria-current", "page"); });
   $main.classList.remove("enter");
   $main.innerHTML = `<div class="loading">Loading</div>`;
@@ -389,15 +551,15 @@ async function show(tab) {
     try { renderRun(await post(`/api/runs`, { deal: DEAL, period: "2026-10-31" })); info.textContent = ""; btn.textContent = "Start another run"; btn.disabled = false; }
     catch (e) { info.textContent = `Run failed: ${e.message}`; btn.disabled = false; }
   };
-  if (location.hash.slice(1) !== tab) history.replaceState(null, "", `#${tab}`);
+  if (hashTab() !== tab) history.replaceState(null, "", `#${tab}`);
   document.title = `${tab === "overview" ? "Overview" : document.querySelector(`#tabs button[data-tab="${tab}"]`).textContent.replace(/^\d/, "").trim()} · TapeRecon`;
-  window.scrollTo(0, 0);
+  if (!keepScroll || tab !== "agents") window.scrollTo(0, 0);
 }
 
 document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = () => { show(b.dataset.tab); $main.focus({ preventScroll: true }); }));
-window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (views[t]) show(t); });
+window.addEventListener("hashchange", () => { const t = hashTab(); if (views[t]) show(t, true); });
 get("/api/deals").then((d) => { if (d[0]?.name) document.getElementById("deal-name").textContent = d[0].name; }).catch(() => {});
-const startTab = location.hash.slice(1);
+const startTab = hashTab();
 show(views[startTab] ? startTab : "overview");
 // Warm the cache so later pages open instantly.
 ["dq", "recon", "investigations", "metrics", "rules"].forEach((k) => get(`/api/deals/${DEAL}/${k}`).catch(() => {}));

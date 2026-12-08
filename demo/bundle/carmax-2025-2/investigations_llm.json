@@ -1,0 +1,1897 @@
+[
+ {
+  "metric": "pool_balance_begin",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for pool_balance_begin verified (0 tested).",
+  "agent": "llm:qwen2.5-3b-instruct",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "verifier",
+    "kind": "guardrail",
+    "thought": "Skipped: no check is defined for this figure, so no cause the agent proposed could be verified. No model calls spent.",
+    "tool": null,
+    "args": {},
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
+ },
+ {
+  "metric": "pool_balance_end",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [
+   {
+    "metric": "pool_balance_end",
+    "statement": "A different variant will further reduce the reported vs ours pool balance_end gap.",
+    "check": {
+     "kind": "variant_reduces_break",
+     "variant": "pool_balance_excl_credit"
+    },
+    "verified": false,
+    "results": [
+     {
+      "period": "2026-08-31",
+      "ours_variant": "744970252.15000000",
+      "reported": "744970764.16",
+      "residual": "-512.01000000",
+      "tolerance": "0.01",
+      "explained_fraction": "0.2064",
+      "passed": false
+     },
+     {
+      "period": "2026-09-30",
+      "ours_variant": "715581395.11000000",
+      "reported": "715582019.31",
+      "residual": "-624.20000000",
+      "tolerance": "0.01",
+      "explained_fraction": "0.3695",
+      "passed": false
+     },
+     {
+      "period": "2026-10-31",
+      "ours_variant": "688359623.91000000",
+      "reported": "688360090.96",
+      "residual": "-467.05000000",
+      "tolerance": "0.01",
+      "explained_fraction": "0.4399",
+      "passed": false
+     }
+    ],
+    "proposed_by": "llm:qwen2.5-3b-instruct",
+    "ungrounded_numbers": []
+   }
+  ],
+  "tool_calls": 6,
+  "conclusion": "UNEXPLAINED: no hypothesis for pool_balance_end verified (1 tested).",
+  "agent": "llm:qwen2.5-3b-instruct",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "agent",
+    "kind": "tool_call",
+    "thought": "First, let's compute the pool_balance_excl_credit for each period to see if it matches the reported values.",
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "pool_balance_excl_credit"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 779,
+    "tokens_out": 75,
+    "latency_ms": 24544,
+    "attempts": 1,
+    "cached": false
+   },
+   {
+    "n": 2,
+    "actor": "tool",
+    "kind": "observation",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "pool_balance_excl_credit"
+    },
+    "result": {
+     "variant": "pool_balance_excl_credit",
+     "metric": "pool_balance_end",
+     "period": "2026-08-31",
+     "value": "744970252.15000000",
+     "formula": "\u03a3 max(end balance, 0)."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 3,
+    "actor": "agent",
+    "kind": "conclude",
+    "thought": "The variant pool_balance_excl_credit reduces the gap, but not fully. Next step is to check if a different variant can reduce the break more. A different variant will further reduce the reported vs ours pool balance_end gap.",
+    "tool": null,
+    "args": {
+     "kind": "variant_reduces_break",
+     "variant": "pool_balance_excl_credit"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 890,
+    "tokens_out": 92,
+    "latency_ms": 23091,
+    "attempts": 1,
+    "cached": false
+   },
+   {
+    "n": 4,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "pool_balance_excl_credit"
+    },
+    "result": {
+     "variant": "pool_balance_excl_credit",
+     "metric": "pool_balance_end",
+     "period": "2026-08-31",
+     "value": "744970252.15000000",
+     "formula": "\u03a3 max(end balance, 0)."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 5,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-09-30",
+     "variant": "pool_balance_excl_credit"
+    },
+    "result": {
+     "variant": "pool_balance_excl_credit",
+     "metric": "pool_balance_end",
+     "period": "2026-09-30",
+     "value": "715581395.11000000",
+     "formula": "\u03a3 max(end balance, 0)."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 6,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-10-31",
+     "variant": "pool_balance_excl_credit"
+    },
+    "result": {
+     "variant": "pool_balance_excl_credit",
+     "metric": "pool_balance_end",
+     "period": "2026-10-31",
+     "value": "688359623.91000000",
+     "formula": "\u03a3 max(end balance, 0)."
+    },
+    "passed": false,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 7,
+    "actor": "agent",
+    "kind": "tool_call",
+    "thought": "The variant pool_balance_excl_credit does not fully explain the gap, as it only reduces the break in 2026-10-31. Let's try another variant.",
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "pool_balance_incl_credit"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 1200,
+    "tokens_out": 91,
+    "latency_ms": 27071,
+    "attempts": 1,
+    "cached": false
+   },
+   {
+    "n": 8,
+    "actor": "tool",
+    "kind": "observation",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "pool_balance_incl_credit"
+    },
+    "result": {
+     "error": "'pool_balance_incl_credit'"
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 9,
+    "actor": "agent",
+    "kind": "tool_call",
+    "thought": "The variant pool_balance_excl_credit did not fully explain the gap, so let's try another variant.",
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "pool_balance_incl_credit"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 1250,
+    "tokens_out": 73,
+    "latency_ms": 16690,
+    "attempts": 1,
+    "cached": false
+   },
+   {
+    "n": 10,
+    "actor": "tool",
+    "kind": "observation",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "pool_balance_incl_credit"
+    },
+    "result": {
+     "error": "'pool_balance_incl_credit'"
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 4119,
+  "tokens_out": 331,
+  "latency_s": 91.4
+ },
+ {
+  "metric": "wa_original_term",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [
+   {
+    "metric": "wa_original_term",
+    "statement": "wa_original_term_payments variant explains the break in wa_original_term metric.",
+    "check": {
+     "kind": "variant_matches_reported",
+     "variant": "wa_original_term_payments"
+    },
+    "verified": true,
+    "results": [
+     {
+      "period": "2026-08-31",
+      "ours_variant": "66.9360296613",
+      "reported": "66.94",
+      "residual": "-0.0039703387",
+      "tolerance": "0.005",
+      "explained_fraction": "0.9915",
+      "passed": true
+     },
+     {
+      "period": "2026-09-30",
+      "ours_variant": "66.9666716522",
+      "reported": "66.97",
+      "residual": "-0.0033283478",
+      "tolerance": "0.005",
+      "explained_fraction": "0.9929",
+      "passed": true
+     },
+     {
+      "period": "2026-10-31",
+      "ours_variant": "67.0063769154",
+      "reported": "67.01",
+      "residual": "-0.0036230846",
+      "tolerance": "0.005",
+      "explained_fraction": "0.9922",
+      "passed": true
+     }
+    ],
+    "proposed_by": "llm:qwen2.5-3b-instruct",
+    "ungrounded_numbers": []
+   }
+  ],
+  "tool_calls": 4,
+  "conclusion": "EXPLAINED: wa_original_term_payments variant explains the break in wa_original_term metric.",
+  "agent": "llm:qwen2.5-3b-instruct",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "agent",
+    "kind": "tool_call",
+    "thought": "First, let's compute the variant 'wa_original_term_payments' to see if it matches the reported values.",
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-10-31",
+     "variant": "wa_original_term_payments"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 848,
+    "tokens_out": 73,
+    "latency_ms": 23193,
+    "attempts": 1,
+    "cached": false
+   },
+   {
+    "n": 2,
+    "actor": "tool",
+    "kind": "observation",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-10-31",
+     "variant": "wa_original_term_payments"
+    },
+    "result": {
+     "variant": "wa_original_term_payments",
+     "metric": "wa_original_term",
+     "period": "2026-10-31",
+     "value": "67.0063769154",
+     "formula": "\u03a3((originalLoanTerm - gracePeriodNumber + 1) \u00d7 end) / \u03a3 end: number of scheduled payments\n    (prospectus convention) instead of calendar months (EX-103 convention)."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 3,
+    "actor": "agent",
+    "kind": "conclude",
+    "thought": "The computed variant matches the reported metric, suggesting it resolves the gap. wa_original_term_payments variant explains the break in wa_original_term metric.",
+    "tool": null,
+    "args": {
+     "kind": "variant_matches_reported",
+     "variant": "wa_original_term_payments"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 998,
+    "tokens_out": 72,
+    "latency_ms": 16151,
+    "attempts": 1,
+    "cached": false
+   },
+   {
+    "n": 4,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "wa_original_term_payments"
+    },
+    "result": {
+     "variant": "wa_original_term_payments",
+     "metric": "wa_original_term",
+     "period": "2026-08-31",
+     "value": "66.9360296613",
+     "formula": "\u03a3((originalLoanTerm - gracePeriodNumber + 1) \u00d7 end) / \u03a3 end: number of scheduled payments\n    (prospectus convention) instead of calendar months (EX-103 convention)."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 5,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-09-30",
+     "variant": "wa_original_term_payments"
+    },
+    "result": {
+     "variant": "wa_original_term_payments",
+     "metric": "wa_original_term",
+     "period": "2026-09-30",
+     "value": "66.9666716522",
+     "formula": "\u03a3((originalLoanTerm - gracePeriodNumber + 1) \u00d7 end) / \u03a3 end: number of scheduled payments\n    (prospectus convention) instead of calendar months (EX-103 convention)."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 6,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-10-31",
+     "variant": "wa_original_term_payments"
+    },
+    "result": {
+     "variant": "wa_original_term_payments",
+     "metric": "wa_original_term",
+     "period": "2026-10-31",
+     "value": "67.0063769154",
+     "formula": "\u03a3((originalLoanTerm - gracePeriodNumber + 1) \u00d7 end) / \u03a3 end: number of scheduled payments\n    (prospectus convention) instead of calendar months (EX-103 convention)."
+    },
+    "passed": true,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 1846,
+  "tokens_out": 145,
+  "latency_s": 39.35
+ },
+ {
+  "metric": "wa_remaining_term",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [
+   {
+    "metric": "wa_remaining_term",
+    "statement": "The variant wa_remaining_term_minus_half explains most of the gap with the reported value.",
+    "check": {
+     "kind": "variant_matches_reported",
+     "variant": "wa_remaining_term_minus_half"
+    },
+    "verified": false,
+    "results": [
+     {
+      "period": "2026-08-31",
+      "ours_variant": "45.2156616383",
+      "reported": "45.22",
+      "residual": "-0.0043383617",
+      "tolerance": "0.005",
+      "explained_fraction": "0.9912",
+      "passed": true
+     },
+     {
+      "period": "2026-09-30",
+      "ours_variant": "44.3470729141",
+      "reported": "44.38",
+      "residual": "-0.0329270859",
+      "tolerance": "0.005",
+      "explained_fraction": "0.9295",
+      "passed": false
+     },
+     {
+      "period": "2026-10-31",
+      "ours_variant": "43.4665078412",
+      "reported": "43.49",
+      "residual": "-0.0234921588",
+      "tolerance": "0.005",
+      "explained_fraction": "0.9507",
+      "passed": false
+     }
+    ],
+    "proposed_by": "llm:qwen2.5-3b-instruct",
+    "ungrounded_numbers": []
+   }
+  ],
+  "tool_calls": 6,
+  "conclusion": "UNEXPLAINED: no hypothesis for wa_remaining_term verified (1 tested).",
+  "agent": "llm:qwen2.5-3b-instruct",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "agent",
+    "kind": "tool_call",
+    "thought": "First, let's compute the wa_remaining_term_minus_half variant to see if it reduces the reported break.",
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "wa_remaining_term_minus_half"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 977,
+    "tokens_out": 74,
+    "latency_ms": 25425,
+    "attempts": 1,
+    "cached": false
+   },
+   {
+    "n": 2,
+    "actor": "tool",
+    "kind": "observation",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "wa_remaining_term_minus_half"
+    },
+    "result": {
+     "variant": "wa_remaining_term_minus_half",
+     "metric": "wa_remaining_term",
+     "period": "2026-08-31",
+     "value": "45.2156616383",
+     "formula": "\u03a3((remainingTermToMaturityNumber - 0.5) \u00d7 end) / \u03a3 end."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 3,
+    "actor": "agent",
+    "kind": "tool_call",
+    "thought": "The first variant slightly reduces the gap, but not fully. Let's check if a different variant can explain more of the break.",
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "wa_remaining_term_begin_weighted"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 1106,
+    "tokens_out": 79,
+    "latency_ms": 19521,
+    "attempts": 1,
+    "cached": false
+   },
+   {
+    "n": 4,
+    "actor": "tool",
+    "kind": "observation",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "wa_remaining_term_begin_weighted"
+    },
+    "result": {
+     "variant": "wa_remaining_term_begin_weighted",
+     "metric": "wa_remaining_term",
+     "period": "2026-08-31",
+     "value": "45.6069883763",
+     "formula": "\u03a3(remainingTermToMaturityNumber \u00d7 begin) / \u03a3 begin."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 5,
+    "actor": "agent",
+    "kind": "tool_call",
+    "thought": "The first two variants do not close the gap, so let's try a third one.",
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "wa_remaining_term_payments"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 1231,
+    "tokens_out": 69,
+    "latency_ms": 17861,
+    "attempts": 1,
+    "cached": false
+   },
+   {
+    "n": 6,
+    "actor": "tool",
+    "kind": "observation",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "wa_remaining_term_payments"
+    },
+    "result": {
+     "variant": "wa_remaining_term_payments",
+     "metric": "wa_remaining_term",
+     "period": "2026-08-31",
+     "value": "45.2465624780",
+     "formula": "\u03a3((remainingTermToMaturityNumber - gracePeriodNumber + 1) \u00d7 end) / \u03a3 end: remaining\n    *scheduled payments*, the same payment-count convention that explains WA original term."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 7,
+    "actor": "agent",
+    "kind": "conclude",
+    "thought": "Compare the computed variants to the reported values for 2026-08-31 The variant wa_remaining_term_minus_half explains most of the gap with the reported value.",
+    "tool": null,
+    "args": {
+     "kind": "variant_matches_reported",
+     "variant": "wa_remaining_term_minus_half"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 1378,
+    "tokens_out": 83,
+    "latency_ms": 19816,
+    "attempts": 1,
+    "cached": false
+   },
+   {
+    "n": 8,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "wa_remaining_term_minus_half"
+    },
+    "result": {
+     "variant": "wa_remaining_term_minus_half",
+     "metric": "wa_remaining_term",
+     "period": "2026-08-31",
+     "value": "45.2156616383",
+     "formula": "\u03a3((remainingTermToMaturityNumber - 0.5) \u00d7 end) / \u03a3 end."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 9,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-09-30",
+     "variant": "wa_remaining_term_minus_half"
+    },
+    "result": {
+     "variant": "wa_remaining_term_minus_half",
+     "metric": "wa_remaining_term",
+     "period": "2026-09-30",
+     "value": "44.3470729141",
+     "formula": "\u03a3((remainingTermToMaturityNumber - 0.5) \u00d7 end) / \u03a3 end."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 10,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-10-31",
+     "variant": "wa_remaining_term_minus_half"
+    },
+    "result": {
+     "variant": "wa_remaining_term_minus_half",
+     "metric": "wa_remaining_term",
+     "period": "2026-10-31",
+     "value": "43.4665078412",
+     "formula": "\u03a3((remainingTermToMaturityNumber - 0.5) \u00d7 end) / \u03a3 end."
+    },
+    "passed": false,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 4692,
+  "tokens_out": 305,
+  "latency_s": 82.63
+ },
+ {
+  "metric": "principal_collected",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for principal_collected verified (0 tested).",
+  "agent": "llm:qwen2.5-3b-instruct",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "verifier",
+    "kind": "guardrail",
+    "thought": "Skipped: no check is defined for this figure, so no cause the agent proposed could be verified. No model calls spent.",
+    "tool": null,
+    "args": {},
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
+ },
+ {
+  "metric": "interest_collected",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [
+   {
+    "metric": "interest_collected",
+    "statement": "variant_reduces_break",
+    "check": {
+     "kind": "variant_matches_reported",
+     "variant": "interest_plus_other"
+    },
+    "verified": false,
+    "results": [
+     {
+      "period": "2026-08-31",
+      "ours_variant": "6194488.31000000",
+      "reported": "6173785.69",
+      "residual": "20702.62000000",
+      "tolerance": "0.01",
+      "explained_fraction": "0.5822",
+      "passed": false
+     },
+     {
+      "period": "2026-09-30",
+      "ours_variant": "5910905.86000000",
+      "reported": "5892064.16",
+      "residual": "18841.70000000",
+      "tolerance": "0.01",
+      "explained_fraction": "0.6855",
+      "passed": false
+     },
+     {
+      "period": "2026-10-31",
+      "ours_variant": "5749342.35000000",
+      "reported": "5731805.66",
+      "residual": "17536.69000000",
+      "tolerance": "0.01",
+      "explained_fraction": "0.7180",
+      "passed": false
+     }
+    ],
+    "proposed_by": "llm:qwen2.5-3b-instruct",
+    "ungrounded_numbers": []
+   }
+  ],
+  "tool_calls": 6,
+  "conclusion": "UNEXPLAINED: no hypothesis for interest_collected verified (1 tested).",
+  "agent": "llm:qwen2.5-3b-instruct",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "agent",
+    "kind": "tool_call",
+    "thought": "First, let's compute the interest_plus_other variant to see if it reduces the reported break.",
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "interest_plus_other"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 766,
+    "tokens_out": 69,
+    "latency_ms": 20644,
+    "attempts": 1,
+    "cached": false
+   },
+   {
+    "n": 2,
+    "actor": "tool",
+    "kind": "observation",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "interest_plus_other"
+    },
+    "result": {
+     "variant": "interest_plus_other",
+     "metric": "interest_collected",
+     "period": "2026-08-31",
+     "value": "6194488.31000000",
+     "formula": "\u03a3 actualInterestCollectedAmount + \u03a3 actualOtherCollectedAmount."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 3,
+    "actor": "agent",
+    "kind": "conclude",
+    "thought": "The variant 'interest_plus_other' explains part of the gap but not all. Now check if it reduces the break. variant_reduces_break",
+    "tool": null,
+    "args": {
+     "kind": "variant_matches_reported",
+     "variant": "interest_plus_other"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 882,
+    "tokens_out": 73,
+    "latency_ms": 17789,
+    "attempts": 1,
+    "cached": false
+   },
+   {
+    "n": 4,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "interest_plus_other"
+    },
+    "result": {
+     "variant": "interest_plus_other",
+     "metric": "interest_collected",
+     "period": "2026-08-31",
+     "value": "6194488.31000000",
+     "formula": "\u03a3 actualInterestCollectedAmount + \u03a3 actualOtherCollectedAmount."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 5,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-09-30",
+     "variant": "interest_plus_other"
+    },
+    "result": {
+     "variant": "interest_plus_other",
+     "metric": "interest_collected",
+     "period": "2026-09-30",
+     "value": "5910905.86000000",
+     "formula": "\u03a3 actualInterestCollectedAmount + \u03a3 actualOtherCollectedAmount."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 6,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-10-31",
+     "variant": "interest_plus_other"
+    },
+    "result": {
+     "variant": "interest_plus_other",
+     "metric": "interest_collected",
+     "period": "2026-10-31",
+     "value": "5749342.35000000",
+     "formula": "\u03a3 actualInterestCollectedAmount + \u03a3 actualOtherCollectedAmount."
+    },
+    "passed": false,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 7,
+    "actor": "agent",
+    "kind": "tool_call",
+    "thought": "The current variant does not explain the gap in every period. Let's try another one.",
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "interest_plus_principal"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 1176,
+    "tokens_out": 68,
+    "latency_ms": 19748,
+    "attempts": 1,
+    "cached": false
+   },
+   {
+    "n": 8,
+    "actor": "tool",
+    "kind": "observation",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "interest_plus_principal"
+    },
+    "result": {
+     "error": "'interest_plus_principal'"
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 9,
+    "actor": "agent",
+    "kind": "tool_call",
+    "thought": "The first variant did not reduce the break, so let's try another one.",
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "interest_plus_principal"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 1222,
+    "tokens_out": 66,
+    "latency_ms": 15360,
+    "attempts": 1,
+    "cached": false
+   },
+   {
+    "n": 10,
+    "actor": "tool",
+    "kind": "observation",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "interest_plus_principal"
+    },
+    "result": {
+     "error": "'interest_plus_principal'"
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 4046,
+  "tokens_out": 276,
+  "latency_s": 73.54
+ },
+ {
+  "metric": "dpd_31_60_count",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_31_60_count verified (0 tested).",
+  "agent": "llm:qwen2.5-3b-instruct",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "verifier",
+    "kind": "guardrail",
+    "thought": "Skipped: no check is defined for this figure, so no cause the agent proposed could be verified. No model calls spent.",
+    "tool": null,
+    "args": {},
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
+ },
+ {
+  "metric": "dpd_31_60_balance",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_31_60_balance verified (0 tested).",
+  "agent": "llm:qwen2.5-3b-instruct",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "verifier",
+    "kind": "guardrail",
+    "thought": "Skipped: no check is defined for this figure, so no cause the agent proposed could be verified. No model calls spent.",
+    "tool": null,
+    "args": {},
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
+ },
+ {
+  "metric": "dpd_61_90_count",
+  "periods": [
+   "2026-08-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_61_90_count verified (0 tested).",
+  "agent": "llm:qwen2.5-3b-instruct",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "verifier",
+    "kind": "guardrail",
+    "thought": "Skipped: no check is defined for this figure, so no cause the agent proposed could be verified. No model calls spent.",
+    "tool": null,
+    "args": {},
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
+ },
+ {
+  "metric": "dpd_61_90_balance",
+  "periods": [
+   "2026-08-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_61_90_balance verified (0 tested).",
+  "agent": "llm:qwen2.5-3b-instruct",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "verifier",
+    "kind": "guardrail",
+    "thought": "Skipped: no check is defined for this figure, so no cause the agent proposed could be verified. No model calls spent.",
+    "tool": null,
+    "args": {},
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
+ },
+ {
+  "metric": "dpd_total_count",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_total_count verified (0 tested).",
+  "agent": "llm:qwen2.5-3b-instruct",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "verifier",
+    "kind": "guardrail",
+    "thought": "Skipped: no check is defined for this figure, so no cause the agent proposed could be verified. No model calls spent.",
+    "tool": null,
+    "args": {},
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
+ },
+ {
+  "metric": "dpd_total_balance",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_total_balance verified (0 tested).",
+  "agent": "llm:qwen2.5-3b-instruct",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "verifier",
+    "kind": "guardrail",
+    "thought": "Skipped: no check is defined for this figure, so no cause the agent proposed could be verified. No model calls spent.",
+    "tool": null,
+    "args": {},
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
+ },
+ {
+  "metric": "dpd_total_pct_of_pool_end",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_total_pct_of_pool_end verified (0 tested).",
+  "agent": "llm:qwen2.5-3b-instruct",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "verifier",
+    "kind": "guardrail",
+    "thought": "Skipped: no check is defined for this figure, so no cause the agent proposed could be verified. No model calls spent.",
+    "tool": null,
+    "args": {},
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
+ },
+ {
+  "metric": "charged_off_count",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for charged_off_count verified (0 tested).",
+  "agent": "llm:qwen2.5-3b-instruct",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "verifier",
+    "kind": "guardrail",
+    "thought": "Skipped: no check is defined for this figure, so no cause the agent proposed could be verified. No model calls spent.",
+    "tool": null,
+    "args": {},
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
+ },
+ {
+  "metric": "charged_off_principal",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [
+   {
+    "metric": "charged_off_principal",
+    "statement": "charged_off_principal metric is reduced by charge_offs_net_of_reinstatements in 2026-08-31 period.",
+    "check": {
+     "kind": "variant_matches_reported",
+     "variant": "charge_offs_net_of_reinstatements"
+    },
+    "verified": false,
+    "results": [
+     {
+      "period": "2026-08-31",
+      "ours_variant": "1301276.29000000",
+      "reported": "1309417.89",
+      "residual": "-8141.60000000",
+      "tolerance": "0.01",
+      "explained_fraction": "0.9767",
+      "passed": false
+     },
+     {
+      "period": "2026-09-30",
+      "ours_variant": "1074841.73000000",
+      "reported": "1067188.67",
+      "residual": "7653.06000000",
+      "tolerance": "0.01",
+      "explained_fraction": "0.9874",
+      "passed": false
+     },
+     {
+      "period": "2026-10-31",
+      "ours_variant": "1174056.62000000",
+      "reported": "1182383.82",
+      "residual": "-8327.20000000",
+      "tolerance": "0.01",
+      "explained_fraction": "0.9814",
+      "passed": false
+     }
+    ],
+    "proposed_by": "llm:qwen2.5-3b-instruct",
+    "ungrounded_numbers": []
+   }
+  ],
+  "tool_calls": 6,
+  "conclusion": "UNEXPLAINED: no hypothesis for charged_off_principal verified (1 tested).",
+  "agent": "llm:qwen2.5-3b-instruct",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "agent",
+    "kind": "tool_call",
+    "thought": "First, let's compute the charged_off_principal and compare it to the reported value for each period.",
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "charged_off_principal"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 834,
+    "tokens_out": 71,
+    "latency_ms": 23389,
+    "attempts": 1,
+    "cached": false
+   },
+   {
+    "n": 2,
+    "actor": "tool",
+    "kind": "observation",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "charged_off_principal"
+    },
+    "result": {
+     "error": "'charged_off_principal'"
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 3,
+    "actor": "agent",
+    "kind": "tool_call",
+    "thought": "The first variant did not work, let's try the second one.",
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "charge_offs_net_of_reinstatements"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 879,
+    "tokens_out": 71,
+    "latency_ms": 16216,
+    "attempts": 1,
+    "cached": false
+   },
+   {
+    "n": 4,
+    "actor": "tool",
+    "kind": "observation",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "charge_offs_net_of_reinstatements"
+    },
+    "result": {
+     "variant": "charge_offs_net_of_reinstatements",
+     "metric": "charged_off_principal",
+     "period": "2026-08-31",
+     "value": "1301276.29000000",
+     "formula": "\u03a3 chargedoffPrincipalAmount + \u03a3 otherPrincipalAdjustmentAmount (CarMax reports\n    reinstated principal as a negative adjustment, EX-103 Item 3(f)(15))."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 5,
+    "actor": "agent",
+    "kind": "conclude",
+    "thought": "The variant 'charge_offs_net_of_reinstatements' explains most of the gap, but not all. Now check if it reduces the break. charged_off_principal metric is reduced by charge_offs_net_of_reinstatements in 2026-08-31 period.",
+    "tool": null,
+    "args": {
+     "kind": "variant_matches_reported",
+     "variant": "charge_offs_net_of_reinstatements"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 1033,
+    "tokens_out": 110,
+    "latency_ms": 27779,
+    "attempts": 1,
+    "cached": false
+   },
+   {
+    "n": 6,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "charge_offs_net_of_reinstatements"
+    },
+    "result": {
+     "variant": "charge_offs_net_of_reinstatements",
+     "metric": "charged_off_principal",
+     "period": "2026-08-31",
+     "value": "1301276.29000000",
+     "formula": "\u03a3 chargedoffPrincipalAmount + \u03a3 otherPrincipalAdjustmentAmount (CarMax reports\n    reinstated principal as a negative adjustment, EX-103 Item 3(f)(15))."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 7,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-09-30",
+     "variant": "charge_offs_net_of_reinstatements"
+    },
+    "result": {
+     "variant": "charge_offs_net_of_reinstatements",
+     "metric": "charged_off_principal",
+     "period": "2026-09-30",
+     "value": "1074841.73000000",
+     "formula": "\u03a3 chargedoffPrincipalAmount + \u03a3 otherPrincipalAdjustmentAmount (CarMax reports\n    reinstated principal as a negative adjustment, EX-103 Item 3(f)(15))."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 8,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-10-31",
+     "variant": "charge_offs_net_of_reinstatements"
+    },
+    "result": {
+     "variant": "charge_offs_net_of_reinstatements",
+     "metric": "charged_off_principal",
+     "period": "2026-10-31",
+     "value": "1174056.62000000",
+     "formula": "\u03a3 chargedoffPrincipalAmount + \u03a3 otherPrincipalAdjustmentAmount (CarMax reports\n    reinstated principal as a negative adjustment, EX-103 Item 3(f)(15))."
+    },
+    "passed": false,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 9,
+    "actor": "agent",
+    "kind": "tool_call",
+    "thought": "The variant 'charge_offs_net_of_reinstatements' did not fully explain the gap, as indicated by the residual. Let's try another approach.",
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "charged_off_principal_net_of_reinstatements"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 1334,
+    "tokens_out": 88,
+    "latency_ms": 23977,
+    "attempts": 1,
+    "cached": false
+   },
+   {
+    "n": 10,
+    "actor": "tool",
+    "kind": "observation",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "charged_off_principal_net_of_reinstatements"
+    },
+    "result": {
+     "error": "'charged_off_principal_net_of_reinstatements'"
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 4080,
+  "tokens_out": 340,
+  "latency_s": 91.36
+ },
+ {
+  "metric": "recoveries_count",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for recoveries_count verified (0 tested).",
+  "agent": "llm:qwen2.5-3b-instruct",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "verifier",
+    "kind": "guardrail",
+    "thought": "Skipped: no check is defined for this figure, so no cause the agent proposed could be verified. No model calls spent.",
+    "tool": null,
+    "args": {},
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
+ },
+ {
+  "metric": "recoveries",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for recoveries verified (0 tested).",
+  "agent": "llm:qwen2.5-3b-instruct",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "verifier",
+    "kind": "guardrail",
+    "thought": "Skipped: no check is defined for this figure, so no cause the agent proposed could be verified. No model calls spent.",
+    "tool": null,
+    "args": {},
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
+ },
+ {
+  "metric": "net_losses",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for net_losses verified (0 tested).",
+  "agent": "llm:qwen2.5-3b-instruct",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "verifier",
+    "kind": "guardrail",
+    "thought": "Skipped: no check is defined for this figure, so no cause the agent proposed could be verified. No model calls spent.",
+    "tool": null,
+    "args": {},
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
+ },
+ {
+  "metric": "net_loss_ratio_begin",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [],
+  "tool_calls": 0,
+  "conclusion": "UNEXPLAINED: no hypothesis for net_loss_ratio_begin verified (0 tested).",
+  "agent": "llm:qwen2.5-3b-instruct",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "verifier",
+    "kind": "guardrail",
+    "thought": "Skipped: no check is defined for this figure, so no cause the agent proposed could be verified. No model calls spent.",
+    "tool": null,
+    "args": {},
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
+ },
+ {
+  "metric": "extended_balance",
+  "periods": [
+   "2026-08-31",
+   "2026-09-30",
+   "2026-10-31"
+  ],
+  "hypotheses": [
+   {
+    "metric": "extended_balance",
+    "statement": "extended_balance_end variant reduces the gap between our computation and the reported value.",
+    "check": {
+     "kind": "variant_reduces_break",
+     "variant": "extended_balance_end"
+    },
+    "verified": true,
+    "results": [
+     {
+      "period": "2026-08-31",
+      "ours_variant": "3885358.62000000",
+      "reported": "3885358.62",
+      "residual": "0E-8",
+      "tolerance": "0.01",
+      "explained_fraction": "1.0000",
+      "passed": true
+     },
+     {
+      "period": "2026-09-30",
+      "ours_variant": "4123326.92000000",
+      "reported": "4124708.06",
+      "residual": "-1381.14000000",
+      "tolerance": "0.01",
+      "explained_fraction": "0.9876",
+      "passed": true
+     },
+     {
+      "period": "2026-10-31",
+      "ours_variant": "4016207.38000000",
+      "reported": "4016207.38",
+      "residual": "0E-8",
+      "tolerance": "0.01",
+      "explained_fraction": "1.0000",
+      "passed": true
+     }
+    ],
+    "proposed_by": "llm:qwen2.5-3b-instruct",
+    "ungrounded_numbers": []
+   }
+  ],
+  "tool_calls": 4,
+  "conclusion": "PARTLY EXPLAINED (>= 98.8% of the difference in every period): extended_balance_end variant reduces the gap between our computation and the reported value.",
+  "agent": "llm:qwen2.5-3b-instruct",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "agent",
+    "kind": "tool_call",
+    "thought": "First, let's compute the extended_balance_end for each period to see how it compares with our computed values.",
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "extended_balance_end"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 800,
+    "tokens_out": 73,
+    "latency_ms": 22409,
+    "attempts": 1,
+    "cached": false
+   },
+   {
+    "n": 2,
+    "actor": "tool",
+    "kind": "observation",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "extended_balance_end"
+    },
+    "result": {
+     "variant": "extended_balance_end",
+     "metric": "extended_balance",
+     "period": "2026-08-31",
+     "value": "3885358.62000000",
+     "formula": "\u03a3 end balance of loans with paymentExtendedNumber > 0 (the metric uses begin balance)."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 3,
+    "actor": "agent",
+    "kind": "conclude",
+    "thought": "The computed variant matches the reported end balance, suggesting it might be a good candidate to reduce the break. extended_balance_end variant reduces the gap between our computation and the reported value.",
+    "tool": null,
+    "args": {
+     "kind": "variant_reduces_break",
+     "variant": "extended_balance_end"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 915,
+    "tokens_out": 80,
+    "latency_ms": 20537,
+    "attempts": 1,
+    "cached": false
+   },
+   {
+    "n": 4,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "extended_balance_end"
+    },
+    "result": {
+     "variant": "extended_balance_end",
+     "metric": "extended_balance",
+     "period": "2026-08-31",
+     "value": "3885358.62000000",
+     "formula": "\u03a3 end balance of loans with paymentExtendedNumber > 0 (the metric uses begin balance)."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 5,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-09-30",
+     "variant": "extended_balance_end"
+    },
+    "result": {
+     "variant": "extended_balance_end",
+     "metric": "extended_balance",
+     "period": "2026-09-30",
+     "value": "4123326.92000000",
+     "formula": "\u03a3 end balance of loans with paymentExtendedNumber > 0 (the metric uses begin balance)."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 6,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-10-31",
+     "variant": "extended_balance_end"
+    },
+    "result": {
+     "variant": "extended_balance_end",
+     "metric": "extended_balance",
+     "period": "2026-10-31",
+     "value": "4016207.38000000",
+     "formula": "\u03a3 end balance of loans with paymentExtendedNumber > 0 (the metric uses begin balance)."
+    },
+    "passed": true,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 1715,
+  "tokens_out": 153,
+  "latency_s": 42.95
+ }
+]

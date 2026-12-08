@@ -30,7 +30,9 @@ certificates and the prospectus).
 | **Investigate breaks** | Hypotheses are *verified by code* in every period, using read-only tools under a call budget. | WA original term **explained** (payments convention); charge-offs **≥97.7% explained** ([investigations](docs/reports/investigations_carmax-2025-2.md)) |
 | **Review + audit** | A LangGraph `interrupt` for approve / override (comment required) / send back. Append-only, hash-chained audit log. Excel + PDF pack. | [demo pack](docs/reports/packs/) |
 | **Messy tapes** | A seeded messifier (incl. opaque `Col_N` headers) and a Column Mapping Agent with a validation gate. | **92.9%** accuracy on 30 held-out seeds ([mapping](results/column_mapping.md)) |
-| **Evaluate** | A gym-style environment (`reset`/`step`), a corruptor, deterministic verifiers, and a leaderboard. | see below |
+| **LLM agent** | A tool-calling break investigator run on a free open-weights model (Qwen2.5-3B, local, CPU) with schema-constrained decoding, a tagged-union action, a grounding check and verifier feedback. Every step is traced. | scoped agent explains **2 of 20** real breaks with **0 wrong-figure proposals** ([ablation](results/investigator_ablation.md)) |
+| **Trust** | Confidence calibration (ECE, isotonic regression) and a human-deferral threshold chosen on dev seeds, reported on held-out test seeds. | **54.2%** of columns auto-accepted at **99.3%** accuracy; ECE 0.178 → 0.025 ([calibration](results/calibration.md)) |
+| **Evaluate** | A gym-style environment (`reset`/`step`), a corruptor, deterministic verifiers, a leaderboard, and an **eval regression gate in CI**. | see below |
 
 ## Evaluation (from [`results/leaderboard.md`](results/leaderboard.md), 20 seeds)
 | Task | Best agent | Score | Ablation |
@@ -40,9 +42,27 @@ certificates and the prospectus).
 | Rule extraction (16-rule gold set) | pattern baseline, BM25@12 | **0.700** | hybrid@8 0.632 · dense@8 0.632 |
 | Reconciliation root cause | exact subset-sum search | **1.000** | greedy 0.000 |
 
-LLM agents plug into the same environment (`scripts/run_eval.py --llm anthropic:<model>`), but
-**no LLM numbers are reported yet**: no API key was available while this was built (ADR 0006),
-and none are invented. The environment is documented in [`docs/environment.md`](docs/environment.md).
+CI runs the suite on the committed sample and **fails the build if any agent's score drops**
+below [`results/eval_baseline.json`](results/eval_baseline.json) (`scripts/eval_gate.py`).
+The environment is documented in [`docs/environment.md`](docs/environment.md).
+
+## The LLM agent on real breaks (from [`results/investigator_ablation.md`](results/investigator_ablation.md))
+Same 20 breaking figures (Aug–Oct 2026), same read-only tools, same verifier. The model is
+Qwen2.5-3B-Instruct (open weights, Q4_K_M) served locally by llama.cpp on 2 CPU cores: no API key,
+no cost. A cause counts only if code reproduces the servicer's figure with it in every month.
+
+| Investigator | Explained | Proposals rejected by verifier | Wrong-figure proposals | Tokens | Model time |
+|---|---|---|---|---|---|
+| Playbook (fixed list of causes) | **4 of 20** | 4 of 8 | 0 | – | – |
+| LLM agent, all checks offered | 0 of 20 | 16 of 16 | 13 | 63,630 | 19.9 min |
+| LLM agent, scoped + verifier feedback | 2 of 20 | 4 of 6 | **0** | 22,048 | 7.0 min |
+
+What this shows: a small model left alone proposed plausible-sounding but wrong causes, and **every
+one was caught** by the deterministic verifier. Scoping its options to the figure's own checks and
+feeding the verifier's verdict back removed wrong-figure proposals and cut tokens by 65%, but the
+3B model still trails the hand-written playbook. Every step is visible on the UI's **Agent
+traces** page. Frontier models plug in with one setting (`--provider anthropic|openai`); none were
+run, because the build spends no money (ADR 0006).
 
 ## Quick start
 ```bash
@@ -77,13 +97,14 @@ See [`docs/architecture.md`](docs/architecture.md) (Mermaid diagram), and the AD
 |---|---|
 | ![Reconciliation](docs/img/recon.png) | ![Investigations](docs/img/breaks.png) |
 | ![Rules](docs/img/rules.png) | ![Review](docs/img/review.png) |
+| ![Agent traces](docs/img/agents.png) | ![Calibration](docs/img/trust.png) |
 
 ## Limitations
 - **One trust, one servicer.** CarMax's certificate format is parsed with a curated label map. Ally 2025-1 is shortlisted as the second servicer.
-- **Unexplained breaks remain.** Pool balance ($645–$1,230), WA remaining term (+0.47 months), interest (−1%), the 31–60 delinquency bucket (1–2 loans) and extensions. See [`docs/open_questions.md`](docs/open_questions.md).
+- **Unexplained breaks remain.** Pool balance ($645–$1,230), principal (about ±$8k), interest (−1%), the 31–60 delinquency bucket (1–2 identified loans) and losses. WA remaining term and extensions are only partly explained. See [`docs/open_questions.md`](docs/open_questions.md).
 - **Draft gold set.** The rule gold set is drafted from the prospectus with machine-verified quotes, and still needs human verification.
 - **Injected errors in the environment.** These are realistic but synthetic. Root cause is constructed to have an exact answer.
-- **No LLM numbers yet.** No real-LLM results were run during the build (no key). All LLM paths are FakeLLM-tested.
+- **Only a small local model was run.** The LLM agent numbers come from a 3B open-weights model on CPU. No frontier model was run (no key, no spend); the report labeller, rule extractor and column mapper LLM paths are FakeLLM-tested only.
 - **No deployed URL yet.** The deploy is a Docker image plus a Render blueprint; a live URL needs an account.
 
 ## Honest scope statement
@@ -91,7 +112,7 @@ This uses public consumer auto ABS data. Middle-market private credit tapes are 
 the workflow (crack → validate → compute → apply rules → reconcile → human review) is the same.
 
 ## Future work
-- Run and compare LLM agents (labeler, rule extractor, mapper, investigator) on the leaderboard.
+- Run frontier models through the same harness and add them to the investigator ablation and the leaderboard.
 - Extend the investigator's checks to delinquency timing, interest allocation and extension definitions.
 - Add a second servicer (Ally 2025-1) to test generalization of the report parser and the mapping.
 - Neural dense retrieval, compared on the same retrieval-recall table.

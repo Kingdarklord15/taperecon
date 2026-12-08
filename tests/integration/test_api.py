@@ -23,6 +23,19 @@ def test_read_endpoints() -> None:
     assert len(rules["rules"]) == 12 and rules["status"].startswith("DRAFT")
     audit = client.get(f"/api/deals/{DEAL}/audit/demo").json()
     assert audit["chain_problems"] == [] and audit["events"]
+
+
+def test_ai_reliability_endpoints() -> None:
+    pb = client.get(f"/api/deals/{DEAL}/investigations").json()
+    assert all("trace" in i for i in pb)
+    llm = client.get(f"/api/deals/{DEAL}/investigations?agent=llm").json()
+    assert llm[0]["agent"].startswith("llm:")
+    assert client.get(f"/api/deals/{DEAL}/investigations?agent=x").status_code == 400
+    cal = client.get(f"/api/deals/{DEAL}/calibration").json()
+    assert cal["calibrated"]["ece"] < cal["ece"]
+    abl = client.get(f"/api/deals/{DEAL}/investigator-ablation").json()
+    assert [r["file"] for r in abl][0] == "investigations.json"
+    assert client.get("/api/eval-gate").json()["scores"]
     assert client.get("/api/leaderboard").json()["tasks"]
     assert client.get("/").status_code == 200
     assert client.get("/api/deals/nope/dq").status_code == 404

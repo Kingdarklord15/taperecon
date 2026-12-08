@@ -8,7 +8,12 @@
   ],
   "hypotheses": [],
   "tool_calls": 0,
-  "conclusion": "UNEXPLAINED: no hypothesis for pool_balance_begin verified (0 tested)."
+  "conclusion": "UNEXPLAINED: no hypothesis for pool_balance_begin verified (0 tested).",
+  "agent": "playbook",
+  "trace": [],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
  },
  {
   "metric": "pool_balance_end",
@@ -55,11 +60,108 @@
       "passed": false
      }
     ],
-    "proposed_by": "playbook"
+    "proposed_by": "playbook",
+    "ungrounded_numbers": []
    }
   ],
   "tool_calls": 3,
-  "conclusion": "UNEXPLAINED: no hypothesis for pool_balance_end verified (1 tested)."
+  "conclusion": "UNEXPLAINED: no hypothesis for pool_balance_end verified (1 tested).",
+  "agent": "playbook",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "agent",
+    "kind": "conclude",
+    "thought": "The servicer excludes credit balances from the pool balance.",
+    "tool": null,
+    "args": {
+     "kind": "variant_matches_reported",
+     "variant": "pool_balance_excl_credit"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 2,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "pool_balance_excl_credit"
+    },
+    "result": {
+     "variant": "pool_balance_excl_credit",
+     "metric": "pool_balance_end",
+     "period": "2026-08-31",
+     "value": "744970252.15000000",
+     "formula": "\u03a3 max(end balance, 0)."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 3,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-09-30",
+     "variant": "pool_balance_excl_credit"
+    },
+    "result": {
+     "variant": "pool_balance_excl_credit",
+     "metric": "pool_balance_end",
+     "period": "2026-09-30",
+     "value": "715581395.11000000",
+     "formula": "\u03a3 max(end balance, 0)."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 4,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-10-31",
+     "variant": "pool_balance_excl_credit"
+    },
+    "result": {
+     "variant": "pool_balance_excl_credit",
+     "metric": "pool_balance_end",
+     "period": "2026-10-31",
+     "value": "688359623.91000000",
+     "formula": "\u03a3 max(end balance, 0)."
+    },
+    "passed": false,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
  },
  {
   "metric": "wa_original_term",
@@ -106,11 +208,108 @@
       "passed": true
      }
     ],
-    "proposed_by": "playbook"
+    "proposed_by": "playbook",
+    "ungrounded_numbers": []
    }
   ],
   "tool_calls": 3,
-  "conclusion": "EXPLAINED: The certificate counts scheduled payments (term - grace period + 1), not calendar months from origination to maturity (EX-103 Item 3(c)(4))."
+  "conclusion": "EXPLAINED: The certificate counts scheduled payments (term - grace period + 1), not calendar months from origination to maturity (EX-103 Item 3(c)(4)).",
+  "agent": "playbook",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "agent",
+    "kind": "conclude",
+    "thought": "The certificate counts scheduled payments (term - grace period + 1), not calendar months from origination to maturity (EX-103 Item 3(c)(4)).",
+    "tool": null,
+    "args": {
+     "kind": "variant_matches_reported",
+     "variant": "wa_original_term_payments"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 2,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "wa_original_term_payments"
+    },
+    "result": {
+     "variant": "wa_original_term_payments",
+     "metric": "wa_original_term",
+     "period": "2026-08-31",
+     "value": "66.9360296613",
+     "formula": "\u03a3((originalLoanTerm - gracePeriodNumber + 1) \u00d7 end) / \u03a3 end: number of scheduled payments\n    (prospectus convention) instead of calendar months (EX-103 convention)."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 3,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-09-30",
+     "variant": "wa_original_term_payments"
+    },
+    "result": {
+     "variant": "wa_original_term_payments",
+     "metric": "wa_original_term",
+     "period": "2026-09-30",
+     "value": "66.9666716522",
+     "formula": "\u03a3((originalLoanTerm - gracePeriodNumber + 1) \u00d7 end) / \u03a3 end: number of scheduled payments\n    (prospectus convention) instead of calendar months (EX-103 convention)."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 4,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-10-31",
+     "variant": "wa_original_term_payments"
+    },
+    "result": {
+     "variant": "wa_original_term_payments",
+     "metric": "wa_original_term",
+     "period": "2026-10-31",
+     "value": "67.0063769154",
+     "formula": "\u03a3((originalLoanTerm - gracePeriodNumber + 1) \u00d7 end) / \u03a3 end: number of scheduled payments\n    (prospectus convention) instead of calendar months (EX-103 convention)."
+    },
+    "passed": true,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
  },
  {
   "metric": "wa_remaining_term",
@@ -157,7 +356,8 @@
       "passed": false
      }
     ],
-    "proposed_by": "playbook"
+    "proposed_by": "playbook",
+    "ungrounded_numbers": []
    },
    {
     "metric": "wa_remaining_term",
@@ -196,7 +396,8 @@
       "passed": false
      }
     ],
-    "proposed_by": "playbook"
+    "proposed_by": "playbook",
+    "ungrounded_numbers": []
    },
    {
     "metric": "wa_remaining_term",
@@ -235,11 +436,288 @@
       "passed": true
      }
     ],
-    "proposed_by": "playbook"
+    "proposed_by": "playbook",
+    "ungrounded_numbers": []
    }
   ],
   "tool_calls": 9,
-  "conclusion": "PARTLY EXPLAINED (>= 94.6% of the difference in every period): The certificate counts remaining scheduled payments (remaining term - grace period + 1), the same convention as WA original term."
+  "conclusion": "PARTLY EXPLAINED (>= 94.6% of the difference in every period): The certificate counts remaining scheduled payments (remaining term - grace period + 1), the same convention as WA original term.",
+  "agent": "playbook",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "agent",
+    "kind": "conclude",
+    "thought": "The certificate's remaining term is half a month shorter (mid-period convention).",
+    "tool": null,
+    "args": {
+     "kind": "variant_matches_reported",
+     "variant": "wa_remaining_term_minus_half"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 2,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "wa_remaining_term_minus_half"
+    },
+    "result": {
+     "variant": "wa_remaining_term_minus_half",
+     "metric": "wa_remaining_term",
+     "period": "2026-08-31",
+     "value": "45.2156616383",
+     "formula": "\u03a3((remainingTermToMaturityNumber - 0.5) \u00d7 end) / \u03a3 end."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 3,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-09-30",
+     "variant": "wa_remaining_term_minus_half"
+    },
+    "result": {
+     "variant": "wa_remaining_term_minus_half",
+     "metric": "wa_remaining_term",
+     "period": "2026-09-30",
+     "value": "44.3470729141",
+     "formula": "\u03a3((remainingTermToMaturityNumber - 0.5) \u00d7 end) / \u03a3 end."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 4,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-10-31",
+     "variant": "wa_remaining_term_minus_half"
+    },
+    "result": {
+     "variant": "wa_remaining_term_minus_half",
+     "metric": "wa_remaining_term",
+     "period": "2026-10-31",
+     "value": "43.4665078412",
+     "formula": "\u03a3((remainingTermToMaturityNumber - 0.5) \u00d7 end) / \u03a3 end."
+    },
+    "passed": false,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 5,
+    "actor": "agent",
+    "kind": "conclude",
+    "thought": "The certificate weights remaining term by beginning-of-period balance.",
+    "tool": null,
+    "args": {
+     "kind": "variant_matches_reported",
+     "variant": "wa_remaining_term_begin_weighted"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 6,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "wa_remaining_term_begin_weighted"
+    },
+    "result": {
+     "variant": "wa_remaining_term_begin_weighted",
+     "metric": "wa_remaining_term",
+     "period": "2026-08-31",
+     "value": "45.6069883763",
+     "formula": "\u03a3(remainingTermToMaturityNumber \u00d7 begin) / \u03a3 begin."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 7,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-09-30",
+     "variant": "wa_remaining_term_begin_weighted"
+    },
+    "result": {
+     "variant": "wa_remaining_term_begin_weighted",
+     "metric": "wa_remaining_term",
+     "period": "2026-09-30",
+     "value": "44.7542683479",
+     "formula": "\u03a3(remainingTermToMaturityNumber \u00d7 begin) / \u03a3 begin."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 8,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-10-31",
+     "variant": "wa_remaining_term_begin_weighted"
+    },
+    "result": {
+     "variant": "wa_remaining_term_begin_weighted",
+     "metric": "wa_remaining_term",
+     "period": "2026-10-31",
+     "value": "43.8903328718",
+     "formula": "\u03a3(remainingTermToMaturityNumber \u00d7 begin) / \u03a3 begin."
+    },
+    "passed": false,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 9,
+    "actor": "agent",
+    "kind": "conclude",
+    "thought": "The certificate counts remaining scheduled payments (remaining term - grace period + 1), the same convention as WA original term.",
+    "tool": null,
+    "args": {
+     "kind": "variant_reduces_break",
+     "variant": "wa_remaining_term_payments"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 10,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "wa_remaining_term_payments"
+    },
+    "result": {
+     "variant": "wa_remaining_term_payments",
+     "metric": "wa_remaining_term",
+     "period": "2026-08-31",
+     "value": "45.2465624780",
+     "formula": "\u03a3((remainingTermToMaturityNumber - gracePeriodNumber + 1) \u00d7 end) / \u03a3 end: remaining\n    *scheduled payments*, the same payment-count convention that explains WA original term."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 11,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-09-30",
+     "variant": "wa_remaining_term_payments"
+    },
+    "result": {
+     "variant": "wa_remaining_term_payments",
+     "metric": "wa_remaining_term",
+     "period": "2026-09-30",
+     "value": "44.3777914327",
+     "formula": "\u03a3((remainingTermToMaturityNumber - gracePeriodNumber + 1) \u00d7 end) / \u03a3 end: remaining\n    *scheduled payments*, the same payment-count convention that explains WA original term."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 12,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-10-31",
+     "variant": "wa_remaining_term_payments"
+    },
+    "result": {
+     "variant": "wa_remaining_term_payments",
+     "metric": "wa_remaining_term",
+     "period": "2026-10-31",
+     "value": "43.4973894467",
+     "formula": "\u03a3((remainingTermToMaturityNumber - gracePeriodNumber + 1) \u00d7 end) / \u03a3 end: remaining\n    *scheduled payments*, the same payment-count convention that explains WA original term."
+    },
+    "passed": true,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
  },
  {
   "metric": "principal_collected",
@@ -250,7 +728,12 @@
   ],
   "hypotheses": [],
   "tool_calls": 0,
-  "conclusion": "UNEXPLAINED: no hypothesis for principal_collected verified (0 tested)."
+  "conclusion": "UNEXPLAINED: no hypothesis for principal_collected verified (0 tested).",
+  "agent": "playbook",
+  "trace": [],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
  },
  {
   "metric": "interest_collected",
@@ -297,11 +780,108 @@
       "passed": false
      }
     ],
-    "proposed_by": "playbook"
+    "proposed_by": "playbook",
+    "ungrounded_numbers": []
    }
   ],
   "tool_calls": 3,
-  "conclusion": "UNEXPLAINED: no hypothesis for interest_collected verified (1 tested)."
+  "conclusion": "UNEXPLAINED: no hypothesis for interest_collected verified (1 tested).",
+  "agent": "playbook",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "agent",
+    "kind": "conclude",
+    "thought": "Line 17a includes other (non-interest) collections.",
+    "tool": null,
+    "args": {
+     "kind": "variant_matches_reported",
+     "variant": "interest_plus_other"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 2,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "interest_plus_other"
+    },
+    "result": {
+     "variant": "interest_plus_other",
+     "metric": "interest_collected",
+     "period": "2026-08-31",
+     "value": "6194488.31000000",
+     "formula": "\u03a3 actualInterestCollectedAmount + \u03a3 actualOtherCollectedAmount."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 3,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-09-30",
+     "variant": "interest_plus_other"
+    },
+    "result": {
+     "variant": "interest_plus_other",
+     "metric": "interest_collected",
+     "period": "2026-09-30",
+     "value": "5910905.86000000",
+     "formula": "\u03a3 actualInterestCollectedAmount + \u03a3 actualOtherCollectedAmount."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 4,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-10-31",
+     "variant": "interest_plus_other"
+    },
+    "result": {
+     "variant": "interest_plus_other",
+     "metric": "interest_collected",
+     "period": "2026-10-31",
+     "value": "5749342.35000000",
+     "formula": "\u03a3 actualInterestCollectedAmount + \u03a3 actualOtherCollectedAmount."
+    },
+    "passed": false,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
  },
  {
   "metric": "dpd_31_60_count",
@@ -312,7 +892,12 @@
   ],
   "hypotheses": [],
   "tool_calls": 0,
-  "conclusion": "UNEXPLAINED: no hypothesis for dpd_31_60_count verified (0 tested)."
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_31_60_count verified (0 tested).",
+  "agent": "playbook",
+  "trace": [],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
  },
  {
   "metric": "dpd_31_60_balance",
@@ -323,7 +908,12 @@
   ],
   "hypotheses": [],
   "tool_calls": 0,
-  "conclusion": "UNEXPLAINED: no hypothesis for dpd_31_60_balance verified (0 tested)."
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_31_60_balance verified (0 tested).",
+  "agent": "playbook",
+  "trace": [],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
  },
  {
   "metric": "dpd_61_90_count",
@@ -332,7 +922,12 @@
   ],
   "hypotheses": [],
   "tool_calls": 0,
-  "conclusion": "UNEXPLAINED: no hypothesis for dpd_61_90_count verified (0 tested)."
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_61_90_count verified (0 tested).",
+  "agent": "playbook",
+  "trace": [],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
  },
  {
   "metric": "dpd_61_90_balance",
@@ -341,7 +936,12 @@
   ],
   "hypotheses": [],
   "tool_calls": 0,
-  "conclusion": "UNEXPLAINED: no hypothesis for dpd_61_90_balance verified (0 tested)."
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_61_90_balance verified (0 tested).",
+  "agent": "playbook",
+  "trace": [],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
  },
  {
   "metric": "dpd_total_count",
@@ -352,7 +952,12 @@
   ],
   "hypotheses": [],
   "tool_calls": 0,
-  "conclusion": "UNEXPLAINED: no hypothesis for dpd_total_count verified (0 tested)."
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_total_count verified (0 tested).",
+  "agent": "playbook",
+  "trace": [],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
  },
  {
   "metric": "dpd_total_balance",
@@ -363,7 +968,12 @@
   ],
   "hypotheses": [],
   "tool_calls": 0,
-  "conclusion": "UNEXPLAINED: no hypothesis for dpd_total_balance verified (0 tested)."
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_total_balance verified (0 tested).",
+  "agent": "playbook",
+  "trace": [],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
  },
  {
   "metric": "dpd_total_pct_of_pool_end",
@@ -374,7 +984,12 @@
   ],
   "hypotheses": [],
   "tool_calls": 0,
-  "conclusion": "UNEXPLAINED: no hypothesis for dpd_total_pct_of_pool_end verified (0 tested)."
+  "conclusion": "UNEXPLAINED: no hypothesis for dpd_total_pct_of_pool_end verified (0 tested).",
+  "agent": "playbook",
+  "trace": [],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
  },
  {
   "metric": "charged_off_count",
@@ -385,7 +1000,12 @@
   ],
   "hypotheses": [],
   "tool_calls": 0,
-  "conclusion": "UNEXPLAINED: no hypothesis for charged_off_count verified (0 tested)."
+  "conclusion": "UNEXPLAINED: no hypothesis for charged_off_count verified (0 tested).",
+  "agent": "playbook",
+  "trace": [],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
  },
  {
   "metric": "charged_off_principal",
@@ -432,11 +1052,108 @@
       "passed": true
      }
     ],
-    "proposed_by": "playbook"
+    "proposed_by": "playbook",
+    "ungrounded_numbers": []
    }
   ],
   "tool_calls": 3,
-  "conclusion": "PARTLY EXPLAINED (>= 97.7% of the difference in every period): Reported defaults are net of reinstated principal (negative otherPrincipalAdjustment, EX-103 Item 3(f)(15))."
+  "conclusion": "PARTLY EXPLAINED (>= 97.7% of the difference in every period): Reported defaults are net of reinstated principal (negative otherPrincipalAdjustment, EX-103 Item 3(f)(15)).",
+  "agent": "playbook",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "agent",
+    "kind": "conclude",
+    "thought": "Reported defaults are net of reinstated principal (negative otherPrincipalAdjustment, EX-103 Item 3(f)(15)).",
+    "tool": null,
+    "args": {
+     "kind": "variant_reduces_break",
+     "variant": "charge_offs_net_of_reinstatements"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 2,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "charge_offs_net_of_reinstatements"
+    },
+    "result": {
+     "variant": "charge_offs_net_of_reinstatements",
+     "metric": "charged_off_principal",
+     "period": "2026-08-31",
+     "value": "1301276.29000000",
+     "formula": "\u03a3 chargedoffPrincipalAmount + \u03a3 otherPrincipalAdjustmentAmount (CarMax reports\n    reinstated principal as a negative adjustment, EX-103 Item 3(f)(15))."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 3,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-09-30",
+     "variant": "charge_offs_net_of_reinstatements"
+    },
+    "result": {
+     "variant": "charge_offs_net_of_reinstatements",
+     "metric": "charged_off_principal",
+     "period": "2026-09-30",
+     "value": "1074841.73000000",
+     "formula": "\u03a3 chargedoffPrincipalAmount + \u03a3 otherPrincipalAdjustmentAmount (CarMax reports\n    reinstated principal as a negative adjustment, EX-103 Item 3(f)(15))."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 4,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-10-31",
+     "variant": "charge_offs_net_of_reinstatements"
+    },
+    "result": {
+     "variant": "charge_offs_net_of_reinstatements",
+     "metric": "charged_off_principal",
+     "period": "2026-10-31",
+     "value": "1174056.62000000",
+     "formula": "\u03a3 chargedoffPrincipalAmount + \u03a3 otherPrincipalAdjustmentAmount (CarMax reports\n    reinstated principal as a negative adjustment, EX-103 Item 3(f)(15))."
+    },
+    "passed": true,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
  },
  {
   "metric": "recoveries_count",
@@ -446,7 +1163,12 @@
   ],
   "hypotheses": [],
   "tool_calls": 0,
-  "conclusion": "UNEXPLAINED: no hypothesis for recoveries_count verified (0 tested)."
+  "conclusion": "UNEXPLAINED: no hypothesis for recoveries_count verified (0 tested).",
+  "agent": "playbook",
+  "trace": [],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
  },
  {
   "metric": "recoveries",
@@ -457,7 +1179,12 @@
   ],
   "hypotheses": [],
   "tool_calls": 0,
-  "conclusion": "UNEXPLAINED: no hypothesis for recoveries verified (0 tested)."
+  "conclusion": "UNEXPLAINED: no hypothesis for recoveries verified (0 tested).",
+  "agent": "playbook",
+  "trace": [],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
  },
  {
   "metric": "net_losses",
@@ -468,7 +1195,12 @@
   ],
   "hypotheses": [],
   "tool_calls": 0,
-  "conclusion": "UNEXPLAINED: no hypothesis for net_losses verified (0 tested)."
+  "conclusion": "UNEXPLAINED: no hypothesis for net_losses verified (0 tested).",
+  "agent": "playbook",
+  "trace": [],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
  },
  {
   "metric": "net_loss_ratio_begin",
@@ -479,7 +1211,12 @@
   ],
   "hypotheses": [],
   "tool_calls": 0,
-  "conclusion": "UNEXPLAINED: no hypothesis for net_loss_ratio_begin verified (0 tested)."
+  "conclusion": "UNEXPLAINED: no hypothesis for net_loss_ratio_begin verified (0 tested).",
+  "agent": "playbook",
+  "trace": [],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
  },
  {
   "metric": "extended_balance",
@@ -526,10 +1263,107 @@
       "passed": true
      }
     ],
-    "proposed_by": "playbook"
+    "proposed_by": "playbook",
+    "ungrounded_numbers": []
    }
   ],
   "tool_calls": 3,
-  "conclusion": "PARTLY EXPLAINED (>= 98.8% of the difference in every period): The certificate reports the END-of-period balance of extended receivables; our metric uses the beginning balance."
+  "conclusion": "PARTLY EXPLAINED (>= 98.8% of the difference in every period): The certificate reports the END-of-period balance of extended receivables; our metric uses the beginning balance.",
+  "agent": "playbook",
+  "trace": [
+   {
+    "n": 1,
+    "actor": "agent",
+    "kind": "conclude",
+    "thought": "The certificate reports the END-of-period balance of extended receivables; our metric uses the beginning balance.",
+    "tool": null,
+    "args": {
+     "kind": "variant_reduces_break",
+     "variant": "extended_balance_end"
+    },
+    "result": null,
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 2,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-08-31",
+     "variant": "extended_balance_end"
+    },
+    "result": {
+     "variant": "extended_balance_end",
+     "metric": "extended_balance",
+     "period": "2026-08-31",
+     "value": "3885358.62000000",
+     "formula": "\u03a3 end balance of loans with paymentExtendedNumber > 0 (the metric uses begin balance)."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 3,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-09-30",
+     "variant": "extended_balance_end"
+    },
+    "result": {
+     "variant": "extended_balance_end",
+     "metric": "extended_balance",
+     "period": "2026-09-30",
+     "value": "4123326.92000000",
+     "formula": "\u03a3 end balance of loans with paymentExtendedNumber > 0 (the metric uses begin balance)."
+    },
+    "passed": null,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   },
+   {
+    "n": 4,
+    "actor": "verifier",
+    "kind": "check",
+    "thought": null,
+    "tool": "compute_variant",
+    "args": {
+     "period": "2026-10-31",
+     "variant": "extended_balance_end"
+    },
+    "result": {
+     "variant": "extended_balance_end",
+     "metric": "extended_balance",
+     "period": "2026-10-31",
+     "value": "4016207.38000000",
+     "formula": "\u03a3 end balance of loans with paymentExtendedNumber > 0 (the metric uses begin balance)."
+    },
+    "passed": true,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "latency_ms": 0,
+    "attempts": 0,
+    "cached": false
+   }
+  ],
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_s": 0.0
  }
 ]

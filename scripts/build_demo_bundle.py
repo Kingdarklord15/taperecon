@@ -31,6 +31,11 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     for name in ("metrics.json", "recon.json", "rule_results.json", "investigations.json"):
         shutil.copyfile(src / name, out / name)
+    if (src / "investigations_llm.json").exists():  # only after an LLM investigator run
+        shutil.copyfile(src / "investigations_llm.json", out / "investigations_llm.json")
+    for name in ("calibration.json", "eval_baseline.json", "investigator_ablation.json"):
+        if (ROOT / "results" / name).exists():
+            shutil.copyfile(ROOT / "results" / name, out / name)
     dq = json.loads((src / "dq" / "dq_report.json").read_text())
     (out / "dq_report.json").write_text(json.dumps(dq, indent=1))
     for name in ("leaderboard.json", "rule_extraction.json", "column_mapping.json"):
