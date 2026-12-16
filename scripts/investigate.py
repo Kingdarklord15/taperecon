@@ -19,10 +19,11 @@ from taperecon.audit.log import JsonlAuditLog, verify_chain
 from taperecon.config import Settings
 from taperecon.console import use_utf8_output
 from taperecon.deals import get_deal
-from taperecon.ingest.store import load_processed_tapes
+from taperecon.ingest.store import find_documents, load_processed_tapes
 from taperecon.recon.investigator import LLMInvestigator, PlaybookInvestigator, group_breaks
 from taperecon.recon.reconcile import ReconRow
 from taperecon.recon.tools import InvestigationTools
+from taperecon.reports.servicer import parse_certificate
 from taperecon.rules.registry import load_ruleset
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,6 +53,13 @@ def main() -> int:
             (s.processed_dir / deal.slug / "recon.json").read_text(encoding="utf-8")
         )["rows"]
     ]
+    # The servicer's report lines, for the agent's get_report_cell tool.
+    lines = {
+        d.period: parse_certificate(d.path)
+        for d in find_documents(
+            s.data_dir, deal.slug, deal.cik, False, "EX-99", deal.excluded_accessions
+        )
+    }
     rs, version = load_ruleset(ROOT / "data" / "rules", deal.slug)
     run_id = f"investigate-{deal.slug}-{a.agent}-{time.strftime('%Y%m%dT%H%M%S')}"
     audit = JsonlAuditLog(ROOT / "data" / "runs" / "audit")
@@ -80,7 +88,7 @@ def main() -> int:
     for metric, br in group_breaks(rows).items():
         if only and metric not in only:
             continue
-        tools = InvestigationTools(tapes, rows, {}, rs, audit, run_id, max_calls=12)
+        tools = InvestigationTools(tapes, rows, lines, rs, audit, run_id, max_calls=12)
         inv = agent.investigate(metric, br, tools)
         invs_json.append(inv.model_dump(mode="json"))
         md.append(

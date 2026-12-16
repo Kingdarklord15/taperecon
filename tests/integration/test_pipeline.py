@@ -323,3 +323,82 @@ def test_llm_investigator_skips_breaks_without_checks() -> None:
     fake = FakeLLM({})
     inv = LLMInvestigator(fake).investigate("recoveries", [_row("recoveries", "1", "2", p)], tools)
     assert fake.calls == [] and inv.trace[0].kind == "guardrail" and inv.tool_calls == 0
+
+
+def test_audit_log_stays_intact_with_two_writers(tmp_path: Path) -> None:
+    """`run` and `resume` are separate processes, so each has its own JsonlAuditLog. A writer
+    must notice events the other one added and never reuse its remembered position."""
+    first, second = JsonlAuditLog(tmp_path), JsonlAuditLog(tmp_path)
+    for i in range(3):
+        first.append("r", "system", "s", f"first {i}")
+        second.append("r", "human", "s", f"second {i}")
+    events = first.events("r")
+    assert [e.seq for e in events] == list(range(6)) and verify_chain(events) == []
+
+
+def test_llm_investigator_survives_bad_tool_arguments() -> None:
+    p = date(2026, 10, 31)
+    tools = InvestigationTools({p: _tape(["100", "300"], [60, 72], [1, 2])}, [], {}, RuleSet())
+
+    def call(tool: str, args: dict[str, object]) -> dict[str, object]:
+        return {"thought": "t", "action": {"type": "call_tool", "tool": tool, "args": args}}
+
+    steps = [
+        call("compute_variant", {"period": 2026, "variant": "wa_original_term_payments"}),
+        call("compare_periods", {}),
+    ]
+    inv = LLMInvestigator(FakeLLM({"investigate_break.v3": steps}), max_steps=2).investigate(
+        "wa_original_term", [_row("wa_original_term", "69.0", "68.25", p)], tools
+    )
+    errors = [t.result["error"] for t in inv.trace if t.kind == "observation"]
+    assert errors[0].startswith("TypeError") and errors[1].startswith("KeyError")
+
+
+def test_llm_investigator_stops_when_the_budget_runs_out_during_the_check() -> None:
+    p = date(2026, 10, 31)
+    tools = InvestigationTools(
+        {p: _tape(["100", "300"], [60, 72], [1, 2])}, [], {}, RuleSet(), max_calls=0
+    )
+    step = {
+        "thought": "t",
+        "action": {
+            "type": "conclude",
+            "hypothesis": "Payments convention.",
+            "check": {"kind": "variant_matches_reported", "variant": "wa_original_term_payments"},
+        },
+    }
+    inv = LLMInvestigator(FakeLLM({"investigate_break.v3": [step]})).investigate(
+        "wa_original_term", [_row("wa_original_term", "69.0", "68.25", p)], tools
+    )
+    assert inv.conclusion.startswith("UNEXPLAINED")  # never counted as verified
+    assert inv.trace[-1].kind == "guardrail" and "budget" in str(inv.trace[-1].thought)
+
+
+def test_a_number_the_model_put_in_a_tool_call_is_not_evidence() -> None:
+    p = date(2026, 10, 31)
+    tools = InvestigationTools({p: _tape(["100", "300"], [60, 72], [1, 2])}, [], {}, RuleSet())
+    steps = [
+        {
+            "thought": "look up a loan id I made up",
+            "action": {
+                "type": "call_tool",
+                "tool": "loan_history",
+                "args": {"asset_number": "4812"},
+            },
+        },
+        {
+            "thought": "conclude",
+            "action": {
+                "type": "conclude",
+                "hypothesis": "Payments convention; loan 4812 is affected.",
+                "check": {
+                    "kind": "variant_matches_reported",
+                    "variant": "wa_original_term_payments",
+                },
+            },
+        },
+    ]
+    inv = LLMInvestigator(FakeLLM({"investigate_break.v3": steps}), max_conclusions=1).investigate(
+        "wa_original_term", [_row("wa_original_term", "69.0", "68.25", p)], tools
+    )
+    assert inv.hypotheses[0].ungrounded_numbers == ["4812"] and not inv.hypotheses[0].verified

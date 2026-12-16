@@ -385,6 +385,10 @@ class LLMInvestigator:
             if m == metric or not self.scoped
         }
         history: list[dict[str, Any]] = []
+        # What tools and the verifier returned. The grounding check uses this and not
+        # ``history``, which also holds the model's own arguments: a number the model made up
+        # for a tool call must not count as a number it observed.
+        observed: list[Any] = []
         hyps: list[Hypothesis] = []
         trace: list[TraceStep] = []
         tin = tout = 0
@@ -485,11 +489,23 @@ class LLMInvestigator:
                     )
                 )
                 start = len(tools.tool_log)
-                results = run_check(step.check, rows, tools)
+                try:
+                    results = run_check(step.check, rows, tools)
+                except ToolBudgetExceeded as e:
+                    trace.append(
+                        TraceStep(
+                            n=len(trace) + 1,
+                            actor="verifier",
+                            kind="guardrail",
+                            thought=f"Stopped: {e}, so the proposal could not be checked.",
+                            passed=False,
+                        )
+                    )
+                    break
                 ok = all(r.passed for r in results)
                 trace += _tool_steps(tools, start, len(trace) + 1, "verifier")
                 trace[-1].passed = ok
-                shown = json.dumps(brk) + json.dumps(variants) + json.dumps(history, default=str)
+                shown = json.dumps(brk) + json.dumps(variants) + json.dumps(observed, default=str)
                 bad = ungrounded_numbers(step.hypothesis, shown)
                 if bad:
                     trace.append(
@@ -515,20 +531,22 @@ class LLMInvestigator:
                 if (ok and not bad) or len(hyps) >= self.max_conclusions:
                     break
                 # Feed the verifier's verdict back so the agent can revise once.
+                per_period = [
+                    {
+                        "period": r.period.isoformat(),
+                        "variant_value": str(r.ours_variant),
+                        "reported": str(r.reported),
+                        "share_of_gap_explained": str(r.explained_fraction),
+                        "passed": r.passed,
+                    }
+                    for r in results
+                ]
+                observed.append(per_period)
                 history.append(
                     {
                         "verifier": "REJECTED",
                         "check": step.check.model_dump(),
-                        "per_period": [
-                            {
-                                "period": r.period.isoformat(),
-                                "variant_value": str(r.ours_variant),
-                                "reported": str(r.reported),
-                                "share_of_gap_explained": str(r.explained_fraction),
-                                "passed": r.passed,
-                            }
-                            for r in results
-                        ],
+                        "per_period": per_period,
                         "ungrounded_numbers": bad,
                         "rule": "variant_matches_reported needs the residual within tolerance in every period; variant_reduces_break needs >= 0.9 of the gap explained in every period.",
                     }
@@ -550,8 +568,8 @@ class LLMInvestigator:
                 obs = self._call_tool(step, tools)
             except ToolBudgetExceeded:
                 break
-            except (ValueError, KeyError) as e:
-                obs = {"error": str(e)}
+            except (ValueError, KeyError, TypeError) as e:  # bad arguments from the model
+                obs = {"error": f"{type(e).__name__}: {e}"}
             if len(tools.tool_log) > start:
                 trace += _tool_steps(tools, start, len(trace) + 1, "tool")
             else:
@@ -565,6 +583,8 @@ class LLMInvestigator:
                         result=obs,
                     )
                 )
+            if not (isinstance(obs, dict) and "error" in obs):  # errors echo the arguments back
+                observed.append(obs)
             history.append({"tool": step.tool, "args": step.args, "observation": obs})
         return Investigation(
             metric=metric,

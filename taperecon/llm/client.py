@@ -76,6 +76,41 @@ class LLMClient(Protocol):
     ) -> tuple[dict[str, Any], Usage]: ...
 
 
+class InvalidJSON(ValueError):
+    """The model answered, but not with a JSON object (e.g. it was cut off at the token limit)."""
+
+    def __init__(self, message: str, text: str, usage: Usage) -> None:
+        super().__init__(message)
+        self.text = text
+        self.usage = usage
+
+
+RETRY_STATUSES = frozenset({429, 500, 502, 503, 504, 529})
+
+
+def _post(
+    http: httpx.Client,
+    url: str,
+    body: dict[str, Any],
+    tries: int = 3,
+    sleep: Callable[[float], None] = time.sleep,
+) -> dict[str, Any]:
+    """POST and return the JSON reply. Waits and retries when the server is busy or the
+    connection drops, so one hiccup doesn't end a long run. Other errors are raised at once."""
+    for attempt in range(1, tries + 1):
+        try:
+            r = http.post(url, json=body)
+            if r.status_code not in RETRY_STATUSES or attempt == tries:
+                r.raise_for_status()
+                data: dict[str, Any] = r.json()
+                return data
+        except httpx.TransportError:
+            if attempt == tries:
+                raise
+        sleep(2.0**attempt)  # 2 s, then 4 s
+    raise AssertionError("unreachable")
+
+
 def _hash(*parts: Any) -> str:
     return hashlib.sha256(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()
 
@@ -111,12 +146,9 @@ class AnthropicClient:
             ],
             "tool_choice": {"type": "tool", "name": "submit"},
         }
-        r = self._http.post("/v1/messages", json=body)
-        r.raise_for_status()
-        data = r.json()
-        block = next(b for b in data["content"] if b["type"] == "tool_use")
+        data = _post(self._http, "/v1/messages", body)
         u = data.get("usage", {})
-        return block["input"], Usage(
+        usage = Usage(
             self.model,
             prompt_key,
             _hash(system, user),
@@ -124,6 +156,10 @@ class AnthropicClient:
             u.get("output_tokens", 0),
             time.monotonic() - t0,
         )
+        for block in data["content"]:
+            if block["type"] == "tool_use":
+                return block["input"], usage
+        raise InvalidJSON("the answer has no structured output", str(data["content"]), usage)
 
 
 def grammar_friendly(schema: dict[str, Any]) -> dict[str, Any]:
@@ -191,12 +227,9 @@ class OpenAIClient:
                 else {"type": "json_schema", "json_schema": {"name": "answer", "schema": schema}}
             ),
         }
-        r = self._http.post("/v1/chat/completions", json=body)
-        r.raise_for_status()
-        data = r.json()
+        data = _post(self._http, "/v1/chat/completions", body)
         u = data.get("usage", {})
-        out = json.loads(data["choices"][0]["message"]["content"])
-        return out, Usage(
+        usage = Usage(
             self.model,
             prompt_key,
             _hash(system, user),
@@ -204,6 +237,11 @@ class OpenAIClient:
             u.get("completion_tokens", 0),
             time.monotonic() - t0,
         )
+        text = data["choices"][0]["message"]["content"] or ""
+        try:
+            return json.loads(text), usage
+        except json.JSONDecodeError as e:
+            raise InvalidJSON(f"the answer is not valid JSON: {e}", text, usage) from e
 
 
 @dataclass
@@ -281,7 +319,12 @@ def structured_call[T: BaseModel](
     last: Any = None
     msg = user
     for _attempt in range(max_retries + 1):
-        out, u = client.complete_json(prompt.system, msg, json_schema, prompt.key)
+        problem: ValueError | None = None
+        out: Any = None
+        try:
+            out, u = client.complete_json(prompt.system, msg, json_schema, prompt.key)
+        except InvalidJSON as e:
+            out, u, problem = e.text, e.usage, e
         total.input_tokens += u.input_tokens
         total.output_tokens += u.output_tokens
         total.latency_s += u.latency_s
@@ -289,6 +332,8 @@ def structured_call[T: BaseModel](
         total.attempts += 1
         last = out
         try:
+            if problem is not None:
+                raise problem
             obj = schema.model_validate(out)
             if extra_validator:
                 extra_validator(obj)
