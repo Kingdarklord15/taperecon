@@ -41,3 +41,19 @@ jobs:
         run: uv run pytest -m "not network" --cov --cov-report=term-missing
       - name: Eval regression gate (agent scores must not drop)
         run: uv run python scripts/eval_gate.py
+
+  windows: # catches what Linux hides, such as files opened without an encoding
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --all-groups --python 3.12
+      - name: Test
+        run: uv run pytest -m "not network"
+      - name: Whole pipeline on the sample
+        run: uv run python scripts/run_all.py
+      - name: Eval regression gate
+        run: uv run python scripts/eval_gate.py

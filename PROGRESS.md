@@ -214,3 +214,11 @@
 - **Calibration and deferral** (`results/calibration.md`): threshold chosen on dev seeds, reported on test: 54.2% of columns auto-accepted at 99.3% accuracy. Isotonic calibration: ECE 0.178 → 0.025. New UI page with charts.
 - **Eval regression gate in CI** (`scripts/eval_gate.py`, `results/eval_baseline.json`).
 - **Tests:** 163 passed. **Exercise:** `pool_adjacent_violators` (TODO(keshav)), solution in `docs/solutions/`. **Notes:** `docs/notes/applied_ai.md`. **ADR 0011.**
+
+## Post-M8: review, Windows support and speed (2026-12-16)
+- **Fixed:** crashes on Windows (text encoding), `run_eval.py` running out of memory, LLM agent crash paths and a
+  gap in the grounding check, `get_report_cell` in `scripts/investigate.py`, API 500s, Back button and stale pages.
+- **Faster:** every full-data step together 99 s → 58 s on a same-size tape (2 cores), with identical results. First page load 227 kB → 44 kB.
+- **Simpler:** Postgres is opt-in (`--db`), and `docs/START_HERE.md` maps the code and tools. No new dependency.
+- **Tests:** 182 passed, including Postgres. CI also runs on Windows.
+- **Notes:** `docs/notes/improvements.md`.

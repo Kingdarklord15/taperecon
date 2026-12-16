@@ -8,7 +8,7 @@ Built on real public SEC filings for CarMax Auto Owner Trust 2025-2.
 
 [![CI](https://github.com/Kingdarklord15/taperecon/actions/workflows/ci.yml/badge.svg)](https://github.com/Kingdarklord15/taperecon/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
-![Tests](https://img.shields.io/badge/tests-164%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-182%20passing-brightgreen)
 ![LangGraph](https://img.shields.io/badge/orchestration-LangGraph-1C3054)
 
 [What it does](#what-it-does) · [Results](#results-at-a-glance) · [How the AI is kept honest](#how-the-ai-is-kept-honest) · [Quick start](#quick-start) · [Tour](#a-tour-of-the-app) · [Limitations](#limitations)
@@ -141,19 +141,23 @@ environment (`reset` / `step`, seeded error injection, deterministic rewards) is
 
 ## Quick start
 
-Needs Python 3.12 and [uv](https://docs.astral.sh/uv/). Everything below runs offline on the small
-committed sample.
+Needs Python 3.12 or 3.13 and [uv](https://docs.astral.sh/uv/). Works on Windows, macOS and Linux.
+Everything below runs offline on the small committed sample: no database, API key or download.
 
 ```bash
-git clone https://github.com/Kingdarklord15/taperecon.git && cd taperecon
-uv sync --all-groups && cp .env.example .env
+git clone https://github.com/Kingdarklord15/taperecon.git
+cd taperecon
+uv sync --all-groups
 uv run uvicorn taperecon.api.app:app        # open http://localhost:8000
 ```
+
+New to the code? [`docs/START_HERE.md`](docs/START_HERE.md) says what to read first and which tools
+you can ignore.
 
 Other useful commands:
 
 ```bash
-uv run pytest                               # 164 tests
+uv run pytest                               # 182 tests (the Postgres one is skipped without a database)
 uv run python scripts/run_all.py            # whole pipeline on the sample, about 3 s
 uv run python scripts/eval_gate.py          # the CI evaluation gate
 ```
@@ -161,14 +165,21 @@ uv run python scripts/eval_gate.py          # the CI evaluation gate
 <details>
 <summary><b>Run on the full real data (about 950 MB from SEC EDGAR, cached)</b></summary>
 
-Set `SEC_USER_AGENT="Your Name your@email"` in `.env` first (required by the SEC).
+Copy `.env.example` to `.env` and set `SEC_USER_AGENT="Your Name your@email"` (required by the SEC).
 
 ```bash
 uv run python scripts/fetch_edgar.py --cik 0002063979 --latest-paired 3
 uv run python scripts/fetch_edgar.py --cik 0002063979 --start 2025-03-01 --end 2025-03-31 --no-prospectus
-docker compose up -d db && uv run alembic upgrade head
-uv run python scripts/run_all.py --full     # every step, about 83 s on 2 cores
+uv run python scripts/run_all.py --full     # every step, about a minute on 2 cores
 uv run python scripts/run_pipeline.py run --deal carmax-2025-2 --period 2026-10-31   # pauses for your review
+```
+
+Optional, to keep a copy of the loans in Postgres:
+
+```bash
+docker compose up -d db
+uv run alembic upgrade head
+uv run python scripts/run_all.py --full --db
 ```
 </details>
 
@@ -232,8 +243,10 @@ is the same.
 
 ## Further reading
 
+- [`docs/START_HERE.md`](docs/START_HERE.md): reading order, the tools and common problems
 - [`docs/notes/applied_ai.md`](docs/notes/applied_ai.md): the AI reliability design, with interview questions and answers
 - [`docs/notes/`](docs/notes/): one learning note per milestone (M0–M8)
+- [`docs/notes/improvements.md`](docs/notes/improvements.md): the project review: bugs found, speed before and after
 - [`docs/data_dictionary.md`](docs/data_dictionary.md): every field, sourced from the SEC specification
 - [`docs/open_questions.md`](docs/open_questions.md): unresolved breaks and what was tested
 - [`PROGRESS.md`](PROGRESS.md): build log with every milestone
