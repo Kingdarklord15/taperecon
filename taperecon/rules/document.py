@@ -16,6 +16,8 @@ from pathlib import Path
 
 from lxml import html
 
+from taperecon.htmltext import element_text
+
 _PAGE_MARK = re.compile(r"(\d{1,3}) Table of Contents")
 _BLOCK_TAGS = {"p", "div", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6"}
 
@@ -43,10 +45,6 @@ class Document:
         return self.page_starts[i][1] if i >= 0 else None
 
 
-def _norm(s: str) -> str:
-    return " ".join(s.split())
-
-
 def load_document(path: Path) -> Document:
     root = html.fromstring(path.read_bytes())
     blocks_raw: list[str] = []
@@ -56,7 +54,7 @@ def load_document(path: Path) -> Document:
         # only leaf-ish blocks: skip containers whose children are blocks themselves
         if any(isinstance(c.tag, str) and c.tag in _BLOCK_TAGS for c in el):
             continue
-        t = _norm("".join(str(x) for x in el.itertext()))
+        t = element_text(el)
         if t:
             blocks_raw.append(t)
     text = ""

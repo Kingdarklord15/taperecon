@@ -19,6 +19,8 @@ from pathlib import Path
 from lxml import html
 from pydantic import BaseModel
 
+from taperecon.htmltext import element_text
+
 _LINE_NO = re.compile(r"^(\d{1,3})\.$")
 _SUB = re.compile(r"^([a-z])\.\s*(.*)$", re.S)
 _NUM = re.compile(r"^\(?-?\$?\s*[\d,]+(\.\d+)?\)?$")
@@ -48,10 +50,6 @@ class ReportedFigure(BaseModel):
     label: str
 
 
-def _cell_text(td: html.HtmlElement) -> str:
-    return " ".join("".join(str(t) for t in td.itertext()).split())
-
-
 def parse_number(text: str) -> Decimal | None:
     """'$ 1,234.50' -> 1234.50 ; '(12.00)' -> -12.00 ; '2.2682' -> 2.2682 ; else None."""
     t = text.replace("$", "").replace(",", "").replace("\xa0", "").strip()
@@ -72,7 +70,7 @@ def parse_certificate(path: Path) -> list[ReportLine]:
     current_no: str | None = None
     for t_idx, table in enumerate(doc.iter("table")):
         for r_idx, tr in enumerate(table.iter("tr")):
-            cells = [_cell_text(td) for td in tr if td.tag in ("td", "th")]
+            cells = [element_text(td) for td in tr if td.tag in ("td", "th")]
             cells = [c for c in cells if c]
             if not cells:
                 continue
@@ -136,7 +134,7 @@ def parse_certificate(path: Path) -> list[ReportLine]:
 
 def collection_period(path: Path) -> tuple[date, date]:
     """(start, end) from the 'Collection Period | MM/DD/YY-MM/DD/YY' header row."""
-    text = " ".join("".join(str(t) for t in html.fromstring(path.read_bytes()).itertext()).split())
+    text = element_text(html.fromstring(path.read_bytes()))
     m = re.search(
         r"Collection Period\s*\|?\s*(\d{1,2})/(\d{1,2})/(\d{2})\s*-\s*(\d{1,2})/(\d{1,2})/(\d{2})",
         text,

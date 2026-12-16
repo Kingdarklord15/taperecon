@@ -220,5 +220,5 @@
   gap in the grounding check, `get_report_cell` in `scripts/investigate.py`, API 500s, Back button and stale pages.
 - **Faster:** every full-data step together 99 s → 58 s on a same-size tape (2 cores), with identical results. First page load 227 kB → 44 kB.
 - **Simpler:** Postgres is opt-in (`--db`), and `docs/START_HERE.md` maps the code and tools. No new dependency.
-- **Tests:** 182 passed, including Postgres. CI also runs on Windows.
+- **Tests:** 184 passed, including Postgres. CI also runs on Windows.
 - **Notes:** `docs/notes/improvements.md`.

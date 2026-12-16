@@ -187,7 +187,8 @@ def load_postgres(table: pa.Table, database_url: str, deal_slug: str) -> int:
     names = ["deal", *table.column_names]
     periods = sorted({p.as_py() for p in table.column("period").unique()})
     data = _pg_csv(table, deal_slug)
-    with psycopg.connect(url) as conn, conn.cursor() as cur:
+    # Without a timeout, a database that isn't running can block for minutes on Windows.
+    with psycopg.connect(url, connect_timeout=5) as conn, conn.cursor() as cur:
         cur.execute(
             "DELETE FROM loan_tape WHERE deal = %s AND period = ANY(%s)", (deal_slug, periods)
         )

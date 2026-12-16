@@ -7,6 +7,8 @@ A review of the whole project. Same tech stack, no new dependency, and **no resu
 | # | Problem | Fix | Where |
 |---|---|---|---|
 | 1 | **The project failed on Windows.** Files were opened without an encoding. Windows then uses cp1252, which can't read the curly quotes in the gold rules or write `Σ` and `✅`. `run_all.py` crashed and the *Deal rules* page returned a 500. CI runs on Linux, so it never showed. | `encoding="utf-8"` on every text file call, a test that fails if one is missing, and a Windows job in CI. | `tests/unit/test_encoding.py` |
+| 1b | **Rules came out differently on Windows.** The prospectus writes curly quotes as `&#147;`. The HTML parser in lxml's Windows package is older and returned control characters, so the delinquency trigger's quote wasn't found. | Text is cleaned the same way everywhere. | `taperecon/htmltext.py` |
+| 1c | **A missing database blocked for over 4 minutes on Windows** (the driver waits 130 s per address). | A 5-second limit. | `ingest/store.py`, `audit/log.py` |
 | 2 | **`run_eval.py` ran out of memory.** Every process loaded all four months and all 75 columns, about 1.2 GB each, with one process per CPU core. | Load two months; at most 4 processes. | `load_processed_tapes(columns, periods)` |
 | 3 | **The LLM agent could crash the run** on broken JSON, a wrong argument type, a busy server, or a tool budget that ended mid-check. | Each case is now retried or recorded in the trace. | `llm/client.py`, `investigator.py` |
 | 4 | **A hole in the grounding check.** Numbers the model put in its own tool call counted as "observed", so it could cite a loan ID it made up. | Only what tools and the verifier returned counts. | `observed` in `investigator.py` |

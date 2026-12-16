@@ -8,7 +8,7 @@ Built on real public SEC filings for CarMax Auto Owner Trust 2025-2.
 
 [![CI](https://github.com/Kingdarklord15/taperecon/actions/workflows/ci.yml/badge.svg)](https://github.com/Kingdarklord15/taperecon/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
-![Tests](https://img.shields.io/badge/tests-182%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-184%20passing-brightgreen)
 ![LangGraph](https://img.shields.io/badge/orchestration-LangGraph-1C3054)
 
 [What it does](#what-it-does) · [Results](#results-at-a-glance) · [How the AI is kept honest](#how-the-ai-is-kept-honest) · [Quick start](#quick-start) · [Tour](#a-tour-of-the-app) · [Limitations](#limitations)
@@ -157,7 +157,7 @@ you can ignore.
 Other useful commands:
 
 ```bash
-uv run pytest                               # 182 tests (the Postgres one is skipped without a database)
+uv run pytest                               # 184 tests (the Postgres one is skipped without a database)
 uv run python scripts/run_all.py            # whole pipeline on the sample, about 3 s
 uv run python scripts/eval_gate.py          # the CI evaluation gate
 ```

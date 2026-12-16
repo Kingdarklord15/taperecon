@@ -133,7 +133,7 @@ class PostgresAuditLog:
     def events(self, run_id: str) -> list[AuditEvent]:
         import psycopg
 
-        with psycopg.connect(self.url) as c:
+        with psycopg.connect(self.url, connect_timeout=5) as c:
             rows = c.execute(
                 "SELECT event FROM audit_log WHERE run_id = %s ORDER BY seq", (run_id,)
             ).fetchall()
@@ -143,7 +143,7 @@ class PostgresAuditLog:
         import psycopg
         from psycopg.types.json import Jsonb
 
-        with psycopg.connect(self.url) as c:
+        with psycopg.connect(self.url, connect_timeout=5) as c:
             c.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (run_id,))
             row = c.execute(
                 "SELECT seq, hash FROM audit_log WHERE run_id = %s ORDER BY seq DESC LIMIT 1",

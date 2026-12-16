@@ -75,7 +75,9 @@ def test_postgres_load_is_idempotent() -> None:
     url = os.environ.get("DATABASE_URL") or Settings().database_url
     if "DATABASE_URL" not in os.environ:  # CI sets it, so there a missing database is a failure
         try:
-            psycopg.connect(url.replace("postgresql+psycopg://", "postgresql://")).close()
+            psycopg.connect(
+                url.replace("postgresql+psycopg://", "postgresql://"), connect_timeout=3
+            ).close()
         except psycopg.OperationalError:
             pytest.skip("Postgres is optional and not running (start it: docker compose up -d db)")
     res = crack_tape(ROOT / "data/sample/carmax-2025-2/2026-10/cart20252.xml", "s")
