@@ -26,7 +26,7 @@ SEEDS = "0-9"
 def run_suite() -> dict[str, float]:
     py = [sys.executable]
     for cmd in (
-        ["scripts/crack_tapes.py", "--deal", "carmax-2025-2", "--sample", "--no-db"],
+        ["scripts/crack_tapes.py", "--deal", "carmax-2025-2", "--sample"],
         ["scripts/run_eval.py", "--sample", "--seeds", SEEDS],
     ):
         r = subprocess.run([*py, *cmd], cwd=ROOT, capture_output=True, encoding="utf-8")

@@ -58,7 +58,7 @@ def main() -> int:
     steps += [
         (
             "crack tapes + data quality",
-            ["scripts/crack_tapes.py", *deal, *sample, *([] if a.db else ["--no-db"])],
+            ["scripts/crack_tapes.py", *deal, *sample, *(["--db"] if a.db else [])],
         ),
         ("pool metrics", ["scripts/compute_metrics.py", *deal, *sample]),
         ("reconcile vs servicer report", ["scripts/reconcile.py", *deal, *sample]),

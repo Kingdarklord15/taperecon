@@ -9,7 +9,14 @@ from pathlib import Path
 
 import pytest
 
-from taperecon.ingest.store import find_tapes, loan_tape_columns, read_parquet, write_parquet
+from taperecon.ingest.store import (
+    find_tapes,
+    load_processed_tapes,
+    loan_tape_columns,
+    parquet_path,
+    read_parquet,
+    write_parquet,
+)
 from taperecon.ingest.xml_cracker import crack_tape
 
 ROOT = Path(__file__).parents[2]
@@ -66,6 +73,11 @@ def test_postgres_load_is_idempotent() -> None:
     from taperecon.ingest.store import load_postgres
 
     url = os.environ.get("DATABASE_URL") or Settings().database_url
+    if "DATABASE_URL" not in os.environ:  # CI sets it, so there a missing database is a failure
+        try:
+            psycopg.connect(url.replace("postgresql+psycopg://", "postgresql://")).close()
+        except psycopg.OperationalError:
+            pytest.skip("Postgres is optional and not running (start it: docker compose up -d db)")
     res = crack_tape(ROOT / "data/sample/carmax-2025-2/2026-10/cart20252.xml", "s")
     for _ in range(2):
         assert load_postgres(res.table, url, "test-deal") == 203
@@ -74,3 +86,14 @@ def test_postgres_load_is_idempotent() -> None:
         c.execute("delete from loan_tape where deal='test-deal'")
         c.commit()
     assert n == (203,)
+
+
+def test_load_only_the_columns_and_periods_asked_for(tmp_path: Path) -> None:
+    res = crack_tape(ROOT / "data/sample/carmax-2025-2/2026-10/cart20252.xml", "s")
+    aug, oct_ = date(2026, 8, 31), date(2026, 10, 31)
+    for p in (aug, oct_):
+        write_parquet(res.table, parquet_path(tmp_path, "d", p))
+    assert list(load_processed_tapes(tmp_path, "d")) == [aug, oct_]
+    part = load_processed_tapes(tmp_path, "d", columns=["assetNumber"], periods=[oct_])
+    assert list(part) == [oct_] and list(part[oct_].columns) == ["assetNumber"]
+    assert len(part[oct_]) == 203

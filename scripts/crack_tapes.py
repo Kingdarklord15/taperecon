@@ -2,7 +2,7 @@
 
     uv run python scripts/crack_tapes.py --deal carmax-2025-2            # full raw tapes
     uv run python scripts/crack_tapes.py --deal carmax-2025-2 --sample   # committed sample
-    ... --no-db        skip the Postgres load
+    ... --db           also load the tapes into Postgres (docker compose up -d db)
 
 Outputs:
     data/processed/<deal>/tape/<period>.parquet
@@ -86,7 +86,8 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--deal", required=True)
     p.add_argument("--sample", action="store_true")
-    p.add_argument("--no-db", action="store_true")
+    p.add_argument("--db", action="store_true", help="also load the tapes into Postgres")
+    p.add_argument("--no-db", action="store_true", help=argparse.SUPPRESS)  # old name; now default
     p.add_argument("--force", action="store_true", help="re-crack even if cached output is current")
     p.add_argument("--workers", type=int, default=0, help="parallel processes (default: CPU count)")
     args = p.parse_args(argv)
@@ -114,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
     db_key = deal.slug + ("-sample" if args.sample else "")
     for t, (n_rows, n_issues, unk, cached, secs) in zip(tapes, done, strict=True):
         table = read_parquet(out_root / "tape" / f"{t.period.isoformat()}.parquet")
-        if not args.no_db and (not cached or args.force):
+        if args.db and not args.no_db:
             load_postgres(table, s.database_url, db_key)
         frames[t.period] = table.to_pandas(types_mapper=pd.ArrowDtype)
         issues[t.period] = n_issues
