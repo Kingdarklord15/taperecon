@@ -35,9 +35,11 @@ from taperecon.console import use_utf8_output
 from taperecon.ingest.calibrate import IsotonicCalibrator
 from taperecon.ingest.column_mapper import baseline_map, build_profiles, validate_mapping
 from taperecon.ingest.store import load_processed_tapes
-from taperecon.synth.messify import messify
+from taperecon.synth.messify import FIELDS, messify
 
 ROOT = Path(__file__).resolve().parents[1]
+PROFILE_PERIOD = date(2026, 9, 30)  # value ranges are learned from this month
+MESSY_PERIOD = date(2026, 10, 31)  # messy tapes are generated from this month
 THRESHOLDS = [round(i / 200, 3) for i in range(201)]  # 0.000, 0.005, ..., 1.000
 _CTX: tuple[Any, ...] | None = None
 
@@ -123,11 +125,16 @@ def main() -> int:
     ap.add_argument("--sample", action="store_true")
     a = ap.parse_args()
     s = Settings()
-    tapes = load_processed_tapes(s.processed_dir, a.deal + ("-sample" if a.sample else ""))
+    tapes = load_processed_tapes(
+        s.processed_dir,
+        a.deal + ("-sample" if a.sample else ""),
+        columns=list(FIELDS),
+        periods=[PROFILE_PERIOD, MESSY_PERIOD],
+    )
     active = {
         k: v[v["reportingPeriodActualEndBalanceAmount"].astype(float) > 0] for k, v in tapes.items()
     }
-    ctx = (active[date(2026, 10, 31)], build_profiles(active[date(2026, 9, 30)]), a.rows)
+    ctx = (active[MESSY_PERIOD], build_profiles(active[PROFILE_PERIOD]), a.rows)
     dev_s, test_s = _seeds(a.dev), _seeds(a.test)
     with ProcessPoolExecutor(
         max_workers=os.cpu_count() or 1, initializer=_init, initargs=(ctx,)

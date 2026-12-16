@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal, Protocol
@@ -76,6 +77,11 @@ class JsonlAuditLog:
     def __init__(self, root: Path) -> None:
         self.root = root
         root.mkdir(parents=True, exist_ok=True)
+        # run_id -> (file size, next seq, last hash) after our latest append. It saves re-reading
+        # the whole log for every new event. If the size on disk differs, another process has
+        # written to the file, so the log is read again.
+        self._tail: dict[str, tuple[int, int, str]] = {}
+        self._lock = threading.Lock()
 
     def _path(self, run_id: str) -> Path:
         return self.root / f"{run_id}.jsonl"
@@ -91,20 +97,33 @@ class JsonlAuditLog:
         ]
 
     def append(self, run_id: str, actor: Actor, step: str, event: str, **kw: Any) -> AuditEvent:
-        prior = self.events(run_id)
-        e = AuditEvent(
-            run_id=run_id,
-            seq=len(prior),
-            actor=actor,
-            step=step,
-            event=event,
-            prev_hash=prior[-1].hash if prior else GENESIS,
-            **kw,
-        )
-        e.hash = e.compute_hash()
-        with self._path(run_id).open("a", encoding="utf-8") as fh:
-            fh.write(e.model_dump_json() + "\n")
+        with self._lock:  # two threads must never extend the chain from the same event
+            seq, prev_hash = self._next(run_id)
+            e = AuditEvent(
+                run_id=run_id,
+                seq=seq,
+                actor=actor,
+                step=step,
+                event=event,
+                prev_hash=prev_hash,
+                **kw,
+            )
+            e.hash = e.compute_hash()
+            path = self._path(run_id)
+            with path.open("a", encoding="utf-8") as fh:
+                fh.write(e.model_dump_json() + "\n")
+            self._tail[run_id] = (path.stat().st_size, seq + 1, e.hash)
         return e
+
+    def _next(self, run_id: str) -> tuple[int, str]:
+        """(seq, prev_hash) for the next event of a run."""
+        path = self._path(run_id)
+        size = path.stat().st_size if path.exists() else 0
+        known = self._tail.get(run_id)
+        if known is not None and known[0] == size:
+            return known[1], known[2]
+        prior = self.events(run_id)
+        return len(prior), prior[-1].hash if prior else GENESIS
 
 
 class PostgresAuditLog:

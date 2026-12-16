@@ -171,6 +171,12 @@ def apply_trigger(
     )
 
 
+def rule_columns(rules: list[Rule]) -> list[str]:
+    """Tape columns needed to apply ``rules``, so callers can load just these."""
+    always = {"assetNumber", "reportingPeriodActualEndBalanceAmount", "currentDelinquencyStatus"}
+    return sorted(always | {r.field for r in rules if r.basis == "per_loan"})
+
+
 def apply_rules(
     rules: list[Rule],
     df: pd.DataFrame,

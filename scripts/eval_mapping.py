@@ -31,9 +31,11 @@ from taperecon.ingest.column_mapper import (
     validate_mapping,
 )
 from taperecon.ingest.store import load_processed_tapes
-from taperecon.synth.messify import messify
+from taperecon.synth.messify import FIELDS, messify
 
 ROOT = Path(__file__).resolve().parents[1]
+PROFILE_PERIOD = date(2026, 9, 30)  # value ranges are learned from this month
+MESSY_PERIOD = date(2026, 10, 31)  # messy tapes are generated from this month
 
 
 _CTX: tuple[Any, ...] | None = None
@@ -72,12 +74,17 @@ def main() -> int:
     lo, hi = (int(x) for x in a.seeds.split("-"))
     seeds = list(range(lo, hi + 1))
     s = Settings()
-    tapes = load_processed_tapes(s.processed_dir, a.deal + ("-sample" if a.sample else ""))
+    tapes = load_processed_tapes(
+        s.processed_dir,
+        a.deal + ("-sample" if a.sample else ""),
+        columns=list(FIELDS),
+        periods=[PROFILE_PERIOD, MESSY_PERIOD],
+    )
     active = {
         k: v[v["reportingPeriodActualEndBalanceAmount"].astype(float) > 0] for k, v in tapes.items()
     }
-    profiles = build_profiles(active[date(2026, 9, 30)])
-    source = active[date(2026, 10, 31)]
+    profiles = build_profiles(active[PROFILE_PERIOD])
+    source = active[MESSY_PERIOD]
 
     configs = {
         "baseline: name only": ("name", True),

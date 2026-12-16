@@ -31,21 +31,22 @@ from taperecon.rules.document import chunk_document, load_document
 from taperecon.rules.registry import load_gold
 
 ROOT = Path(__file__).resolve().parents[1]
+PREV_PERIOD, PERIOD = date(2026, 9, 30), date(2026, 10, 31)
 
 
 def load_env(sample: bool) -> TapeReconEnv:
     s = Settings()
     slug = "carmax-2025-2" + ("-sample" if sample else "")
-    tapes = load_processed_tapes(s.processed_dir, slug)
+    tapes = load_processed_tapes(s.processed_dir, slug, periods=[PREV_PERIOD, PERIOD])
     doc = load_document(ROOT / "data/sample/carmax-2025-2/prospectus/d30805d424b5.htm")
     data = EnvData(
-        prev_tape=tapes[date(2026, 9, 30)],
-        tape=tapes[date(2026, 10, 31)],
+        prev_tape=tapes[PREV_PERIOD],
+        tape=tapes[PERIOD],
         chunks=chunk_document(doc),
         document_text=doc.text,
         gold_rules=load_gold(ROOT / "docs/gold/rules_carmax-2025-2.json"),
-        profile_tape=tapes[date(2026, 9, 30)],
-        period=date(2026, 10, 31),
+        profile_tape=tapes[PREV_PERIOD],
+        period=PERIOD,
     )
     return TapeReconEnv(data, n_loans=400 if not sample else 150)
 
@@ -122,7 +123,9 @@ def main() -> int:
     p.add_argument("--seeds", default="0-19")
     p.add_argument("--sample", action="store_true")
     p.add_argument("--llm", action="append", default=[], help="provider:model, repeatable")
-    p.add_argument("--workers", type=int, default=0, help="parallel processes (default: CPU count)")
+    p.add_argument(
+        "--workers", type=int, default=0, help="parallel processes (default: CPU count, at most 4)"
+    )
     a = p.parse_args()
     lo, hi = (int(x) for x in a.seeds.split("-"))
     seeds = list(range(lo, hi + 1))
@@ -131,7 +134,8 @@ def main() -> int:
         for task, specs in AGENT_SPECS.items()
         for kind, args in specs
     ]
-    workers = max(1, min(a.workers or os.cpu_count() or 1, len(jobs)))
+    # Every worker holds two full tapes (about 750 MB), so more than 4 can fill a laptop's memory.
+    workers = max(1, min(a.workers or min(os.cpu_count() or 1, 4), len(jobs)))
     with ProcessPoolExecutor(
         max_workers=workers, initializer=_init_worker, initargs=(a.sample,)
     ) as ex:

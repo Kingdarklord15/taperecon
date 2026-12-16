@@ -29,6 +29,28 @@ RATIO_Q = Decimal("1e-10")
 BEGIN = "reportingPeriodBeginningLoanBalanceAmount"
 END = "reportingPeriodActualEndBalanceAmount"
 
+# Every tape column ``compute_pool_metrics`` reads, so callers can load just these
+# (test_metrics.py checks that the list is complete).
+METRIC_COLUMNS: tuple[str, ...] = (
+    BEGIN,
+    END,
+    "actualInterestCollectedAmount",
+    "actualOtherCollectedAmount",
+    "actualPrincipalCollectedAmount",
+    "chargedoffPrincipalAmount",
+    "currentDelinquencyStatus",
+    "obligorCreditScore",
+    "obligorGeographicLocation",
+    "originalLoanTerm",
+    "otherPrincipalAdjustmentAmount",
+    "paymentExtendedNumber",
+    "recoveredAmount",
+    "remainingTermToMaturityNumber",
+    "reportingPeriodInterestRatePercentage",
+    "repossessedProceedsAmount",
+    "scheduledPrincipalAmount",
+)
+
 
 def _missing(v: Any) -> bool:
     """True for None / pd.NA / NaN scalars (works for any pandas dtype backend)."""
@@ -37,14 +59,24 @@ def _missing(v: Any) -> bool:
 
 def dec(values: Iterable[Any]) -> list[Decimal]:
     """Column -> list of Decimal, with null/NA as 0."""
-    return [ZERO if _missing(v) else Decimal(v) for v in values]
+    out: list[Decimal] = []
+    for v in values:
+        if type(v) is Decimal:  # the usual case, so it is checked first
+            out.append(v)
+        elif _missing(v):
+            out.append(ZERO)
+        else:
+            out.append(Decimal(v))
+    return out
 
 
 def num(values: Iterable[Any]) -> list[Decimal | None]:
     """Column -> list of Decimal, keeping null as None (for fields where 'missing' != 0)."""
     out: list[Decimal | None] = []
     for v in values:
-        if _missing(v):
+        if type(v) is Decimal:
+            out.append(v)
+        elif _missing(v):
             out.append(None)
         else:
             try:

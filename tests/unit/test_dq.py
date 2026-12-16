@@ -184,3 +184,12 @@ def test_sample_dq_report_runs_clean() -> None:
     for t in r.transitions:
         by = {f.check: f.count for f in t.findings}
         assert by["roll_forward"] == 0 and by["disappeared"] == 0
+
+
+def test_arrow_and_plain_python_columns_give_the_same_report() -> None:
+    """Arrow columns take a faster path; it must never change a number."""
+    names = {date(2026, 9, 30): "2026-09", date(2026, 10, 31): "2026-10"}
+    tables = {p: crack_tape(SAMPLE / n / "cart20252.xml", "s").table for p, n in names.items()}
+    fast = run_dq("d", {p: t.to_pandas(types_mapper=pd.ArrowDtype) for p, t in tables.items()})
+    slow = run_dq("d", {p: t.to_pandas() for p, t in tables.items()})
+    assert fast.model_dump_json() == slow.model_dump_json()

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -121,8 +122,10 @@ def write_parquet(table: pa.Table, path: Path) -> None:
     pq.write_table(table, path, compression="zstd")
 
 
-def read_parquet(path: Path) -> pa.Table:
-    return pq.read_table(path, schema=arrow_schema())
+def read_parquet(path: Path, columns: Sequence[str] | None = None) -> pa.Table:
+    return pq.read_table(
+        path, schema=arrow_schema(), columns=None if columns is None else list(columns)
+    )
 
 
 # ------------------------------------------------------------------------------------------
@@ -195,13 +198,21 @@ def load_postgres(table: pa.Table, database_url: str, deal_slug: str) -> int:
     return int(table.num_rows)
 
 
-def _pg_value(v: Any) -> Any:
-    return v
+def load_processed_tapes(
+    processed_dir: Path,
+    deal_slug: str,
+    columns: Sequence[str] | None = None,
+    periods: Sequence[date] | None = None,
+) -> dict[date, Any]:
+    """Cracked periods for a deal as pandas DataFrames (numpy dtypes), oldest first.
 
-
-def load_processed_tapes(processed_dir: Path, deal_slug: str) -> dict[date, Any]:
-    """All cracked periods for a deal as pandas DataFrames (numpy dtypes), oldest first."""
+    ``columns`` and ``periods`` default to everything. One full month is 79,000 loans x 75
+    columns, about 250 MB of Python objects, so steps that run in several processes should ask
+    only for what they use.
+    """
     out: dict[date, Any] = {}
     for p in sorted((processed_dir / deal_slug / "tape").glob("*.parquet")):
-        out[date.fromisoformat(p.stem)] = read_parquet(p).to_pandas()
+        period = date.fromisoformat(p.stem)
+        if periods is None or period in periods:
+            out[period] = read_parquet(p, columns).to_pandas()
     return out

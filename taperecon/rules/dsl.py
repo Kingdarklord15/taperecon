@@ -11,6 +11,7 @@ document (whitespace- and quote-character-insensitive). This is the anti-halluci
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -103,7 +104,17 @@ def quote_offsets(quote: str, document_text: str) -> list[int]:
     q = normalize(quote)
     if not q:
         return []
-    # Map each normalized character back to its original offset.
+    norm, origin = _normalized_with_origin(document_text)
+    out, start = [], 0
+    while (k := norm.find(q, start)) >= 0:
+        out.append(origin[k])
+        start = k + 1
+    return out
+
+
+@lru_cache(maxsize=1)  # many quotes are looked up in the same document
+def _normalized_with_origin(document_text: str) -> tuple[str, list[int]]:
+    """Normalized text, plus the original offset of each of its characters."""
     norm_chars: list[str] = []
     origin: list[int] = []
     prev_space = True
@@ -117,12 +128,7 @@ def quote_offsets(quote: str, document_text: str) -> list[int]:
             norm_chars.append(ch)
             origin.append(i)
             prev_space = False
-    norm = "".join(norm_chars)
-    out, start = [], 0
-    while (k := norm.find(q, start)) >= 0:
-        out.append(origin[k])
-        start = k + 1
-    return out
+    return "".join(norm_chars), origin
 
 
 def verify_ruleset(rs: RuleSet, document_text: str) -> list[str]:
@@ -132,7 +138,9 @@ def verify_ruleset(rs: RuleSet, document_text: str) -> list[str]:
     for dup in {i for i in ids if ids.count(i) > 1}:
         problems.append(f"duplicate rule_id {dup}")
     items: list[Rule | UnstructuredRule] = [*rs.rules, *rs.unstructured]
+    document = normalize(document_text)  # once, not once per rule: the prospectus is long
     for r in items:
-        if not verify_quote(r.citation.quote, document_text):
+        quote = normalize(r.citation.quote)
+        if not quote or quote not in document:
             problems.append(f"{r.rule_id}: quote not found in document: {r.citation.quote[:80]!r}")
     return problems

@@ -22,6 +22,7 @@ import random
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
+from functools import cached_property
 from typing import Any
 
 import pandas as pd
@@ -69,26 +70,32 @@ class TapeReconEnv:
         self.max_steps = max_steps
         self.n_loans = n_loans
         self.ep: Episode | None = None
-        self._profiles: dict[str, FieldProfile] | None = None
 
     # -- helpers --------------------------------------------------------------------------------
+    # The tapes never change, so these are worked out once and reused by every episode.
+    @cached_property
+    def _shared_ids(self) -> list[str]:
+        """Loans in both months, sorted so that a seed always picks the same ones."""
+        return sorted(set(self.data.tape["assetNumber"]) & set(self.data.prev_tape["assetNumber"]))
+
+    @cached_property
+    def _active_tape(self) -> pd.DataFrame:
+        return self.data.tape[self.data.tape[END].astype(float) > 0]
+
     def _subset(self, seed: int) -> tuple[pd.DataFrame, pd.DataFrame]:
         """Same loans in both months, so the previous month is usable context."""
         rng = random.Random(seed)
-        ids = sorted(set(self.data.tape["assetNumber"]) & set(self.data.prev_tape["assetNumber"]))
-        keep = set(rng.sample(ids, min(self.n_loans, len(ids))))
+        keep = set(rng.sample(self._shared_ids, min(self.n_loans, len(self._shared_ids))))
         cur = self.data.tape[self.data.tape["assetNumber"].isin(keep)].reset_index(drop=True)
         prev = self.data.prev_tape[self.data.prev_tape["assetNumber"].isin(keep)].reset_index(
             drop=True
         )
         return prev, cur
 
-    @property
+    @cached_property
     def profiles(self) -> dict[str, FieldProfile]:
-        if self._profiles is None:
-            act = self.data.profile_tape[self.data.profile_tape[END].astype(float) > 0]
-            self._profiles = build_profiles(act)
-        return self._profiles
+        tape = self.data.profile_tape
+        return build_profiles(tape[tape[END].astype(float) > 0])
 
     # -- API ------------------------------------------------------------------------------------
     def reset(self, task: str, seed: int) -> dict[str, Any]:
@@ -108,7 +115,7 @@ class TapeReconEnv:
                 task, seed, c.labels, obs, context={"valid_ids": set(cur["assetNumber"])}
             )
         elif task == "column_mapping":
-            act = self.data.tape[self.data.tape[END].astype(float) > 0]
+            act = self._active_tape
             m = messify(act, seed=seed, n_rows=min(self.n_loans, len(act)))
             obs = {
                 "task": task,

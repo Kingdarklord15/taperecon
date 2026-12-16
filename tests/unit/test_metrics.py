@@ -271,3 +271,8 @@ def test_ratio_zero_denominator() -> None:
 
 def test_num_handles_unparseable() -> None:
     assert m.num(["700", "NONE", None, float("nan")]) == [D(700), None, None, None]
+
+
+def test_metric_columns_is_complete(df: pd.DataFrame) -> None:
+    """Scripts load only METRIC_COLUMNS, so a metric that reads another column must list it."""
+    assert m.compute_pool_metrics(df[list(m.METRIC_COLUMNS)]) == m.compute_pool_metrics(df)

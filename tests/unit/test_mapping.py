@@ -9,6 +9,7 @@ import pytest
 
 from taperecon.ingest.column_mapper import (
     ColumnMapping,
+    _date_share,
     apply_transform,
     baseline_map,
     build_profiles,
@@ -169,3 +170,11 @@ def test_grammar_friendly_inlines_refs_and_drops_length_limits() -> None:
     g = grammar_friendly(Outer.model_json_schema())
     assert "$defs" not in g and "$ref" not in str(g) and "maxLength" not in str(g)
     assert g["properties"]["inner"]["anyOf"][0]["properties"]["x"]["type"] == "integer"
+
+
+def test_date_share_by_hand() -> None:
+    good, bad = "10/31/2026", "oops"
+    assert _date_share([good] * 10, "%m/%d/%Y") == 1.0
+    assert _date_share([good] * 19 + [bad], "%m/%d/%Y") == 0.95  # 19 of 20
+    assert _date_share([good] * 9 + [bad], "%m/%d/%Y") == 0.0  # exactly 90% is not enough
+    assert _date_share([], "%m/%d/%Y") == 0.0

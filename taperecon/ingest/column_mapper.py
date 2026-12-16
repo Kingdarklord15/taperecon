@@ -162,20 +162,13 @@ def fingerprint(col: pd.Series, name: str) -> Fingerprint:
     nums = [float(m) for m in money if m is not None]
     date_fmt, date_rate = None, 0.0
     for fmt in DATE_FORMATS:
-        ok = 0
-        for v in ne[:200]:
-            try:
-                datetime.strptime(v, fmt)
-                ok += 1
-            except ValueError:
-                pass
-        r = ok / min(len(ne), 200) if ne else 0.0
+        r = _date_share(ne[:200], fmt)
         if r > date_rate:
             date_fmt, date_rate = fmt, r
     distinct = len(set(ne))
     up = {v.upper() for v in ne}
     dmm = None
-    if date_fmt and date_rate > 0.9:
+    if date_fmt:
         months = sorted(
             d.year * 12 + d.month
             for d in (datetime.strptime(v, date_fmt) for v in ne[:500] if _parses(v, date_fmt))
@@ -191,7 +184,7 @@ def fingerprint(col: pd.Series, name: str) -> Fingerprint:
         has_percent=sum(v.endswith("%") for v in ne) / k,
         numeric_rate=len(nums) / k,
         int_like=sum(float(x).is_integer() for x in nums) / k if nums else 0.0,
-        date_format=date_fmt if date_rate > 0.9 else None,
+        date_format=date_fmt,
         date_rate=date_rate,
         bool_like=0 < distinct <= 2 and up <= {"Y", "N", "TRUE", "FALSE", "1", "0", "YES", "NO"},
         distinct=distinct,
@@ -218,6 +211,22 @@ def _parses(v: str, fmt: str) -> bool:
         return True
     except ValueError:
         return False
+
+
+def _date_share(values: list[str], fmt: str) -> float:
+    """Share of ``values`` that are dates in ``fmt``, or 0 if 90% or fewer are.
+
+    It gives up as soon as 90% is out of reach. Most columns aren't dates, so trying every value
+    against every format would be the slowest part of a fingerprint.
+    """
+    n = len(values)
+    failed = 0
+    for v in values:
+        if not _parses(v, fmt):
+            failed += 1
+            if (n - failed) / n <= 0.9:
+                return 0.0
+    return (n - failed) / n if n else 0.0
 
 
 class FieldProfile(BaseModel):

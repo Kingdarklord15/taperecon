@@ -15,7 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from taperecon.analytics.metrics import MetricValue, compute_pool_metrics
+from taperecon.analytics.metrics import METRIC_COLUMNS, MetricValue, compute_pool_metrics
 from taperecon.config import Settings
 from taperecon.console import use_utf8_output
 from taperecon.deals import get_deal
@@ -43,7 +43,7 @@ def main() -> int:
     s = Settings()
     deal = get_deal(a.deal)
     slug = deal.slug + ("-sample" if a.sample else "")
-    tapes = load_processed_tapes(s.processed_dir, slug)
+    tapes = load_processed_tapes(s.processed_dir, slug, columns=METRIC_COLUMNS)
     if not tapes:
         raise SystemExit("no processed tapes; run scripts/crack_tapes.py first")
     results = {period: compute_pool_metrics(df) for period, df in tapes.items()}

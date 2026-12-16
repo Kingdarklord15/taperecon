@@ -24,7 +24,7 @@ from taperecon.deals import get_deal
 from taperecon.ingest.store import find_documents, load_processed_tapes
 from taperecon.rules.document import Chunk, chunk_document, load_document
 from taperecon.rules.dsl import Rule, UnstructuredRule, normalize, quote_offsets, verify_ruleset
-from taperecon.rules.engine import apply_rules
+from taperecon.rules.engine import apply_rules, rule_columns
 from taperecon.rules.evaluate import score_extraction
 from taperecon.rules.extract import baseline_extract, llm_extract
 from taperecon.rules.registry import approve, load_gold, load_ruleset, save_ruleset
@@ -148,7 +148,7 @@ def cmd_apply(a: argparse.Namespace) -> None:
     s = Settings()
     deal = get_deal(a.deal)
     rs, version = load_ruleset(RULES_DIR, a.deal)
-    tapes = load_processed_tapes(s.processed_dir, deal.slug)
+    tapes = load_processed_tapes(s.processed_dir, deal.slug, columns=rule_columns(rs.rules))
     cutoff_df = tapes.get(deal.cutoff_date) if deal.cutoff_date else None
     cpb = pool_balance_end(cutoff_df) if cutoff_df is not None else None
     md = [

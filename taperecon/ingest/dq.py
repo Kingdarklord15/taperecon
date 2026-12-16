@@ -141,7 +141,15 @@ class DQReport(BaseModel):
 
 def _dec(s: pd.Series) -> pd.Series:
     """Decimal column with nulls treated as 0 (amount not reported => nothing happened)."""
+    if isinstance(s.dtype, pd.ArrowDtype):
+        # The whole column at once in C++, and still exact decimals.
+        return s.fillna(ZERO)  # type: ignore[arg-type]
     return s.map(lambda v: ZERO if v is None or v is pd.NA else Decimal(v))
+
+
+def _values(s: pd.Series) -> list[Any]:
+    """Column -> plain Python list. Much faster than looping over an Arrow column directly."""
+    return s.to_numpy(dtype=object).tolist()
 
 
 def _isna(v: Any) -> bool:
@@ -336,8 +344,8 @@ def period_checks(df: pd.DataFrame, tol: Decimal = CENT) -> PeriodDQ:
         active_loans=int(active.sum()),
         zero_balance_records=int((end == ZERO).sum()),
         credit_balance_records=int((end < ZERO).sum()),
-        total_begin_balance=sum(begin, ZERO),
-        total_end_balance=sum(end, ZERO),
+        total_begin_balance=sum(_values(begin), ZERO),
+        total_end_balance=sum(_values(end), ZERO),
         nulls=nulls,
         findings=findings,
     )
@@ -386,11 +394,11 @@ def roll_forward_breaks(
 
 def transition_checks(prev: pd.DataFrame, curr: pd.DataFrame, tol: Decimal = CENT) -> TransitionDQ:
     # Plain dicts keyed by assetNumber: O(1) lookups instead of per-loan pandas indexing.
-    p_ids_l = [str(a) for a in prev["assetNumber"]]
-    c_ids_l = [str(a) for a in curr["assetNumber"]]
+    p_ids_l = [str(a) for a in _values(prev["assetNumber"])]
+    c_ids_l = [str(a) for a in _values(curr["assetNumber"])]
     p_ids, c_ids = set(p_ids_l), set(c_ids_l)
-    p_end_d = dict(zip(p_ids_l, _dec(prev[END]), strict=True))
-    c_end_d = dict(zip(c_ids_l, _dec(curr[END]), strict=True))
+    p_end_d = dict(zip(p_ids_l, _values(_dec(prev[END])), strict=True))
+    c_end_d = dict(zip(c_ids_l, _values(_dec(curr[END])), strict=True))
     p_code_d = dict(zip(p_ids_l, _has_zb_code(prev), strict=True))
     c_code_d = dict(zip(c_ids_l, _has_zb_code(curr), strict=True))
     findings: list[Finding] = []
@@ -431,10 +439,10 @@ def transition_checks(prev: pd.DataFrame, curr: pd.DataFrame, tol: Decimal = CEN
     )
 
     prev_end: dict[str, Decimal | None] = dict(
-        zip(p_ids_l, [None if _isna(v) else Decimal(v) for v in prev[END]], strict=True)
+        zip(p_ids_l, [None if _isna(v) else Decimal(v) for v in _values(prev[END])], strict=True)
     )
     curr_begin: dict[str, Decimal | None] = dict(
-        zip(c_ids_l, [None if _isna(v) else Decimal(v) for v in curr[BEGIN]], strict=True)
+        zip(c_ids_l, [None if _isna(v) else Decimal(v) for v in _values(curr[BEGIN])], strict=True)
     )
     breaks = roll_forward_breaks(prev_end, curr_begin, tol)
     findings.append(
