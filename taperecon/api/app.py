@@ -12,14 +12,18 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
+from datetime import date
 from functools import cache
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from fastapi import FastAPI, HTTPException
+from fastapi import Path as PathParam
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, StringConstraints
 
 from taperecon.audit.log import JsonlAuditLog, verify_chain
 from taperecon.deals import DEALS
@@ -34,6 +38,7 @@ app = FastAPI(
     version="0.1.0",
     description="Agentic loan-tape reconciliation on public SEC Reg AB II data.",
 )
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
@@ -162,8 +167,16 @@ def leaderboard() -> dict[str, Any]:
 # ---------------------------------------------------------------------------------------------
 
 
-@cache
+_build_lock = threading.Lock()
+
+
 def _pipeline() -> tuple[Any, Any]:
+    with _build_lock:  # two first requests at once must share one pipeline
+        return _build_pipeline()
+
+
+@cache
+def _build_pipeline() -> tuple[Any, Any]:
     """Built on first use: the LangGraph/pandas stack is only imported when a run is started,
     so the app starts in well under a second and read pages never pay for it."""
     from langgraph.checkpoint.sqlite import SqliteSaver
@@ -176,14 +189,22 @@ def _pipeline() -> tuple[Any, Any]:
     return pipe, pipe.build(SqliteSaver(conn))
 
 
+# One run step at a time: two clicks on "Submit" must not resume the same run twice.
+_run_lock = threading.Lock()
+
+# The shape made by ``new_run``. Run ids become file names, so nothing else is accepted.
+RunId = Annotated[str, PathParam(pattern=r"^run-\d{8}T\d{6}-[0-9a-f]{6}$")]
+
+
 class RunRequest(BaseModel):
     deal: str = "carmax-2025-2"
-    period: str = "2026-10-31"
+    period: date = date(2026, 10, 31)
 
 
 class ReviewRequest(BaseModel):
     action: Literal["approve", "override", "send_back"]
-    reviewer: str
+    # A sign-off without a name is no use in an audit trail.
+    reviewer: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
     comment: str = ""
 
 
@@ -209,26 +230,36 @@ def _summarize(run_id: str, out: dict[str, Any]) -> dict[str, Any]:
 def start_run(req: RunRequest) -> dict[str, Any]:
     from taperecon.agents.graph import new_run
 
+    if req.deal not in DEALS:
+        raise HTTPException(404, f"unknown deal {req.deal!r}; known: {sorted(DEALS)}")
     _, graph = _pipeline()
-    run_id, state = new_run(req.deal, req.period, use_sample=True)
-    out = graph.invoke(state, {"configurable": {"thread_id": run_id}})
+    run_id, state = new_run(req.deal, req.period.isoformat(), use_sample=True)
+    with _run_lock:
+        try:
+            out = graph.invoke(state, {"configurable": {"thread_id": run_id}})
+        except ValueError as e:  # e.g. no tape or no servicer report for that month
+            raise HTTPException(422, str(e)) from e
     return _summarize(run_id, out)
 
 
 @app.post("/api/runs/{run_id}/review")
-def review(run_id: str, req: ReviewRequest) -> dict[str, Any]:
-    _, graph = _pipeline()
-    cfg = {"configurable": {"thread_id": run_id}}
-    if not graph.get_state(cfg).next:
-        raise HTTPException(409, "run is not waiting for review")
+def review(run_id: RunId, req: ReviewRequest) -> dict[str, Any]:
     from langgraph.types import Command
 
-    out = graph.invoke(Command(resume=req.model_dump()), cfg)
+    _, graph = _pipeline()
+    cfg = {"configurable": {"thread_id": run_id}}
+    with _run_lock:
+        state = graph.get_state(cfg)
+        if not state.values:
+            raise HTTPException(404, "unknown run")
+        if not state.next:
+            raise HTTPException(409, "run is not waiting for review")
+        out = graph.invoke(Command(resume=req.model_dump()), cfg)
     return _summarize(run_id, out)
 
 
 @app.get("/api/runs/{run_id}/audit")
-def run_audit(run_id: str) -> dict[str, Any]:
+def run_audit(run_id: RunId) -> dict[str, Any]:
     pipe, _ = _pipeline()
     events = pipe.audit.events(run_id)
     if not events:
@@ -240,7 +271,7 @@ def run_audit(run_id: str) -> dict[str, Any]:
 
 
 @app.get("/api/runs/{run_id}/pack/{kind}")
-def pack(run_id: str, kind: Literal["xlsx", "pdf"]) -> FileResponse:
+def pack(run_id: RunId, kind: Literal["xlsx", "pdf"]) -> FileResponse:
     _, graph = _pipeline()
     st = graph.get_state({"configurable": {"thread_id": run_id}}).values
     path = (st.get("exports") or {}).get(kind)

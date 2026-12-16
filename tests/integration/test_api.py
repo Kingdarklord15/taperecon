@@ -66,3 +66,29 @@ def test_live_run_pause_review_resume() -> None:
     )
     a = client.get(f"/api/runs/{r['run_id']}/audit").json()
     assert a["chain_problems"] == [] and any(e["actor"] == "human" for e in a["events"])
+
+
+def test_bad_requests_get_a_clear_error_not_a_500() -> None:
+    unknown = "run-20260101T000000-abcdef"
+    sign_off = {"action": "approve", "reviewer": "t"}
+    assert client.post("/api/runs", json={"deal": "nope"}).status_code == 404
+    no_tape = client.post("/api/runs", json={"period": "2030-01-31"})
+    assert no_tape.status_code == 422 and "no tape for period" in no_tape.json()["detail"]
+    no_report = client.post("/api/runs", json={"period": "2025-03-31"})  # cutoff month: tape only
+    assert no_report.status_code == 422 and "no servicer report" in no_report.json()["detail"]
+    assert client.post("/api/runs", json={"period": "soon"}).status_code == 422
+    assert client.post(f"/api/runs/{unknown}/review", json=sign_off).status_code == 404
+    assert client.get(f"/api/runs/{unknown}/audit").status_code == 404
+    # Run ids become file names, so anything that isn't a run id is refused.
+    assert client.get("/api/runs/..%5C..%5Csecret/audit").status_code == 422
+
+
+def test_sign_off_needs_a_name() -> None:
+    run_id = client.post("/api/runs", json={"deal": DEAL}).json()["run_id"]
+    blank = {"action": "approve", "reviewer": "   "}
+    assert client.post(f"/api/runs/{run_id}/review", json=blank).status_code == 422
+
+
+def test_responses_are_compressed() -> None:
+    r = client.get(f"/api/deals/{DEAL}/calibration", headers={"Accept-Encoding": "gzip"})
+    assert r.headers["content-encoding"] == "gzip" and r.json()["ece"]

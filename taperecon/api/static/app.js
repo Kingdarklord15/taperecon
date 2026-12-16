@@ -4,8 +4,13 @@
 const DEAL = "carmax-2025-2";
 const $main = document.getElementById("main");
 const cache = {};
-const get = (u) => (cache[u] ??= fetch(u).then((r) => { if (!r.ok) throw new Error(`Couldn't load ${u} (HTTP ${r.status}).`); return r.json(); }));
-const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.detail || `HTTP ${r.status}`); return j; });
+// Each URL is fetched once and reused. A failed request is forgotten, so reopening the page retries it.
+const get = (u) => (cache[u] ??= fetch(u)
+  .then((r) => { if (!r.ok) throw new Error(`Couldn't load ${u} (HTTP ${r.status}).`); return r.json(); })
+  .catch((e) => { delete cache[u]; throw e; }));
+// FastAPI sends `detail` as a string for our own errors and as a list for invalid input.
+const errorText = (detail, status) => Array.isArray(detail) ? detail.map((d) => `${d.loc?.at(-1)}: ${d.msg}`).join("; ") : detail || `HTTP ${status}`;
+const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(errorText(j.detail, r.status)); return j; });
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const money = (v) => (v === null || v === undefined || v === "") ? "–" : Number(v).toLocaleString("en-US", { style: "currency", currency: "USD" });
 const num = (v, d = 0) => (v === null || v === undefined) ? "–" : Number(v).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -510,6 +515,7 @@ function stagesHtml(reached, paused = false, done = false) {
 }
 function renderRun(res) {
   const out = document.getElementById("runout");
+  if (!out) return;  // the reader moved to another page while the run was working
   const breaks = res.recon_rows.filter((r) => r.status === "break").length;
   const paused = !!res.paused_for_review;
   const done = !!res.exports || (res.status || "").startsWith("done");
@@ -520,7 +526,7 @@ function renderRun(res) {
     h += `<form class="form" id="decide"><div><b>Your decision is needed.</b> <span class="muted">${p.breaks} figures differ from the servicer.</span></div>
       ${p.previous_error ? `<div class="callout bad" style="margin:0">Decision not accepted: ${esc(p.previous_error)}</div>` : ""}
       <div class="form-row"><label class="field">Decision<select id="action"><option value="approve">Approve</option><option value="override">Override with a comment</option><option value="send_back">Send back for more investigation</option></select></label>
-      <label class="field">Your name<input id="reviewer" autocomplete="name" placeholder="Name for the audit trail"></label></div>
+      <label class="field">Your name<input id="reviewer" autocomplete="name" placeholder="Name for the audit trail" required></label></div>
       <label class="field">Comment<textarea id="comment" placeholder="Required for override and send back"></textarea></label>
       <div><button class="btn" id="submit" type="submit">Submit decision</button></div></form>`;
   }
@@ -531,7 +537,7 @@ function renderRun(res) {
     ev.preventDefault();
     const btn = document.getElementById("submit");
     btn.disabled = true; btn.textContent = "Submitting";
-    try { renderRun(await post(`/api/runs/${res.run_id}/review`, { action: document.getElementById("action").value, reviewer: document.getElementById("reviewer").value || "anonymous", comment: document.getElementById("comment").value })); }
+    try { renderRun(await post(`/api/runs/${res.run_id}/review`, { action: document.getElementById("action").value, reviewer: document.getElementById("reviewer").value, comment: document.getElementById("comment").value })); }
     catch (e) { btn.disabled = false; btn.textContent = "Submit decision"; form.insertAdjacentHTML("afterbegin", `<div class="callout bad" style="margin:0">${esc(e.message)}</div>`); }
   };
 }
@@ -539,11 +545,16 @@ function renderRun(res) {
 // ---------- router --------------------------------------------------------------------------
 // The hash is "#tab" or "#tab?key=value&..." (pages such as Agent traces keep a selection there).
 function hashTab() { return location.hash.slice(1).split("?")[0]; }
+let showing = 0;  // counts page changes, so a slow page can't overwrite the one opened after it
 async function show(tab, keepScroll = false) {
+  const mine = ++showing;
   document.querySelectorAll("#tabs button").forEach((b) => { const on = b.dataset.tab === tab; b.classList.toggle("active", on); b.toggleAttribute("aria-current", on); if (on) b.setAttribute("aria-current", "page"); });
   $main.classList.remove("enter");
   $main.innerHTML = `<div class="loading">Loading</div>`;
-  try { $main.innerHTML = await views[tab](); } catch (e) { $main.innerHTML = `<div class="err"><b>This page couldn't load.</b> ${esc(e.message)} Check that the API is running, then reload.</div>`; }
+  let html;
+  try { html = await views[tab](); } catch (e) { html = `<div class="err"><b>This page couldn't load.</b> ${esc(e.message)} Check that the API is running, then open the page again.</div>`; }
+  if (mine !== showing) return;
+  $main.innerHTML = html;
   if (tab === "overview") requestAnimationFrame(() => $main.classList.add("enter"));
   if (tab === "review") document.getElementById("start").onclick = async (ev) => {
     const btn = ev.currentTarget, info = document.getElementById("runinfo");
@@ -556,7 +567,11 @@ async function show(tab, keepScroll = false) {
   if (!keepScroll || tab !== "agents") window.scrollTo(0, 0);
 }
 
-document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = () => { show(b.dataset.tab); $main.focus({ preventScroll: true }); }));
+// Changing the hash triggers show() below and adds a history entry, so the Back button works.
+document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = () => {
+  if (hashTab() === b.dataset.tab) show(b.dataset.tab); else location.hash = b.dataset.tab;
+  $main.focus({ preventScroll: true });
+}));
 window.addEventListener("hashchange", () => { const t = hashTab(); if (views[t]) show(t, true); });
 get("/api/deals").then((d) => { if (d[0]?.name) document.getElementById("deal-name").textContent = d[0].name; }).catch(() => {});
 const startTab = hashTab();
