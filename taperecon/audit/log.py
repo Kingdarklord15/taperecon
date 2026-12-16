@@ -86,7 +86,7 @@ class JsonlAuditLog:
             return []
         return [
             AuditEvent.model_validate_json(line)
-            for line in p.read_text().splitlines()
+            for line in p.read_text(encoding="utf-8").splitlines()
             if line.strip()
         ]
 
@@ -102,7 +102,7 @@ class JsonlAuditLog:
             **kw,
         )
         e.hash = e.compute_hash()
-        with self._path(run_id).open("a") as fh:
+        with self._path(run_id).open("a", encoding="utf-8") as fh:
             fh.write(e.model_dump_json() + "\n")
         return e
 

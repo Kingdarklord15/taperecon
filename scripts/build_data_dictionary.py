@@ -161,17 +161,20 @@ def render_md(fields: list[dict[str, Any]]) -> str:
 
 def main() -> int:
     fields = build()
-    OUT_JSON.write_text(json.dumps({"source": SOURCE, "fields": fields}, indent=1) + "\n")
+    OUT_JSON.write_text(
+        json.dumps({"source": SOURCE, "fields": fields}, indent=1) + "\n", encoding="utf-8"
+    )
     table = render_md(fields)
-    if OUT_MD.exists() and BEGIN in OUT_MD.read_text():
-        text = OUT_MD.read_text()
+    if OUT_MD.exists() and BEGIN in OUT_MD.read_text(encoding="utf-8"):
+        text = OUT_MD.read_text(encoding="utf-8")
         pre, rest = text.split(BEGIN, 1)
         post = rest.split(END, 1)[1]
-        OUT_MD.write_text(pre + table + post)
+        OUT_MD.write_text(pre + table + post, encoding="utf-8")
     else:
         OUT_MD.write_text(
             "# Data dictionary — Schedule AL auto loans (Form ABS-EE, EX-102)\n\n"
-            "## Fields (from the official SEC schema)\n\n" + table + "\n"
+            "## Fields (from the official SEC schema)\n\n" + table + "\n",
+            encoding="utf-8",
         )
     print(f"{len(fields)} fields -> {OUT_JSON.relative_to(ROOT)}, {OUT_MD.relative_to(ROOT)}")
     return 0

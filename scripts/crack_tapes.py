@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pandas as pd
 
 from taperecon.config import Settings
+from taperecon.console import use_utf8_output
 from taperecon.deals import get_deal
 from taperecon.ingest.dq import render_markdown, report_to_json, run_dq, validate_schema
 from taperecon.ingest.store import find_tapes, load_postgres, read_parquet, write_parquet
@@ -59,7 +60,7 @@ def _crack_one(job: tuple[Path, str, Path, bool]) -> tuple[int, int, dict[str, i
     meta = out.with_suffix(".meta.json")
     fp = _fingerprint(src_path)
     if not force and out.exists() and meta.exists():
-        m = json.loads(meta.read_text())
+        m = json.loads(meta.read_text(encoding="utf-8"))
         if m.get("fingerprint") == fp:
             return m["rows"], m["issues"], m["unknown"], True, 0.0
     t0 = time.time()
@@ -74,12 +75,14 @@ def _crack_one(job: tuple[Path, str, Path, bool]) -> tuple[int, int, dict[str, i
                 "issues": len(res.issues),
                 "unknown": dict(res.unknown_elements),
             }
-        )
+        ),
+        encoding="utf-8",
     )
     return res.n_rows, len(res.issues), dict(res.unknown_elements), False, time.time() - t0
 
 
 def main(argv: list[str] | None = None) -> int:
+    use_utf8_output()
     p = argparse.ArgumentParser()
     p.add_argument("--deal", required=True)
     p.add_argument("--sample", action="store_true")
@@ -129,12 +132,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     md = render_markdown(report, note)
     (out_root / "dq").mkdir(parents=True, exist_ok=True)
-    (out_root / "dq" / "dq_report.md").write_text(md)
-    (out_root / "dq" / "dq_report.json").write_text(json.dumps(report_to_json(report), indent=1))
+    (out_root / "dq" / "dq_report.md").write_text(md, encoding="utf-8")
+    (out_root / "dq" / "dq_report.json").write_text(
+        json.dumps(report_to_json(report), indent=1), encoding="utf-8"
+    )
     if not args.sample:
         dest = ROOT / "docs" / "reports" / f"dq_{deal.slug}.md"
         dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(md)
+        dest.write_text(md, encoding="utf-8")
         print(f"wrote {dest.relative_to(ROOT)}")
     print(f"wrote {out_root / 'dq' / 'dq_report.md'}")
     return 0

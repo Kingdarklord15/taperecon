@@ -35,7 +35,7 @@ def test_parquet_roundtrip_is_lossless(tmp_path: Path) -> None:
 
 def test_migration_matches_schema() -> None:
     """The committed Alembic migration must list exactly the schema's columns, in order."""
-    src = (ROOT / "migrations/versions/0001_loan_tape.py").read_text()
+    src = (ROOT / "migrations/versions/0001_loan_tape.py").read_text(encoding="utf-8")
     cols = [
         node.args[0].value
         for node in ast.walk(ast.parse(src))
@@ -48,14 +48,14 @@ def test_migration_matches_schema() -> None:
 
 def test_data_dictionary_is_up_to_date(tmp_path: Path) -> None:
     """Regenerating from the vendored XSD must not change the committed JSON."""
-    committed = (ROOT / "taperecon/schema/autoloan_fields.json").read_text()
+    committed = (ROOT / "taperecon/schema/autoloan_fields.json").read_text(encoding="utf-8")
     subprocess.run(
         [sys.executable, str(ROOT / "scripts/build_data_dictionary.py")],
         check=True,
         cwd=ROOT,
         capture_output=True,
     )
-    assert (ROOT / "taperecon/schema/autoloan_fields.json").read_text() == committed
+    assert (ROOT / "taperecon/schema/autoloan_fields.json").read_text(encoding="utf-8") == committed
 
 
 @pytest.mark.db

@@ -1,0 +1,8 @@
+# Same line endings (LF) for everyone, including on Windows.
+* text=auto eol=lf
+# Filed documents and the SEC's own schema files are evidence: never change a byte.
+data/sample/** -text
+*.xsd -text
+*.png binary
+*.pdf binary
+*.xlsx binary

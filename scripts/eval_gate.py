@@ -29,11 +29,11 @@ def run_suite() -> dict[str, float]:
         ["scripts/crack_tapes.py", "--deal", "carmax-2025-2", "--sample", "--no-db"],
         ["scripts/run_eval.py", "--sample", "--seeds", SEEDS],
     ):
-        r = subprocess.run([*py, *cmd], cwd=ROOT, capture_output=True, text=True)
+        r = subprocess.run([*py, *cmd], cwd=ROOT, capture_output=True, encoding="utf-8")
         if r.returncode:
             sys.stderr.write(r.stdout + r.stderr)
             raise SystemExit(f"eval gate: {' '.join(cmd)} failed")
-    rows = json.loads((ROOT / "results" / "leaderboard_sample.json").read_text())
+    rows = json.loads((ROOT / "results" / "leaderboard_sample.json").read_text(encoding="utf-8"))
     return {f"{r['task']} / {r['agent']}": round(float(r["score"]), 6) for r in rows}
 
 
@@ -60,10 +60,12 @@ def main() -> int:
     a = ap.parse_args()
     now = run_suite()
     if a.update or not BASELINE.exists():
-        BASELINE.write_text(json.dumps({"seeds": SEEDS, "scores": now}, indent=1) + "\n")
+        BASELINE.write_text(
+            json.dumps({"seeds": SEEDS, "scores": now}, indent=1) + "\n", encoding="utf-8"
+        )
         print(f"baseline written: {len(now)} scores")
         return 0
-    base = json.loads(BASELINE.read_text())["scores"]
+    base = json.loads(BASELINE.read_text(encoding="utf-8"))["scores"]
     bad, good = compare(base, now, a.tolerance)
     for line in good:
         print(f"improved  {line}")

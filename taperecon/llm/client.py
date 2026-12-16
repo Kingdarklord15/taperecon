@@ -56,7 +56,7 @@ class Prompt:
 
     @classmethod
     def load(cls, prompt_id: str, version: int = 1) -> Prompt:
-        text = (PROMPTS_DIR / f"{prompt_id}.v{version}.md").read_text()
+        text = (PROMPTS_DIR / f"{prompt_id}.v{version}.md").read_text(encoding="utf-8")
         system, user = text.split("\n---USER---\n", 1)
         return cls(prompt_id, version, system.strip(), user.strip())
 
@@ -242,13 +242,16 @@ class CachedLLM:
         key = _hash(self.model, prompt_key, system, user, schema)
         path = self.cache_dir / f"{key}.json"
         if path.exists():
-            d = json.loads(path.read_text())
+            d = json.loads(path.read_text(encoding="utf-8"))
             u = Usage(**d["usage"])
             u.cached = True
             return d["output"], u
         out, usage = self.inner.complete_json(system, user, schema, prompt_key)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"output": out, "usage": usage.__dict__}, indent=1, default=str))
+        path.write_text(
+            json.dumps({"output": out, "usage": usage.__dict__}, indent=1, default=str),
+            encoding="utf-8",
+        )
         return out, usage
 
 

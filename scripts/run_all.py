@@ -79,13 +79,13 @@ def main() -> int:
     t_all = time.time()
     for name, cmd in steps:
         t0 = time.time()
-        print(f"▶ {name}", flush=True)
-        r = subprocess.run([*PY, *cmd], cwd=ROOT, capture_output=True, text=True)
+        print(f"> {name}", flush=True)
+        r = subprocess.run([*PY, *cmd], cwd=ROOT, capture_output=True, encoding="utf-8")
         dt = time.time() - t0
         timings.append((name, dt, r.returncode))
         if r.returncode != 0:
             print(r.stdout[-2000:], r.stderr[-3000:])
-            print(f"✗ {name} failed after {dt:.1f}s")
+            print(f"FAILED: {name} after {dt:.1f}s")
             return r.returncode
         print(f"  done in {dt:.1f}s")
     print("\nTiming summary")

@@ -123,7 +123,9 @@ def test_cached_llm_calls_model_once(lines, tmp_path: Path) -> None:  # type: ig
     _, usage = llm_labels(cached, lines, {"wac": "w"})
     assert len(fake.calls) == 1 and usage.cached
     assert len(list(tmp_path.glob("*.json"))) == 1
-    assert json.loads(next(tmp_path.glob("*.json")).read_text())["output"] == _llm_answer(GOOD)
+    assert json.loads(next(tmp_path.glob("*.json")).read_text(encoding="utf-8"))[
+        "output"
+    ] == _llm_answer(GOOD)
 
 
 class TestReportingPrecision:

@@ -119,7 +119,9 @@ def main() -> int:
         files = periods.setdefault(period, {}).setdefault("files", {})
         files[e["doc_type"]] = {"file": src.name, "source_url": e["url"], "sha256": e["sha256"]}
     meta["periods"] = periods
-    (out_root / "SAMPLE.json").write_text(json.dumps(meta, indent=2, sort_keys=True))
+    (out_root / "SAMPLE.json").write_text(
+        json.dumps(meta, indent=2, sort_keys=True), encoding="utf-8"
+    )
     print(json.dumps(meta, indent=2, sort_keys=True))
     return 0
 

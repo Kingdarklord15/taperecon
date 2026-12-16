@@ -108,9 +108,9 @@ def test_audit_chain_detects_tampering(tmp_path: Path) -> None:
     for i in range(3):
         log.append("r", "system", "s", f"e{i}", payload={"i": i})
     assert verify_chain(log.events("r")) == []
-    lines = (tmp_path / "r.jsonl").read_text().splitlines()
+    lines = (tmp_path / "r.jsonl").read_text(encoding="utf-8").splitlines()
     lines[1] = lines[1].replace('"e1"', '"edited"')
-    (tmp_path / "r.jsonl").write_text("\n".join(lines) + "\n")
+    (tmp_path / "r.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
     assert any("hash mismatch" in p for p in verify_chain(log.events("r")))
 
 

@@ -17,7 +17,7 @@ def asset_numbers(path: Path) -> list[str]:
 
 
 def test_sample_metadata() -> None:
-    meta = json.loads((SAMPLE / "SAMPLE.json").read_text())
+    meta = json.loads((SAMPLE / "SAMPLE.json").read_text(encoding="utf-8"))
     assert meta["cik"] == "0002063979"
     assert set(meta["periods"]) == {"2025-03", "2026-08", "2026-09", "2026-10", "prospectus"}
     for p in ("2026-08", "2026-09", "2026-10"):

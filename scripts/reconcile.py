@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from taperecon.analytics.metrics import compute_pool_metrics
 from taperecon.config import Settings
+from taperecon.console import use_utf8_output
 from taperecon.deals import get_deal
 from taperecon.ingest.store import find_documents, load_processed_tapes
 from taperecon.recon.reconcile import ReconRow, reconcile, report_continuity
@@ -40,6 +41,7 @@ def fmt(v: Decimal, unit: str) -> str:
 
 
 def main() -> int:
+    use_utf8_output()
     p = argparse.ArgumentParser()
     p.add_argument("--deal", required=True)
     p.add_argument("--sample", action="store_true")
@@ -90,7 +92,7 @@ def main() -> int:
         "rows": [r.model_dump(mode="json") for r in all_rows],
         "continuity": [c.model_dump(mode="json") for c in cont],
     }
-    (s.processed_dir / slug / "recon.json").write_text(json.dumps(out, indent=1))
+    (s.processed_dir / slug / "recon.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
 
     md = [
         f"# Reconciliation — {deal.name}",
@@ -126,7 +128,7 @@ def main() -> int:
     text = "\n".join(md) + "\n"
     if not a.sample:
         dest = ROOT / "docs" / "reports" / f"recon_{deal.slug}.md"
-        dest.write_text(text)
+        dest.write_text(text, encoding="utf-8")
         print(f"wrote {dest.relative_to(ROOT)}")
     return 0
 

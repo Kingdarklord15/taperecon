@@ -70,7 +70,7 @@ class FieldSpec(BaseModel):
 
 @cache
 def load_fields() -> tuple[FieldSpec, ...]:
-    data = json.loads(FIELDS_JSON.read_text())
+    data = json.loads(FIELDS_JSON.read_text(encoding="utf-8"))
     return tuple(FieldSpec.model_validate(f) for f in data["fields"])
 
 

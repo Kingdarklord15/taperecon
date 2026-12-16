@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from taperecon.audit.log import JsonlAuditLog, verify_chain
 from taperecon.config import Settings
+from taperecon.console import use_utf8_output
 from taperecon.deals import get_deal
 from taperecon.ingest.store import load_processed_tapes
 from taperecon.recon.investigator import LLMInvestigator, PlaybookInvestigator, group_breaks
@@ -28,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> int:
+    use_utf8_output()
     p = argparse.ArgumentParser()
     p.add_argument("--deal", required=True)
     p.add_argument("--agent", choices=["playbook", "llm"], default="playbook")
@@ -46,7 +48,9 @@ def main() -> int:
     tapes = load_processed_tapes(s.processed_dir, deal.slug)
     rows = [
         ReconRow.model_validate(r)
-        for r in json.loads((s.processed_dir / deal.slug / "recon.json").read_text())["rows"]
+        for r in json.loads(
+            (s.processed_dir / deal.slug / "recon.json").read_text(encoding="utf-8")
+        )["rows"]
     ]
     rs, version = load_ruleset(ROOT / "data" / "rules", deal.slug)
     run_id = f"investigate-{deal.slug}-{a.agent}-{time.strftime('%Y%m%dT%H%M%S')}"
@@ -108,10 +112,10 @@ def main() -> int:
     # The playbook writes the canonical file; an LLM run writes beside it so both can be compared.
     suffix = ("" if a.agent == "playbook" else "_llm") + (f"_{a.tag}" if a.tag else "")
     (s.processed_dir / deal.slug / f"investigations{suffix}.json").write_text(
-        json.dumps(invs_json, indent=1)
+        json.dumps(invs_json, indent=1), encoding="utf-8"
     )
     out = ROOT / "docs" / "reports" / f"investigations_{deal.slug}{suffix}.md"
-    out.write_text("\n".join(md) + "\n")
+    out.write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md[:30]))
     return 0
 

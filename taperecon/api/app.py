@@ -39,7 +39,7 @@ app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 @cache
 def _read_json(path: Path) -> Any:
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _bundle(deal: str, name: str) -> Any:
@@ -110,12 +110,14 @@ def rules(deal: str) -> dict[str, Any]:
     gold_path = ROOT / "docs" / "gold" / f"rules_{deal}.json"
     if not gold_path.exists():
         raise HTTPException(404, "no rule set")
-    meta = json.loads(gold_path.read_text())
+    meta = json.loads(gold_path.read_text(encoding="utf-8"))
     from taperecon.rules.registry import load_gold
 
     gold = load_gold(gold_path)
     approved_path = ROOT / "data" / "rules" / deal / "approved.json"
-    approved = json.loads(approved_path.read_text()) if approved_path.exists() else None
+    approved = (
+        json.loads(approved_path.read_text(encoding="utf-8")) if approved_path.exists() else None
+    )
     return {
         "status": meta["status"],
         "verified_by": meta["verified_by"],
@@ -134,7 +136,11 @@ def demo_audit(deal: str) -> dict[str, Any]:
         raise HTTPException(404, "no demo audit")
     from taperecon.audit.log import AuditEvent
 
-    events = [AuditEvent.model_validate_json(x) for x in p.read_text().splitlines() if x.strip()]
+    events = [
+        AuditEvent.model_validate_json(x)
+        for x in p.read_text(encoding="utf-8").splitlines()
+        if x.strip()
+    ]
     return {
         "events": [e.model_dump(mode="json") for e in events],
         "chain_problems": verify_chain(events),

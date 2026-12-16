@@ -90,7 +90,9 @@ def test_crack_sample_month() -> None:
 def _write_tape(tmp: Path, records: list[str]) -> Path:
     p = tmp / "tape.xml"
     body = "".join(f"<assets>{r}</assets>" for r in records)
-    p.write_text(f'<?xml version="1.0"?><assetData xmlns="{NS}">{body}</assetData>')
+    p.write_text(
+        f'<?xml version="1.0"?><assetData xmlns="{NS}">{body}</assetData>', encoding="utf-8"
+    )
     return p
 
 

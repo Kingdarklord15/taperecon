@@ -33,7 +33,7 @@ def find_tapes(
     out: list[TapeFile] = []
     if use_sample:
         root = data_dir / "sample" / deal_slug
-        meta = json.loads((root / "SAMPLE.json").read_text())
+        meta = json.loads((root / "SAMPLE.json").read_text(encoding="utf-8"))
         for period, info in meta["periods"].items():
             f = info.get("files", {}).get("EX-102")
             if f:
@@ -42,7 +42,7 @@ def find_tapes(
                 out.append(TapeFile(period_end, p, f["source_url"] + " (sampled)"))
     else:
         manifest = data_dir / "raw" / "manifest.jsonl"
-        for line in manifest.read_text().splitlines():
+        for line in manifest.read_text(encoding="utf-8").splitlines():
             e = json.loads(line)
             if (
                 e.get("doc_type") == "EX-102"
@@ -78,7 +78,7 @@ def find_documents(
     out: list[DealDocument] = []
     if use_sample:
         root = data_dir / "sample" / deal_slug
-        meta = json.loads((root / "SAMPLE.json").read_text())
+        meta = json.loads((root / "SAMPLE.json").read_text(encoding="utf-8"))
         tapes = {t.path.parent.name: t.period for t in find_tapes(data_dir, deal_slug, cik, True)}
         for folder, info in meta["periods"].items():
             for dtype, f in info.get("files", {}).items():
@@ -88,7 +88,7 @@ def find_documents(
                         DealDocument(period, dtype, root / folder / f["file"], f["source_url"])
                     )
     else:
-        for line in (data_dir / "raw" / "manifest.jsonl").read_text().splitlines():
+        for line in (data_dir / "raw" / "manifest.jsonl").read_text(encoding="utf-8").splitlines():
             e = json.loads(line)
             if (
                 e["path"].startswith(cik + "/")

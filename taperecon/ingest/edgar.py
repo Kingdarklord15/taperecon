@@ -362,7 +362,7 @@ class RawCache:
         self.manifest_path = root / "manifest.jsonl"
         self._entries: dict[str, dict[str, Any]] = {}
         if self.manifest_path.exists():
-            for line in self.manifest_path.read_text().splitlines():
+            for line in self.manifest_path.read_text(encoding="utf-8").splitlines():
                 if line.strip():
                     e = json.loads(line)
                     self._entries[e["path"]] = e
@@ -386,7 +386,7 @@ class RawCache:
         }
         self._entries[rel] = entry
         self.root.mkdir(parents=True, exist_ok=True)
-        with self.manifest_path.open("a") as fh:
+        with self.manifest_path.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(entry, sort_keys=True) + "\n")
 
     def entries(self) -> list[dict[str, Any]]:
@@ -402,14 +402,14 @@ def fetch_submissions(client: EdgarClient, cache_root: Path, cik: str, refresh: 
     cik10 = cik.zfill(10)
     path = cache_root / cik10 / "submissions.json"
     if path.exists() and not refresh:
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8"))
     data = client.get_json(f"{SUBMISSIONS_BASE}/CIK{cik10}.json")
     pages = [data["filings"]["recent"]]
     for extra in data["filings"].get("files", []):
         pages.append(client.get_json(f"{SUBMISSIONS_BASE}/{extra['name']}"))
     data["_merged_filings"] = merge_submission_pages(pages)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data))
+    path.write_text(json.dumps(data), encoding="utf-8")
     return data
 
 

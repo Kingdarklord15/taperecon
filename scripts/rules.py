@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from taperecon.analytics.metrics import pool_balance_end
 from taperecon.config import Settings
+from taperecon.console import use_utf8_output
 from taperecon.deals import get_deal
 from taperecon.ingest.store import find_documents, load_processed_tapes
 from taperecon.rules.document import Chunk, chunk_document, load_document
@@ -118,8 +119,10 @@ def cmd_eval(a: argparse.Namespace) -> None:
             "_LLM extractor not run: no API key configured during the build (ADR 0006). Run with `--extractor llm`._",
         ]
     (ROOT / "results").mkdir(exist_ok=True)
-    (ROOT / "results" / "rule_extraction.md").write_text("\n".join(lines) + "\n")
-    (ROOT / "results" / "rule_extraction.json").write_text(json.dumps(results, indent=1))
+    (ROOT / "results" / "rule_extraction.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (ROOT / "results" / "rule_extraction.json").write_text(
+        json.dumps(results, indent=1), encoding="utf-8"
+    )
     print("\n".join(lines))
 
 
@@ -179,14 +182,15 @@ def cmd_apply(a: argparse.Namespace) -> None:
         f"- **{u.rule_id}** {u.description} — {u.reason_not_structured}" for u in rs.unstructured
     ]
     (s.processed_dir / deal.slug / "rule_results.json").write_text(
-        json.dumps(out, indent=1, default=str)
+        json.dumps(out, indent=1, default=str), encoding="utf-8"
     )
     dest = ROOT / "docs" / "reports" / f"rules_{deal.slug}.md"
-    dest.write_text("\n".join(md) + "\n")
+    dest.write_text("\n".join(md) + "\n", encoding="utf-8")
     print(f"wrote {dest.relative_to(ROOT)}")
 
 
 def main() -> int:
+    use_utf8_output()
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
     e = sub.add_parser("eval")

@@ -36,8 +36,8 @@ def main() -> int:
     for name in ("calibration.json", "eval_baseline.json", "investigator_ablation.json"):
         if (ROOT / "results" / name).exists():
             shutil.copyfile(ROOT / "results" / name, out / name)
-    dq = json.loads((src / "dq" / "dq_report.json").read_text())
-    (out / "dq_report.json").write_text(json.dumps(dq, indent=1))
+    dq = json.loads((src / "dq" / "dq_report.json").read_text(encoding="utf-8"))
+    (out / "dq_report.json").write_text(json.dumps(dq, indent=1), encoding="utf-8")
     for name in ("leaderboard.json", "rule_extraction.json", "column_mapping.json"):
         shutil.copyfile(ROOT / "results" / name, out / name)
     (out / "deal.json").write_text(
@@ -50,7 +50,8 @@ def main() -> int:
                 "periods": sorted(dq_p["period"] for dq_p in dq["periods"]),
             },
             indent=1,
-        )
+        ),
+        encoding="utf-8",
     )
     shutil.copyfile(
         ROOT / "docs" / "reports" / "packs" / "demo_2026-10-31_audit.jsonl",

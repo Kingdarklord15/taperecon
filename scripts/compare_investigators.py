@@ -90,7 +90,7 @@ def main() -> int:
         p = src / fname
         if not p.exists():
             continue
-        invs = json.loads(p.read_text())
+        invs = json.loads(p.read_text(encoding="utf-8"))
         agent = invs[0].get("agent", "playbook") if invs else "playbook"
         rows.append(
             {"name": name, "agent": agent, "config": config, "file": fname, **summarize(invs)}
@@ -118,8 +118,12 @@ def main() -> int:
         "",
         *[f"- **{r['name']}** (`{r['file']}`): {r['config']}." for r in rows],
     ]
-    (ROOT / "results" / "investigator_ablation.md").write_text("\n".join(md) + "\n")
-    (ROOT / "results" / "investigator_ablation.json").write_text(json.dumps(rows, indent=1))
+    (ROOT / "results" / "investigator_ablation.md").write_text(
+        "\n".join(md) + "\n", encoding="utf-8"
+    )
+    (ROOT / "results" / "investigator_ablation.json").write_text(
+        json.dumps(rows, indent=1), encoding="utf-8"
+    )
     print("\n".join(md[:12]))
     return 0
 

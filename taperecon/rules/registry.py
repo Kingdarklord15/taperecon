@@ -33,7 +33,7 @@ def save_ruleset(
         "meta": meta or {},
         "ruleset": rs.model_dump(mode="json"),
     }
-    (d / f"{v}.json").write_text(json.dumps(payload, indent=1))
+    (d / f"{v}.json").write_text(json.dumps(payload, indent=1), encoding="utf-8")
     return v
 
 
@@ -49,18 +49,19 @@ def approve(root: Path, deal: str, version: str, reviewer: str, comment: str = "
                 "approved_at": datetime.now(UTC).isoformat(timespec="seconds"),
             },
             indent=1,
-        )
+        ),
+        encoding="utf-8",
     )
 
 
 def load_ruleset(root: Path, deal: str, version: str | None = None) -> tuple[RuleSet, str]:
     """Load a version, or the approved one when ``version`` is None."""
     if version is None:
-        version = json.loads((root / deal / "approved.json").read_text())["version"]
-    data = json.loads((root / deal / f"{version}.json").read_text())
+        version = json.loads((root / deal / "approved.json").read_text(encoding="utf-8"))["version"]
+    data = json.loads((root / deal / f"{version}.json").read_text(encoding="utf-8"))
     return RuleSet.model_validate(data["ruleset"]), version
 
 
 def load_gold(path: Path) -> RuleSet:
-    g = json.loads(path.read_text())
+    g = json.loads(path.read_text(encoding="utf-8"))
     return RuleSet.model_validate({"rules": g["rules"], "unstructured": g["unstructured"]})

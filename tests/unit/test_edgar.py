@@ -28,7 +28,7 @@ CIK = "0002063979"  # CarMax Auto Owner Trust 2025-2
 
 @pytest.fixture
 def cols() -> dict[str, list[str]]:
-    data = json.loads((FIX / "submissions_CIK0002063979_trimmed.json").read_text())
+    data = json.loads((FIX / "submissions_CIK0002063979_trimmed.json").read_text(encoding="utf-8"))
     recent: dict[str, list[str]] = data["filings"]["recent"]
     return recent
 

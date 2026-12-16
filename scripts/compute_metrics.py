@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from taperecon.analytics.metrics import MetricValue, compute_pool_metrics
 from taperecon.config import Settings
+from taperecon.console import use_utf8_output
 from taperecon.deals import get_deal
 from taperecon.ingest.store import load_processed_tapes
 
@@ -34,6 +35,7 @@ def fmt(v: MetricValue) -> str:
 
 
 def main() -> int:
+    use_utf8_output()
     p = argparse.ArgumentParser()
     p.add_argument("--deal", required=True)
     p.add_argument("--sample", action="store_true")
@@ -51,7 +53,9 @@ def main() -> int:
             p.isoformat(): [v.model_dump(mode="json") for v in vals] for p, vals in results.items()
         },
     }
-    (s.processed_dir / slug / "metrics.json").write_text(json.dumps(out, indent=1))
+    (s.processed_dir / slug / "metrics.json").write_text(
+        json.dumps(out, indent=1), encoding="utf-8"
+    )
     periods = list(results)
     lines = [
         f"# Pool metrics — {deal.name}",
@@ -69,7 +73,7 @@ def main() -> int:
     md = "\n".join(lines) + "\n"
     if not a.sample:
         dest = ROOT / "docs" / "reports" / f"metrics_{deal.slug}.md"
-        dest.write_text(md)
+        dest.write_text(md, encoding="utf-8")
         print(f"wrote {dest.relative_to(ROOT)}")
     print(md[:3000])
     return 0

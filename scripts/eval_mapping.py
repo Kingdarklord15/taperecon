@@ -22,6 +22,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from taperecon.config import Settings
+from taperecon.console import use_utf8_output
 from taperecon.ingest.column_mapper import (
     baseline_map,
     build_profiles,
@@ -57,6 +58,7 @@ def _one_seed(seed: int) -> dict[str, dict[str, float]]:
 
 
 def main() -> int:
+    use_utf8_output()
     p = argparse.ArgumentParser()
     p.add_argument("--deal", default="carmax-2025-2")
     p.add_argument("--seeds", default="100-129")
@@ -131,8 +133,12 @@ def main() -> int:
         lines += ["", "_LLM mapper not run: no API key configured during the build (ADR 0006)._"]
     (ROOT / "results").mkdir(exist_ok=True)
     if not a.sample:
-        (ROOT / "results" / "column_mapping.md").write_text("\n".join(lines) + "\n")
-        (ROOT / "results" / "column_mapping.json").write_text(json.dumps(summary, indent=1))
+        (ROOT / "results" / "column_mapping.md").write_text(
+            "\n".join(lines) + "\n", encoding="utf-8"
+        )
+        (ROOT / "results" / "column_mapping.json").write_text(
+            json.dumps(summary, indent=1), encoding="utf-8"
+        )
     print("\n".join(lines))
     return 0
 

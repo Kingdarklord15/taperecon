@@ -23,6 +23,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from taperecon.config import Settings
+from taperecon.console import use_utf8_output
 from taperecon.env.agents import DQAgent, MappingAgent, RuleAgent, SubsetSumAgent
 from taperecon.env.environment import EnvData, TapeReconEnv
 from taperecon.ingest.store import load_processed_tapes
@@ -116,6 +117,7 @@ def _run_llm(task: str, agent: Any, task_seeds: list[int]) -> dict[str, Any]:
 
 
 def main() -> int:
+    use_utf8_output()
     p = argparse.ArgumentParser()
     p.add_argument("--seeds", default="0-19")
     p.add_argument("--sample", action="store_true")
@@ -182,8 +184,8 @@ def main() -> int:
     out_dir = ROOT / "results"
     out_dir.mkdir(exist_ok=True)
     suffix = "_sample" if a.sample else ""
-    (out_dir / f"leaderboard{suffix}.md").write_text("\n".join(md) + "\n")
-    (out_dir / f"leaderboard{suffix}.json").write_text(json.dumps(rows, indent=1))
+    (out_dir / f"leaderboard{suffix}.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    (out_dir / f"leaderboard{suffix}.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
     print(f"wrote results/leaderboard{suffix}.md")
     return 0
 

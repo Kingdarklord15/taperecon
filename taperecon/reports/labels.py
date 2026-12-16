@@ -43,7 +43,7 @@ class LabelSet(BaseModel):
 
 
 def curated_labels(servicer: str) -> list[LineLabel]:
-    data = json.loads((MAPS / f"{servicer}.json").read_text())
+    data = json.loads((MAPS / f"{servicer}.json").read_text(encoding="utf-8"))
     return [LineLabel.model_validate(x) for x in data["labels"]]
 
 

@@ -31,6 +31,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from taperecon.config import Settings
+from taperecon.console import use_utf8_output
 from taperecon.ingest.calibrate import IsotonicCalibrator
 from taperecon.ingest.column_mapper import baseline_map, build_profiles, validate_mapping
 from taperecon.ingest.store import load_processed_tapes
@@ -112,6 +113,7 @@ def _seeds(spec: str) -> list[int]:
 
 
 def main() -> int:
+    use_utf8_output()
     ap = argparse.ArgumentParser()
     ap.add_argument("--deal", default="carmax-2025-2")
     ap.add_argument("--dev", default="0-49")
@@ -213,8 +215,10 @@ def main() -> int:
             f"| {p['threshold']:.2f} | {p['coverage']:.1%} | {_fa(p['accuracy'])} | {q['coverage']:.1%} | {_fa(q['accuracy'])} |"
         )
     if not a.sample:
-        (ROOT / "results" / "calibration.md").write_text("\n".join(md) + "\n")
-        (ROOT / "results" / "calibration.json").write_text(json.dumps(result, indent=1))
+        (ROOT / "results" / "calibration.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+        (ROOT / "results" / "calibration.json").write_text(
+            json.dumps(result, indent=1), encoding="utf-8"
+        )
     print("\n".join(md[:8]))
     return 0
 
